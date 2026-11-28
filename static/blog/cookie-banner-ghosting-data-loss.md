@@ -3,8 +3,8 @@ title: "Cookie Banner Ghosting: Why Analytics Loses Part of Your Data"
 description: "Many visitors never answer the cookie banner — they ignore it. Ghosting, not rejection, is the quiet reason cookie-based analytics loses the visitors who reject or ignore the cookie banner."
 canonical_url: "https://docs.sealmetrics.com/blog/cookie-banner-ghosting-data-loss"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "6903855288a9976b302514a74529474d11944227b71298736421dad98e6cdb02"
+date_generated: "2026-11-28T22:55:41.923Z"
+source_hash: "ee048eb8cd3837bc09a416df5b763d47ca9fee1c1afa38c4aef816e34bb25f92"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -176,36 +176,38 @@ Here is the step most write-ups skip, including earlier versions of this one. **
 
 Net of both effects, the honest figure for a cookie-based setup is the consent gap — not the far larger number you get by naively summing ghosters and rejecters. **The problem is real without the inflation**, and inflated numbers are the fastest way to lose an argument with a sceptical CFO.
 
-### Site-by-Site: Why the Loss Lands Between 15% and 60%
+### Site-by-Site: Why the Loss Is Different on Every Site
 
-Country is a weaker predictor than the profile of your business. Three sketches:
+Country is a weaker predictor than the profile of your business. Nobody can quote a single loss percentage that fits every site — you have to measure your own. In our experience with clients, between 40% and 60% of traffic doesn't accept cookies, and of those who do, 40% don't accept on the first pageview. That is a client-experience range, not a market study, and it is not a GA4-loss figure. At [Incapto](https://sealmetrics.com/case-studies/incapto/), a named public case, GA4 missed 29% of visits over 48 days.
+
+Three sketches of *why* the gap moves around, without treating any of them as a number you should expect:
 
 **Profile A — strong consumer brand, mostly direct traffic**
 ```
 Sector:      retail / DTC, a name people recognise
 Traffic:     direct + branded search
 Acceptance:  comparatively high (visitors already trust the brand)
-Data loss:   near 15%   →   capture rate near 85%
+Loss:        at the lower end of what we see — and still a real gap
 ```
-This is the best case, and it is still one visitor in seven who never appears in your reporting.
+Even the best case leaves visitors who never appear in your reporting.
 
 **Profile B — mid-market B2B, mixed acquisition**
 ```
 Sector:      SaaS / professional services
 Traffic:     organic, paid search, social referrals
 Acceptance:  moderate, and inconsistent between channels
-Data loss:   middle of the band
+Loss:        uneven across channels, not just smaller totals
 ```
-The dangerous case, because the loss is uneven across channels — which distorts comparisons between them rather than just shrinking the totals.
+The dangerous case, because the loss distorts comparisons between channels rather than just shrinking the totals.
 
 **Profile C — cold paid traffic, privacy-sensitive market**
 ```
 Sector:      finance, health, legal, anything sensitive
 Traffic:     bought, cold, no prior brand relationship
 Acceptance:  low
-Data loss:   near 60%   →   capture rate near 40%
+Loss:        at the higher end — you may be deciding on a minority of traffic
 ```
-Here you are making decisions on a minority of your traffic, and the minority is self-selected.
+Here the measured minority is also self-selected.
 
 ### Why Ghosting Makes Rejection Statistics Misleading
 
@@ -829,7 +831,7 @@ generate no event to count. What you can determine is the
 total, which is the number that matters.
 ```
 
-Whatever figure you get, expect it to land between 15% and 60%. If it lands outside that, check your setup before you celebrate or panic: a suspiciously small gap usually means Consent Mode modelling is inflating your GA4 side, and a suspiciously large one usually means a tagging error.
+Whatever figure you get, treat it as *your* site's number, not a universal range. If it looks suspiciously small, check whether Consent Mode modelling is inflating your GA4 side; if it looks suspiciously large, check for a tagging error. Then compare it with a named case or with what you see in your own consent banner: in our experience with clients, between 40% and 60% of traffic doesn't accept cookies, and of those who do, 40% don't accept on the first pageview. At Incapto, GA4 missed 29% of visits over 48 days.
 
 **D. Calculate business impact**:
 ```
@@ -1112,7 +1114,7 @@ While industry discussions focus on rejection rates (users clicking "Reject All"
 
 The asymmetry is the argument: migrating to Sealmetrics takes 15 minutes of implementation and two to four weeks of validation. Continuing as you are costs a slice of every decision you make, indefinitely.
 
-**For businesses operating in the EU**, this isn't really a tooling preference. Losing between 15% and 60% of your visitors is survivable; losing them *non-randomly* is what quietly bends your conclusions. You cannot optimize what you cannot measure. You cannot attribute revenue you cannot see. And you cannot correct a bias you don't know the size of.
+**For businesses operating in the EU**, this isn't really a tooling preference. A consent gap you can measure — in our experience with clients, between 40% and 60% of traffic doesn't accept cookies — is survivable; losing visitors *non-randomly* is what quietly bends your conclusions. You cannot optimize what you cannot measure. You cannot attribute revenue you cannot see. And you cannot correct a bias you don't know the size of.
 
 Sealmetrics measures all the traffic you lose today to the cookie banner, eliminates banner ghosting, eliminates cookie rejection, and does it without storing anything on the device or any data that identifies anyone — which is what removes the consent question rather than merely answering it.
 

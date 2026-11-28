@@ -3,8 +3,8 @@ title: "Privacy-First Analytics: Why It Matters"
 description: "Privacy-first analytics is now essential. GDPR enforcement and cookie phase-outs make consentless, cookieless analytics the only sustainable path."
 canonical_url: "https://docs.sealmetrics.com/blog/privacy-first-analytics-2025"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "6186c41d537cbabd392ece463f04b49a8fb64ed2fb6d5b70bb82faa622ca99fd"
+date_generated: "2026-11-28T22:55:41.923Z"
+source_hash: "798547c44ebf4acdfd35fb4e763f15a004112623845a28757af02b1c7c34a529"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -326,7 +326,7 @@ Before migrating, understand how much data you're currently losing:
 2. Check cookie rejection rates in your consent banner dashboard
 3. Identify discrepancies between analytics and conversion data
 
-Most businesses discover they're losing somewhere between **15% and 60% of EU traffic data**—and, more to the point, that the loss is heavier on some channels than others.
+Don't expect a single percentage that fits every site: measure yours. In our experience with clients, between 40% and 60% of traffic doesn't accept cookies, and of those who do, 40% don't accept on the first pageview — a client-experience range, not a market study, and not a claim that GA4 loses that share. At [Incapto](https://sealmetrics.com/case-studies/incapto/), a named public case, GA4 missed 29% of visits over 48 days. More to the point, the loss is heavier on some channels than others.
 
 ### Step 2: Run Parallel Tracking (30 Days)
 
