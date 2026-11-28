@@ -54203,7 +54203,7 @@ Many websites believe Google Analytics is GDPR-compliant if they have:
 
 This approach creates significant legal risk. Multiple EU data protection authorities have clarified that Google Analytics violates GDPR because:
 
-1. **Transfers to US**: Data transfers to Google's US servers lack adequate legal basis post-Schrems II
+1. **Transfers to US**: Google processes information on servers outside the country of the visitor and relies on SCCs and the EU-US Data Privacy Framework ([Google's transfer frameworks](https://policies.google.com/privacy/frameworks), checked November 2026)
 2. **Excessive Data Collection**: Google Analytics collects more data than necessary for analytics
 3. **Google's Own Use**: User data is used for Google's own purposes (advertising, profiling)
 4. **Legitimacy Questions**: Even with DPA, the fundamental transfer violates GDPR
@@ -62329,7 +62329,7 @@ How many visitors reject or ignore the banner varies by country, industry, banne
 | Sub-processors | Multiple (Google) | Short list — visitor analytics data processed only in the EU ([see list](/compliance/subprocessors)) |
 | Data sharing with third parties | Yes (Google Ads, etc.) | No |
 | International transfers of analytics data | Yes (US) | No |
-| Transfer safeguards for analytics data (Schrems II) | Requires SCCs/DPF | Not needed — analytics data is not transferred outside the EU |
+| Transfer safeguards for analytics data (EU–US transfers, checked Nov 2026) | Yes — Google relies on SCCs and the EU-US DPF ([Google's transfer frameworks](https://policies.google.com/privacy/frameworks), 23 Aug 2025) | Analytics data hosted and processed only in the EU (Dublin). Service emails: Resend (US, under SCCs) |
 
 ### Technical Specifications
 
@@ -67715,7 +67715,6 @@ Understanding how different analytics tools handle GDPR compliance helps you cho
 | **Data Location** | US + EU | EU only | Self-hosted or EU | EU only |
 | **Consent-driven data loss** | Varies by site | None where consent isn't required | None where consent isn't required | **None** |
 | **US Data Transfers** | Yes | No | No | No for analytics data (service emails: Resend, US, under SCCs) |
-| **Schrems II (EU–US transfers)** | Questionable | Yes | Yes | Analytics data hosted and processed only in the EU (Dublin); service emails via Resend (US, under SCCs) |
 | **CNIL 2020 Compliant** | No | With config | With config | **Yes (default, self-assessed)** |
 | **TDDDG (Germany)** | No | Yes | Yes | **Open question (our reading: no consent needed)** |
 | **Setup Complexity** | High | Low | Medium | **Very Low (2 min)** |

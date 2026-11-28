@@ -3,8 +3,8 @@ title: "GA4 vs Sealmetrics — Complete Comparison"
 description: "Detailed comparison of Google Analytics 4 and Sealmetrics covering data accuracy, privacy compliance, features, and pricing."
 canonical_url: "https://docs.sealmetrics.com/faq/ga4-vs-sealmetrics"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "821a61be7733a1903c0d336156420888dbc1bd043989a0df3bc8bd4bd84eff5a"
+date_generated: "2026-11-28T22:56:06.188Z"
+source_hash: "c155720bbc37ff5c8fd86bca13970c824ac7628886f6cd26e7a9f635cef591f4"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -79,7 +79,7 @@ How many visitors reject or ignore the banner varies by country, industry, banne
 | Sub-processors | Multiple (Google) | Short list — visitor analytics data processed only in the EU ([see list](/compliance/subprocessors)) |
 | Data sharing with third parties | Yes (Google Ads, etc.) | No |
 | International transfers of analytics data | Yes (US) | No |
-| Transfer safeguards for analytics data (Schrems II) | Requires SCCs/DPF | Not needed — analytics data is not transferred outside the EU |
+| Transfer safeguards for analytics data (EU–US transfers, checked Nov 2026) | Yes — Google relies on SCCs and the EU-US DPF ([Google's transfer frameworks](https://policies.google.com/privacy/frameworks), 23 Aug 2025) | Analytics data hosted and processed only in the EU (Dublin). Service emails: Resend (US, under SCCs) |
 
 ### Technical Specifications
 
