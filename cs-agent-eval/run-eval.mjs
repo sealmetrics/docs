@@ -147,8 +147,13 @@ function scoreCase(c, result) {
   );
   const factCoverage = groups.length ? groupHits.length / groups.length : 1;
 
-  const pass = sourceRecall >= PASS_SOURCE_RECALL && factCoverage >= PASS_FACT_COVERAGE;
-  return { sourceRecall, factCoverage, pass, srcHits: srcHits.length, srcTotal: expected.length };
+  // Retired or blocked claims (see brain 11-quality/REGLAS-UNIFICADAS.md): if the
+  // answer states any of these tokens the case fails, whatever else it covers.
+  const forbidden = (c.must_not_include || []).filter((t) => hay.includes(String(t).toLowerCase()));
+
+  const pass =
+    sourceRecall >= PASS_SOURCE_RECALL && factCoverage >= PASS_FACT_COVERAGE && forbidden.length === 0;
+  return { sourceRecall, factCoverage, pass, forbidden, srcHits: srcHits.length, srcTotal: expected.length };
 }
 
 function pct(x) { return (x * 100).toFixed(0) + '%'; }
@@ -164,7 +169,8 @@ async function runCases(cases) {
     const mark = err ? '⚠' : s.pass ? '✓' : '✗';
     console.log(
       `${mark} [${c.category}/${c.lang}] ${c.id}` +
-        (err ? `  ERROR: ${err}` : `  src ${s.srcHits}/${s.srcTotal}  facts ${pct(s.factCoverage)}`),
+        (err ? `  ERROR: ${err}` : `  src ${s.srcHits}/${s.srcTotal}  facts ${pct(s.factCoverage)}` +
+          (s.forbidden.length ? `  FORBIDDEN: ${s.forbidden.join(', ')}` : '')),
     );
   }
 

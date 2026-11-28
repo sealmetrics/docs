@@ -24,6 +24,10 @@ doc edit or a prompt tweak made the agent better or worse.
     satisfied if the answer contains **any** of them (case-insensitive). Use
     language-neutral tokens (code, product names, numbers) so the check survives
     the agent answering in English or Spanish.
+  - `must_not_include` (optional) — tokens the answer must **not** contain, for claims
+    that were retired (for example the universal GA4 data-loss ranges). If any
+    appears, the case fails. Source of the rulings: the brain's
+    `11-quality/REGLAS-UNIFICADAS.md`.
 - `run-eval.mjs` — the runner (Node ≥20, no dependencies).
 
 ## Usage
