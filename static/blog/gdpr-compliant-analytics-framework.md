@@ -3,8 +3,8 @@ title: "GDPR Compliant Analytics: Complete Framework 2026"
 description: "GDPR framework for web analytics: which legal basis you actually need, the technical requirements, and how to stop losing the visitors who reject or ignore the cookie banner."
 canonical_url: "https://docs.sealmetrics.com/blog/gdpr-compliant-analytics-framework"
 lang: "en"
-date_generated: "2026-11-28T21:20:16.977Z"
-source_hash: "17c2d08ca986990c08332d2aaf31d6fe7d3615bf754ef4726a5ffba366f4d2b0"
+date_generated: "2026-11-28T22:56:06.188Z"
+source_hash: "22c1f932648f2b99f2eb6cb12b5fefaa176a2aee1a18da80ea768fce1c00ad02"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -146,7 +146,6 @@ Understanding how different analytics tools handle GDPR compliance helps you cho
 | **Data Location** | US + EU | EU only | Self-hosted or EU | EU only |
 | **Consent-driven data loss** | Varies by site | None where consent isn't required | None where consent isn't required | **None** |
 | **US Data Transfers** | Yes | No | No | No for analytics data (service emails: Resend, US, under SCCs) |
-| **Schrems II (EU–US transfers)** | Questionable | Yes | Yes | Analytics data hosted and processed only in the EU (Dublin); service emails via Resend (US, under SCCs) |
 | **CNIL 2020 Compliant** | No | With config | With config | **Yes (default, self-assessed)** |
 | **TDDDG (Germany)** | No | Yes | Yes | **Open question (our reading: no consent needed)** |
 | **Setup Complexity** | High | Low | Medium | **Very Low (2 min)** |

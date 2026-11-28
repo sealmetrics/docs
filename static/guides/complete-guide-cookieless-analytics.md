@@ -3,8 +3,8 @@ title: "Complete Guide to Cookieless Analytics 2026"
 description: "Cookieless analytics measures visitors without consent banners: how it works, why cookie-based tools lose the visitors who reject or ignore the cookie banner, and how to set it up."
 canonical_url: "https://docs.sealmetrics.com/guides/complete-guide-cookieless-analytics"
 lang: "en"
-date_generated: "2026-11-28T21:20:16.977Z"
-source_hash: "bdca91a23e5db331464601577ccea7e0d12f993f3a7caccca12b35abc58a1bf5"
+date_generated: "2026-11-28T22:56:06.188Z"
+source_hash: "6f998eb4e19ae42f7d43b91c722b72116004a4cfa3312683f2ccfacba6f2fc05"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -161,7 +161,7 @@ Many websites believe Google Analytics is GDPR-compliant if they have:
 
 This approach creates significant legal risk. Multiple EU data protection authorities have clarified that Google Analytics violates GDPR because:
 
-1. **Transfers to US**: Data transfers to Google's US servers lack adequate legal basis post-Schrems II
+1. **Transfers to US**: Google processes information on servers outside the country of the visitor and relies on SCCs and the EU-US Data Privacy Framework ([Google's transfer frameworks](https://policies.google.com/privacy/frameworks), checked November 2026)
 2. **Excessive Data Collection**: Google Analytics collects more data than necessary for analytics
 3. **Google's Own Use**: User data is used for Google's own purposes (advertising, profiling)
 4. **Legitimacy Questions**: Even with DPA, the fundamental transfer violates GDPR
