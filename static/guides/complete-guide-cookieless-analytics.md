@@ -3,8 +3,8 @@ title: "Complete Guide to Cookieless Analytics 2026"
 description: "Cookieless analytics measures visitors without consent banners: how it works, why cookie-based tools lose the visitors who reject or ignore the cookie banner, and how to set it up."
 canonical_url: "https://docs.sealmetrics.com/guides/complete-guide-cookieless-analytics"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "e285766a2e09480c02e0493b756d1a689a3abe4070c5ff289198b4665e44856b"
+date_generated: "2026-11-28T21:20:16.977Z"
+source_hash: "bdca91a23e5db331464601577ccea7e0d12f993f3a7caccca12b35abc58a1bf5"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -149,7 +149,7 @@ Different cookieless analytics platforms use different technical methods:
 | **Data Retention** | 14 months | Configurable | Configurable | **24 months** |
 | **Setup Time** | 30-60 min | 10 min | 20-30 min | **2 min** |
 | **Price** | Free (basic) | $23/mo | Free (self-hosted) | **$9/mo** |
-| **Captures Banner Ghosters** | ❌ No (40-60% loss) | ⚠️ Only with consent | ⚠️ Only with consent | ✅ **Yes** |
+| **Captures Banner Ghosters** | ❌ No (the loss depends on the site) | ⚠️ Only with consent | ⚠️ Only with consent | ✅ **Yes** |
 | **Full EU Compliance** | ❌ Not recommended | ✅ Yes | ✅ Yes | ✅ **Designed for it (self-assessed)** |
 
 ## Why GDPR Compliance Matters More Than You Think

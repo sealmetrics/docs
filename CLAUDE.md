@@ -4,6 +4,14 @@ Docusaurus 3 site published at `docs.sealmetrics.com`. Docs live in `docs/`, blo
 
 This is reference documentation read during customer security reviews and vendor due diligence. A wrong factual claim here is not a typo — it is something a DPO or procurement team will rely on. Accuracy outranks completeness, and outranks how good a claim sounds.
 
+## Source of truth for claims and messaging
+
+The rulings on claims (Schrems II, "100%", universal figures), competitors, tone and CTA live in the brain, in **`11-quality/REGLAS-UNIFICADAS.md`**; the approved and blocked wording is in `11-quality/compliance.md`. **If this file disagrees with them, the brain wins.** Three rulings that matter most in docs:
+
+- **No universal data-loss figure for GA4 or cookie-based tools**, in any form or range (13–40%, 60–87%, 15–60%, "GA4 loses 40–60%"). Allowed: the client-experience consent range, attributed, as a range, and never on legal or DPO pages; and named case figures (Incapto) with their caveats. The `cs-agent-eval` case `ga4-data-loss` now fails an answer that states a retired range.
+- **Competitors by name only as sourced facts**: in docs blog comparison posts, every claim about another vendor has a public-source link and the date checked, facts only, no mockery. Reference pages name other tools only to describe how they behave in the real world (for example GTM consent mode).
+- **Docs tone**: technical reference, short sentences, code examples, no marketing. Docs are EN by default.
+
 ## Claims that must never appear
 
 - **NEVER claim ISO 27001, SOC 2, or any third-party security certification** — Sealmetrics holds none. Not "in progress", not "planned", not "SOC 2 compliant infrastructure". If compliance needs describing, the true framing is: designed to comply with the GDPR (self-assessed, not certified), analytics data hosted and processed only in the EU (Dublin), DPA included, TPSR package for vendor reviews.
