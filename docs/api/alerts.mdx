@@ -155,12 +155,13 @@ POST /alerts/rules?account_id={account_id}
 |--------|-------------|
 | `pageviews` | Total pageviews |
 | `sessions` | Sessions |
-| `visitors` | Unique visitors |
 | `entrances` | Session starts |
 | `bounce_rate` | Bounce rate percentage |
 | `conversions` | Conversion count |
 | `conversion_rate` | Conversion rate |
 | `custom` | Custom metric |
+
+`visitors` is not accepted: Sealmetrics does not identify visitors, so a rule with `"metric": "visitors"` is rejected with a validation error. Use `entrances` instead.
 
 ### Condition Types
 
@@ -192,10 +193,11 @@ POST /alerts/rules?account_id={account_id}
 
 | Window | Description |
 |--------|-------------|
-| `15m` | Last 15 minutes |
 | `1h` | Last hour |
 | `6h` | Last 6 hours |
 | `24h` | Last 24 hours |
+
+`15m` is not accepted: traffic is aggregated per hour, so a rule with `"comparison_window": "15m"` is rejected with a validation error. Use `1h` or longer.
 
 **Response (201 Created):**
 

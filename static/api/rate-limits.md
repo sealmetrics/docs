@@ -3,8 +3,8 @@ title: "Rate Limits"
 description: "Per-plan API rate limits, X-RateLimit response headers, and 429 handling with the Retry-After header when the limit is exceeded"
 canonical_url: "https://docs.sealmetrics.com/api/rate-limits"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "2889adad696063c2f4667eed45123a6abb0eab95e5d8d4a9da72582c251777aa"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "dab61b0975b35e06f627e2dfccb8a04a64b705fe16527a318a1dd5594f975fde"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -76,7 +76,7 @@ Rate limits are applied per minute, based on your account's plan tier:
 | Free | 240 |
 | Growth | 240 |
 | Scale | 480 |
-| Enterprise | 10000 (effectively unlimited) |
+| Enterprise | Custom (set in your contract) |
 
 Requests that are not authenticated (or where the plan tier can't be resolved) fall back to a default limit of **60 requests per minute**, applied per IP address.
 

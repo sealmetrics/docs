@@ -3,8 +3,8 @@ title: "How It Works"
 description: "How Sealmetrics measures your traffic — one script tag, a small set of non-identifying fields per hit, aggregate reports, and no consent banner for its own analytics (self-assessed)."
 canonical_url: "https://docs.sealmetrics.com/getting-started/how-it-works"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "4277a36849bc87a9936b676a3f700bfed3b75ba8322247f085d316d23ce8d751"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "2530b53b00344ed138d1b534ef13fda09e3ea7b5fbba819719d9a3b87313b589"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -43,7 +43,7 @@ What you do not get is anything that needs a persistent identifier: unique visit
 
 1. The tracker (1.1 KB gzipped, asynchronous) detects page views and the events you instrument.
 2. Hits are sent to Sealmetrics infrastructure in **Dublin, Ireland**. We don't store IPs. To filter bots we check the IP in flight against a public list of automated-traffic IPs, and don't keep it.
-3. Each hit is processed on its own and aggregated. Event-level rows are purged after 1 day; daily aggregates and conversions are kept 24 months.
+3. Each hit is processed on its own and aggregated. The per-hit log is purged after 1 day; conversion and microconversion events are kept one row per event, with no session identifier, for 24 months, like daily aggregates.
 4. Known bots, crawlers, scrapers and monitoring tools are filtered out so reports show real visitors — see [Bot Detection](/security-privacy/bot-detection).
 
 The same path, from the browser to your reports:
@@ -55,7 +55,7 @@ flowchart LR
     C --> D["Each hit processed on its own"]
     D --> E["Bots and crawlers filtered out"]
     E --> F["Aggregate reports"]
-    D -.-> G["Event-level rows purged after 1 day"]
+    D -.-> G["Per-hit log purged after 1 day"]
     A -.-> H["No cookies, nothing stored on the device"]
 ```
 

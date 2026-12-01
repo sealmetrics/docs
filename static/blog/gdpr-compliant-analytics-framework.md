@@ -3,8 +3,8 @@ title: "GDPR Compliant Analytics: Complete Framework 2026"
 description: "GDPR framework for web analytics: which legal basis you actually need, the technical requirements, and how to stop losing the visitors who reject or ignore the cookie banner."
 canonical_url: "https://docs.sealmetrics.com/blog/gdpr-compliant-analytics-framework"
 lang: "en"
-date_generated: "2026-11-28T21:20:16.977Z"
-source_hash: "17c2d08ca986990c08332d2aaf31d6fe7d3615bf754ef4726a5ffba366f4d2b0"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "a8dfbbdefd25af28b1bc841aea0ef9bca086689cc5be65db456e411f97e67c66"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -570,13 +570,12 @@ Sealmetrics solves this by never storing IP addresses—not hashed, not truncate
 
 GDPR doesn't specify exact retention periods but requires you to keep data only as long as necessary for documented purposes. For analytics, retention depends on your business justification.
 
-CNIL's 2020 guidance mentions 24 months as an acceptable retention period for audience measurement, justified by the need for year-over-year comparisons and seasonal pattern identification.
+The CNIL's guidance for consent-exempt audience measurement caps the retention of the collected data at 25 months (and tracker lifetime at 13 months). The AEPD's equivalent criteria cap it at 24 months.
 
-Sealmetrics implements 24-month retention with documented justification:
+Sealmetrics keeps aggregates and conversion events for 24 months, inside both limits, with a documented justification:
 - 12 months of current data for analysis
 - 12 months of historical data for year-over-year comparison
-- 1 month buffer for data exports and migrations
-- Automatic deletion after 24 months
+- Automatic deletion after 24 months, enforced by database TTLs
 
 Your privacy policy should specify retention periods, and you should maintain internal documentation justifying why these periods are necessary for your stated purposes.
 

@@ -3,8 +3,8 @@ title: "API v1 to v2 Migration"
 description: "Guide for data analysts moving from the legacy Sealmetrics API v1.0 (Postman collection) to the current REST API — host, auth, pagination, and endpoint-by-endpoint mapping."
 canonical_url: "https://docs.sealmetrics.com/api/migration-from-v1"
 lang: "en"
-date_generated: "2026-08-11T17:34:37.681Z"
-source_hash: "9e6ae02f6b36c9b157a40599c21ee9a1340b441f9ab05c3fab3a6783d009811f"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "d6b253071b14a9a51a7e363f9c26fc645b48861e54aaf3f99e1c56c5391ae4f7"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -30,7 +30,7 @@ The v1 surface exposed 9 endpoints under `/api/auth/*` and `/api/report/*` with 
 | Access token | Long-lived JWT (≈1 year) | Short-lived JWT (15 min) + rotating refresh token in `sm_refresh_token` HttpOnly cookie |
 | Refresh | Not available | `POST /api/v1/auth/refresh` |
 | Alternative auth | Bearer JWT only | **New**: read-only API Keys via `X-API-Key` header (scopes `stats:read`, `sites:read`, `accounts:read`); CRUD under `/api/v1/api-tokens` |
-| Rate limit | 1 request/minute per user or IP | 240–10,000 req/min per plan; `/stats/*` at 50% of quota for API keys |
+| Rate limit | 1 request/minute per user or IP | 240–480 req/min per plan, custom on Enterprise; `/stats/*` at 50% of quota for API keys |
 | Pagination | `skip` + `limit` | `page` (1-indexed) + `page_size` (max varies per endpoint, 100–1,000) |
 | Date filter | `date_range=20230601,20230630` or aliases (`this_month`) | `date_from` + `date_to` (ISO `YYYY-MM-DD`) **and** aliases (`today`, `7d`, `30d`, `this_month`, `mtd`, `ytd`, `12m`, `last_quarter`, …) |
 | Period comparison | Not available | `compare=previous \| yoy` |
