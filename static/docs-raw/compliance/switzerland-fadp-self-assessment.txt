@@ -95,8 +95,8 @@ The nFADP made privacy by design and by default a statutory duty — one of the 
 | Aspect | Compliance |
 |--------|------------|
 | Data protection built into the architecture | ✅ No cookies, no persistent identifiers, no stored IP — irrespective of configuration |
-| Most protective default settings | ✅ The consentless, identifier-free mode is the default — and currently the only mode. The one optional feature designed on top of it (Agent Analytics bot detection) is **not live and cannot be enabled** |
-| Cannot be degraded by misconfiguration alone | ✅ Individual-level tracking is architecturally unavailable, not merely disabled |
+| Most protective default settings | ✅ The consentless mode, with no persistent identifier (only an ephemeral session identifier that rotates daily), is the default — and currently the only mode. The one optional feature designed on top of it (Agent Analytics bot detection) is **not live and cannot be enabled** |
+| Cannot be degraded by misconfiguration alone | ✅ Tracking across days or sessions is architecturally unavailable, not merely disabled. A site can still send personal data in custom event properties itself; see the checklist below |
 
 **Assessment:** ✅ Compliant. Sealmetrics is a working example of Art. 7: the privacy properties are structural, not settings.
 
@@ -109,7 +109,7 @@ The nFADP made privacy by design and by default a statutory duty — one of the 
 | Encryption in transit | ✅ TLS 1.3 |
 | Encryption at rest | ✅ AES-256 |
 | Access control | ✅ Role-based access, audit logging, 2FA available |
-| Breach notification readiness (Art. 24) | ✅ Processes in place; note that stored analytics data contains no personal identifiers, which drastically limits breach impact |
+| Breach notification readiness (Art. 24) | ✅ Processes in place; note that stored analytics data contains no data that identifies anyone; the only pseudonym is the daily session identifier, purged from the per-hit log after 1 day, which drastically limits breach impact |
 
 ---
 

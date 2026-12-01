@@ -84,8 +84,6 @@ Sealmetrics follows a strict privacy interpretation:
 
 Sealmetrics never tracks individuals and never correlates hits across sessions or days. Nothing is stored on the device; the tracker does read standard browser properties to compute the session identifier, so the consent exemption rests on the audience-measurement criteria described in [Analytics Cookies: Consent Exemption Requirements](/compliance/analytics-cookies-exemption).
 
-This makes Sealmetrics one of the only analytics platforms capable of providing **cookieless and consentless analytics** that still offer valuable insights.
-
 ---
 
 ## 5. How the Architecture Maps to Each Regulation
@@ -119,7 +117,7 @@ Sealmetrics is **designed for GDPR, ePrivacy, CCPA and PECR** from the architect
 
 - 0 data that identifies anyone  
 - 0 cookies  
-- 0 user identifiers  
+- 0 persistent or cross-day identifiers (the session identifier is ephemeral and rotates daily)  
 - Hits that are never joined to a person, or to each other across sessions or days  
 
 Those zeros describe **measurement**: what the tracking script does on your site. Signing in to the Sealmetrics dashboard uses a session cookie on `my.sealmetrics.com`, like any web application — it is not part of measurement and never reaches your visitors.

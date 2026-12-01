@@ -3,8 +3,8 @@ title: "CNIL Self-Assessment: Sealmetrics Compliance"
 description: "CNIL self-assessment for Sealmetrics analytics - how it maps to the French consent exemption requirements. Self-assessed, not certified."
 canonical_url: "https://docs.sealmetrics.com/compliance/cnil-self-assessment"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "6ff5e712a18a4720f85aee609dd97c9be1d0d987c0ee8d347911da3816f4815e"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "3c9c027a962976c6615b86f4689874be75fd586fba1d0ffa9ac4ccf6ff58a6d3"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -44,11 +44,11 @@ CNIL allows consent exemption **only** when analytics are used for these 5 speci
 
 | Criterion | Sealmetrics Compliance |
 |-----------|----------------------|
-| Measures page load times | ✅ Yes |
-| Tracks error rates | ✅ Yes |
+| Traffic and conversion performance | ✅ Yes — page views, entrances and conversions, in aggregate |
+| Page load times or error rates | ❌ Not measured — the tracker collects no timings and no errors |
 | Limited to performance data | ✅ Yes - no behavioral profiling |
 
-**Evidence:** Sealmetrics tracks pageviews, load events, and technical errors exclusively for performance analysis.
+**Evidence:** Sealmetrics measures site performance through aggregate traffic and conversion metrics only. It does not collect load timings or technical errors.
 
 ---
 
@@ -85,9 +85,9 @@ CNIL allows consent exemption **only** when analytics are used for these 5 speci
 |-----------|----------------------|
 | Traffic volume metrics | ✅ Yes |
 | Peak usage identification | ✅ Yes |
-| Real-time visitor counts | ✅ Yes |
+| Real-time visitor counts | ❌ No — the Overview shows the time of the last hit received, not a count of active visitors |
 
-**Evidence:** Real-time dashboard and traffic reports enable infrastructure planning.
+**Evidence:** Traffic reports by day and by hour enable infrastructure planning.
 
 ---
 
@@ -162,7 +162,7 @@ Cross-domain tracking: not performed — data is collected, stored, and reported
 | No CRM integration for profiling | ✅ No user-level data merge |
 | No external enrichment | ✅ No third-party data added |
 
-**Configuration:** Platform architecture prevents data cross-referencing. API exports only aggregated statistics.
+**Configuration:** Platform architecture prevents data cross-referencing. The API returns aggregated statistics, plus conversion and microconversion events one row per event, with no session identifier.
 
 ---
 
@@ -194,7 +194,7 @@ Storage method: nothing stored on the device (no cookies, no localStorage, no se
 Maximum lifetime of the stored identifier: 1 day (daily pseudonym); live session expires after 2h of inactivity
 ```
 
-**Note:** Sealmetrics exceeds this requirement by not using persistent cookies at all in standard configuration.
+**Note:** Sealmetrics exceeds this requirement: it sets no cookies at all, and has no mode that does.
 
 ---
 
@@ -210,8 +210,10 @@ Maximum lifetime of the stored identifier: 1 day (daily pseudonym); live session
 **Data Retention Schedule:**
 | Data Type | Retention Period |
 |-----------|-----------------|
-| Raw request logs | 1 day |
-| Aggregated analytics | 24 months |
+| Per-hit log (includes the daily pseudonym) | 1 day |
+| Hourly aggregates | 90 days |
+| Daily aggregates | 24 months |
+| Conversion and microconversion events (one row per event, no session identifier) | 24 months |
 | Account configuration | Until account deletion |
 
 ---
@@ -324,10 +326,10 @@ using your browser's privacy settings or an ad blocker.
 
 **Important Context:**
 
-Sealmetrics does **not use localStorage, cookies, or any persistent storage** by default. This means:
+Sealmetrics does **not use localStorage, cookies, or any persistent storage**, and has no mode that does. This means:
 - There is no individual user tracking to opt out of
-- Data is collected as aggregate statistics only
-- Each pageview is independent with no user identification
+- Reports are aggregated; conversion events are kept one row per event, with no session identifier
+- Pageviews are grouped only within a session; nothing links sessions or days
 
 **Opt-Out Methods:**
 
@@ -375,14 +377,14 @@ Sealmetrics does **not use localStorage, cookies, or any persistent storage** by
 | Screen resolution, languages | Read, not stored | Session-identifier hash input only | Not stored or reported |
 | Timezone | ✅ | Country detection | Country only |
 | Session ID | ✅ | Visit counting | Hashed in the browser, re-keyed daily on the server; purged after 1 day |
-| IP address | ❌ | Not collected | N/A |
+| IP address | Read in flight, not stored | Checked against a public list of automated-traffic IPs and your exclusions, then discarded | Not stored |
 | Email/name | ❌ | Not collected | N/A |
 | Precise location | ❌ | Not collected | N/A |
 
 ### Data NOT Collected
 
 Sealmetrics explicitly does **not** collect:
-- IP addresses
+- IP addresses (the IP is checked in flight against a bot list and not kept)
 - Email addresses or personal identifiers
 - Precise geolocation (GPS, city, postal code)
 - Stored device fingerprints (the in-browser session hash is re-keyed daily and never stored as sent)
@@ -440,7 +442,7 @@ To ensure CNIL compliance, verify your Sealmetrics configuration:
 
 ## Part 6: Compliance Statement
 
-### Official Declaration
+### Our Declaration
 
 Sealmetrics declares that:
 

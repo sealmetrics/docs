@@ -130,7 +130,7 @@ If the vendor uses many IPs, prefer CIDR ranges over individual IPs — you'll b
 
 ## Privacy note
 
-Sealmetrics doesn't store visitor IPs in the database. IP Exclusions is the only place the pixel checks the incoming IP in memory — to decide whether to accept the hit or discard it. Either way, the IP is not persisted anywhere in your reports or in the underlying event stream. See [Security & Privacy](/security-privacy) for the full picture.
+We don't store IPs. To filter bots we check the IP in flight against a public list of automated-traffic IPs, and don't keep it; IP Exclusions adds your own list to that same in-memory check, to decide whether to accept the hit or discard it. Either way, the IP is not persisted anywhere in your reports or in the underlying event stream. See [Security & Privacy](/security-privacy) for the full picture.
 
 ## Related
 

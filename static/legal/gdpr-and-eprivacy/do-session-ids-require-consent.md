@@ -3,8 +3,8 @@ title: "Do Temporary Session Identifiers (Session IDs) Require Consent Under GDP
 description: "When a session ID triggers the ePrivacy consent requirement and when it does not, and how Sealmetrics builds its session identifier: an in-browser device-characteristics hash, never stored on the device, re-keyed daily on the server."
 canonical_url: "https://docs.sealmetrics.com/legal/gdpr-and-eprivacy/do-session-ids-require-consent"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "a22b257fb0b4951757b27cc84bd83607ca28531df157c9cbf16c6c862581be93"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "a28b35ce31b5fabde0200f2bf845b6aa1775e7708502dbf61b73fdfec668f474"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -96,5 +96,5 @@ Session IDs are used only within the active session to group hits — never to t
 - [GDPR and Cookieless Analytics](/compliance/gdpr-cookieless-analytics) — the wider GDPR case for cookieless, non-identifying measurement.
 - [Does Sealmetrics comply with CNIL guidelines?](/compliance/cnil-self-assessment) — the CNIL first-party session-ID exemption in detail.
 - [CNIL Self-Assessment: Sealmetrics Compliance](/compliance/cnil-self-assessment) — the session-ID condition assessed criterion by criterion.
-- [Legal FAQ — Sealmetrics Compliance Questions](/compliance/compliance-overview/legal-faq) — how the Session ID and Source ID are computed and used.
+- [Legal FAQ — Sealmetrics Compliance Questions](/compliance/compliance-overview/legal-faq) — how the session identifier is computed and used.
 - [How Attribution Works Without a User-ID](/security-privacy/attribution-without-userid) — attribution without persistent user identifiers.

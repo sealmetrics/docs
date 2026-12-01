@@ -1,10 +1,10 @@
 ---
 title: "How Attribution Works Without a User-ID"
-description: "How Sealmetrics attributes traffic and conversions without User-IDs, cookies or cross-session tracking — last-click attribution read from the URL on every hit."
+description: "How Sealmetrics attributes traffic and conversions without User-IDs, cookies or cross-session tracking — session-scoped last-click attribution, with an ephemeral session identifier."
 canonical_url: "https://docs.sealmetrics.com/security-privacy/attribution-without-userid"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "3fb2e8230e4d974d2eccdc5f54e79a3678a8192469f05c38cb3d77f19fc2e0b6"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "5cbd468c433bd06100fdf0b8198fb619520e3344415c34a9733360843c7e763f"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -48,54 +48,40 @@ The user agent is used for device classification (browser/OS category): the raw 
 
 ---
 
-## The Key Innovation — The Source-ID
+## How Attribution Works: The Session Carries the Source
 
-Instead of identifying users, Sealmetrics groups traffic and conversions using a **Source-ID**, derived exclusively from **traffic source characteristics**, not from user behavior.
+Sealmetrics attributes at the level of the **session**, not the person. Attribution is **session-scoped last click**:
 
-### A Source-ID is generated from:
+1. A visitor arrives from a marketing source. Sealmetrics reads the UTM parameters, the ad click ID or the referring domain on that first hit.
+2. That hit starts a **session** (an *entrance*), and the session records its source, medium and campaign.
+3. The next pages of the same visit inherit the session's source. The session is keyed by the ephemeral identifier described above, and ends after about 2 hours of inactivity.
+4. A conversion fired during the session is credited to the **session's source**.
 
-- `utm_source`
-- `utm_medium`
-- `utm_campaign`
-- `utm_term`
-- OR the referring domain
-
-No data that identifies anyone. No persistent identifiers.
-
-### How It Works
-
-1. A visitor lands on the site from a marketing source
-2. Sealmetrics reads the traffic parameters
-3. A **Source-ID** is generated from those parameters
-4. All hits with the same campaign parameters share the same Source-ID
-5. Conversions inherit the same Source-ID
-
-This groups interactions by **campaign**, not by user.
-
-The whole chain, with no personal or persistent identifier anywhere in it:
+The full priority rules (UTMs, click IDs, payment gateways, referrers, direct) are in [How Sealmetrics Attributes Conversions](/reports/insights/attribution-model).
 
 ```mermaid
 flowchart LR
-    A["Visitor lands from a marketing source"] --> B["UTM parameters or referring domain read"]
-    B --> C["Source-ID generated"]
-    C --> D["Hits carry the same Source-ID"]
-    D --> E["Conversion inherits the Source-ID"]
-    E --> F["Attributed to the campaign, not to a user"]
-    G["Nothing that identifies anyone, no persistent identifier"] -.-> C
+    A["Visitor lands from a marketing source"] --> B["UTM parameters, click ID or referring domain read"]
+    B --> C["Session starts with that source"]
+    C --> D["Later pages of the visit inherit the source"]
+    D --> E["Conversion credited to the session's source"]
+    G["Session identifier: ephemeral, re-keyed daily, nothing stored on the device"] -.-> C
 ```
+
+There is no lookback window across sessions. A visitor who returns the next day through a newsletter starts a new session with the newsletter as its source, because nothing links the two visits.
 
 ---
 
 ## Example — Attribution in Action
 
-### 🔵 Step 1: User clicks a Google Ads campaign
-UTM parameters detected → Source-ID created.
+### Step 1: The visitor clicks a Google Ads campaign
+The click ID and UTM parameters are read; a session starts with Google Ads / Campaign XYZ as its source.
 
-### 🟣 Step 2: They browse the site
-Hits remain isolated but carry the same Source-ID.
+### Step 2: They browse the site
+Each page of the visit inherits the session's source.
 
-### 🟢 Step 3: They convert
-The conversion is assigned to the same Source-ID.
+### Step 3: They convert
+The conversion is credited to the session's source.
 
 ### Result
 **Conversion is attributed to Google Ads → Campaign XYZ → Keyword ABC.**
@@ -118,7 +104,7 @@ Privacy protection is embedded by design.
 
 ---
 
-## What You Can Measure With Source-ID
+## What You Can Measure
 
 Even without User-IDs, Sealmetrics provides full marketing intelligence:
 
@@ -126,8 +112,7 @@ Even without User-IDs, Sealmetrics provides full marketing intelligence:
 - Traffic by campaign
 - Source/medium performance
 - UTM analytics
-- Cost attribution
-- ROAS
+- Revenue by campaign (ROAS needs your own ad-spend figures)
 
 ### Conversion Analytics
 - Conversions per channel
@@ -157,7 +142,7 @@ Because nothing is stored on the device and the session identifier rotates daily
 ## Related documentation
 
 - [How Attribution Accuracy Works](/reports/insights/attribution-accuracy) — how last-click, source-based attribution performs
-- [What We Track vs What We Don't](/security-privacy/what-we-track) — the non-identifying signals that feed the Source-ID
+- [What We Track vs What We Don't](/security-privacy/what-we-track) — what each hit carries
 - [How Consentless Tracking Works](/security-privacy/how-consentless-works) — the isolated-hit model behind this approach
 - [Sources Report](/reports/sources) — see traffic and conversions grouped by source and campaign
 - [Attribution Model](/faq/attribution) — how Sealmetrics assigns conversions to channels

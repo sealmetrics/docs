@@ -5,7 +5,7 @@ URL: https://docs.sealmetrics.com/compliance/uk-pecr-self-assessment
 # UK PECR Self-Assessment: Sealmetrics
 
 *Reviewed: 12 August 2026. This is a self-assessment; no supervisory authority certifies analytics tools.*\
-Sealmetrics is self-assessed as meeting all four conditions of the UK analytics exemption under the **Privacy and Electronic Communications Regulations (PECR)** as amended by the **Data Use and Access Act 2025**, effective **February 5, 2026**: the sole purpose of aggregate statistics, clear user information, a simple free opt-out, and no advertising use. This document details each condition, the permitted activities and the configuration required for UK users.
+Sealmetrics is self-assessed as meeting the conditions of the UK statistical-purposes exemption in the **Privacy and Electronic Communications Regulations (PECR)**, as amended by the **Data (Use and Access) Act 2025**, in force since **5 February 2026**: the sole purpose is statistics to improve the service, the information is not shared, users get clear information, and they have a simple, free way to object. This document details each condition, the permitted activities and the configuration required for UK users.
 
 **Info:**
 This self-assessment follows ICO guidelines but **does not constitute ICO certification**. This document demonstrates how Sealmetrics meets the published exemption criteria when properly configured for UK users.
@@ -28,9 +28,9 @@ This self-assessment follows ICO guidelines but **does not constitute ICO certif
 
 ## Background: UK PECR Changes 2026
 
-### Data Use and Access Act 2025
+### Data (Use and Access) Act 2025
 
-The **Data Use and Access Act 2025** (DUAA) received Royal Assent on **November 7, 2025** and takes effect on **February 5, 2026**. It introduces significant changes to UK PECR, including a new exemption for analytics cookies and similar technologies.
+The **Data (Use and Access) Act 2025** (DUAA, 2025 c. 18) received Royal Assent on **19 June 2025**. Section 112 and Schedule 12, which change PECR's rules on storing and accessing information on a user's device, came into force on **5 February 2026** (S.I. 2026/82). They add a new exemption for statistical purposes, which covers analytics cookies and similar technologies.
 
 ### Key Changes for Analytics
 
@@ -38,16 +38,16 @@ Prior to DUAA 2025, UK PECR required consent for **all** cookies except those "s
 
 ### Legal Reference
 
-> **Section 99 of DUAA 2025** amends PECR Regulation 6 to allow storing or accessing information on a user's terminal equipment without consent when the **sole purpose** is to obtain or compile statistical information about the use of an information society service, subject to specific conditions.
+> **Section 112 of the DUAA 2025** replaces PECR regulation 6, and **Schedule 12** inserts a new Schedule A1 into PECR. **Paragraph 5 of Schedule A1** ("Collecting information for statistical purposes") allows storing or accessing information on a user's terminal equipment without consent when: the person provides an information society service; the **sole purpose** is to collect statistical information about how the service is used, with a view to improving it; the information is not shared with anyone else except to help make those improvements; the user is given clear and comprehensive information about the purpose; and the user is given a simple, free means of objecting, and does not object.
 
 ---
 
 ## Part 1: Analytics Exemption Conditions
 
-The UK analytics exemption requires **all four conditions** to be met:
+The statistical-purposes exemption requires **all of its conditions** to be met. The four below are the ones that depend on how the analytics tool works; the first condition in the statute (the site provides an information society service) is about the site itself:
 
 ### Condition 1: Sole Purpose - Aggregate Statistics
-**Requirement:** The sole purpose must be to obtain or compile statistical information about the use of an information society service.
+**Requirement:** The sole purpose must be to collect statistical information about how the service is used, with a view to making improvements to it.
 
 | Criterion | Sealmetrics Compliance |
 |-----------|----------------------|
@@ -93,9 +93,9 @@ You can block analytics using your browser's privacy settings or an ad blocker.
 
 **Important Context:**
 
-Sealmetrics does **not use localStorage, cookies, or any persistent storage** by default. It does read standard browser properties to compute a session identifier in the browser (re-keyed daily on the server, never stored as sent) — that reading is the "access" the analytics exemption covers. This means:
+Sealmetrics does **not use localStorage, cookies, or any persistent storage**, and has no mode that does. It does read standard browser properties to compute a session identifier in the browser (re-keyed daily on the server, never stored as sent) — that reading is the "access" the analytics exemption covers. This means:
 - There is no individual user tracking to opt out of
-- Data is collected as aggregate statistics only
+- Reports are aggregated; conversion events are kept one row per event, with no session identifier
 - Pageviews are grouped only within a session, with no user identification and no linking across days
 
 **Opt-Out Methods:**
@@ -122,17 +122,16 @@ Sealmetrics does **not use localStorage, cookies, or any persistent storage** by
 
 ---
 
-### Condition 4: No Advertising Use
-**Requirement:** The information cannot be used for purposes relating to advertising.
+### Condition 4: No Sharing
+**Requirement:** The information collected must not be shared with anyone else, except to help the site make improvements to its service.
 
 | Criterion | Sealmetrics Compliance |
 |-----------|----------------------|
-| No advertising features | ✅ Not available in Sealmetrics |
-| No ad targeting | ✅ Architecturally impossible |
-| No retargeting data | ✅ No data shared for ads |
-| No ad networks | ✅ No third-party integrations |
+| Data shared with third parties for their own purposes | ✅ No — Sealmetrics processes the data only on the site's behalf, as a processor under the DPA |
+| Advertising use | ✅ None — no advertising features, ad targeting or retargeting |
+| Advertising-platform integrations | ✅ None — no data is sent to ad platforms. Exports you configure yourself (for example BigQuery) go to your own systems |
 
-**Evidence:** Sealmetrics has no advertising features, no integration with ad platforms, and no capability to share data with advertising networks. The platform is designed exclusively for audience measurement.
+**Evidence:** Sealmetrics has no advertising features and sends no data to advertising platforms. The statute has no separate "no advertising" condition; advertising use is excluded because it would breach the sole-purpose and no-sharing conditions.
 
 ---
 
@@ -151,8 +150,8 @@ The ICO guidance clarifies what activities are permitted under the analytics exe
 | Referrer source analysis | ✅ Yes | ✅ Compliant |
 | A/B testing | ✅ Via events | ✅ Compliant |
 | Coarse geolocation | ✅ Country only | ✅ Compliant |
-| Page load performance | ✅ Yes | ✅ Compliant |
-| Error monitoring | ✅ Yes | ✅ Compliant |
+| Page load performance | ❌ Not measured | N/A |
+| Error monitoring | ❌ Not measured | N/A |
 
 ---
 
@@ -181,7 +180,7 @@ The ICO guidance clarifies what activities are permitted under the analytics exe
 | Screen resolution, languages and other device characteristics | Read, not stored | Inputs to the session-identifier hash only; never stored or reported | ✅ Permitted |
 | Timezone | ✅ | Country detection | ✅ Permitted |
 | Session ID | ✅ | Visit counting — a hash of device characteristics computed in the browser, re-keyed daily on the server; cannot link days | ✅ Permitted (temporary) |
-| IP address | ❌ | Not collected | ✅ N/A |
+| IP address | Read in flight, not stored | Checked against a bot list, then discarded | ✅ Not stored |
 | Email/name | ❌ | Not collected | ✅ N/A |
 | Precise location | ❌ | Not collected | ✅ N/A |
 
@@ -189,7 +188,7 @@ The ICO guidance clarifies what activities are permitted under the analytics exe
 
 | Method | Sealmetrics Use | UK Exemption Compliance |
 |--------|-----------------|-------------------------|
-| First-party cookies | ❌ Not used by default | ✅ N/A |
+| First-party cookies | ❌ Not used | ✅ N/A |
 | Third-party cookies | ❌ Never used | ✅ Compliant |
 | localStorage | ❌ Not used | ✅ Compliant |
 | Stored device fingerprint | ❌ None — the in-browser session hash is never written to the device and never stored as sent | ✅ Compliant |
@@ -221,7 +220,7 @@ The ICO guidance clarifies what activities are permitted under the analytics exe
 
 ### Increased Penalties Under DUAA 2025
 
-The Data Use and Access Act 2025 increases maximum penalties for PECR violations:
+The Data (Use and Access) Act 2025 increases maximum penalties for PECR violations:
 
 | Penalty Type | Maximum |
 |--------------|---------|
@@ -270,7 +269,7 @@ The ICO has indicated focus on:
 
 ## Part 7: Compliance Statement
 
-### Official Declaration
+### Our Declaration
 
 Sealmetrics declares that:
 
@@ -329,7 +328,7 @@ Sealmetrics also complies with UK GDPR requirements:
 
 | Date | Event |
 |------|-------|
-| **November 7, 2025** | DUAA 2025 receives Royal Assent |
+| **19 June 2025** | DUAA 2025 receives Royal Assent |
 | **February 5, 2026** | PECR amendments take effect |
 | **Ongoing** | ICO guidance updates expected |
 
@@ -351,7 +350,7 @@ Sealmetrics also complies with UK GDPR requirements:
 
 ## References
 
-- [Data Use and Access Act 2025](https://www.legislation.gov.uk/ukpga/2025/25/contents/enacted)
+- [Data (Use and Access) Act 2025](https://www.legislation.gov.uk/ukpga/2025/18/contents)
 - [ICO - Cookies and similar technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/)
 - [Privacy and Electronic Communications Regulations 2003](https://www.legislation.gov.uk/uksi/2003/2426/contents)
 - [Sealmetrics Privacy Policy](https://sealmetrics.com/privacy)
@@ -366,7 +365,7 @@ For compliance questions or DPO inquiries:
 - **DPO Contact:** dpo@sealmetrics.com
 
 **Note:**
-- Section 99 of the Data Use and Access Act 2025 (Royal Assent 7 November 2025, in force 5 February 2026) amends PECR Regulation 6 with an analytics exemption subject to four conditions — all met on Sealmetrics' own assessment.
+- Section 112 and Schedule 12 of the Data (Use and Access) Act 2025 (Royal Assent 19 June 2025; in force 5 February 2026) replace PECR regulation 6 and add a statistical-purposes exemption (Schedule A1, paragraph 5). Its conditions are met on Sealmetrics' own assessment.
 - Sealmetrics uses no cookies or localStorage and keeps no persistent or stored fingerprint (its session identifier is re-keyed daily), produces aggregate statistics only, has no advertising features, and stores data in Dublin, Ireland (EU, covered by UK adequacy) for a maximum of 24 months.
 - Publishers must still inform users in their privacy policy and offer a simple, free opt-out; this is not an ICO certification.
 

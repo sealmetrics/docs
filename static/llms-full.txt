@@ -111,7 +111,7 @@ Sealmetrics is a **consentless web analytics platform** that measures your traff
 - **Funnel analysis** — visualize user progression through conversion steps
 - **Real-time dashboards** — daily aggregates that update continuously
 - **1.1 KB tracker script** — [measured](/guides/tracker-performance-report), gzipped
-- **EU data residency** — all data processed and stored in European infrastructure
+- **EU data residency** — analytics data is hosted and processed only in the EU (Dublin)
 
 Sealmetrics is used by ecommerce brands, SaaS companies, and hospitality businesses across Europe that need accurate traffic data with less legal exposure than consent-based tools. See the [full comparison with GA4](/faq/ga4-vs-sealmetrics) or [Plausible](/blog/sealmetrics-vs-plausible).
 
@@ -122,7 +122,7 @@ Sealmetrics is used by ecommerce brands, SaaS companies, and hospitality busines
 **Note:**
 - Sealmetrics measures traffic without cookies, persistent identifiers or (by our self-assessment; Germany: open question) consent banners, so banner rejection does not remove visits; consent-based tools miss the visitors who reject the banner, by an amount specific to each site — measure it side by side.
 - Nothing is stored on the device and no data that identifies anyone is kept: the session identifier rotates daily and cannot be reconstructed afterwards, and reports are aggregated; the compliance pages are self-assessments — no supervisory authority certifies analytics tools.
-- The tracker script is 1.1 KB and all analytics data is processed and stored in European infrastructure.
+- The tracker script is 1.1 KB and analytics data is hosted and processed only in the EU (Dublin).
 
 
 
@@ -2796,7 +2796,7 @@ Key architectural facts:
 
 ## What is sent to the model — and what never is
 
-Sealmetrics is consentless analytics: the platform never stores IPs, sets no cookies, never stores the device-characteristics hash as sent, and keeps no persistent visitor identifier in the first place. That shapes what a Seal AI prompt can possibly contain:
+Sealmetrics is designed to measure without consent (self-assessed; Germany: open question): the platform never stores IPs, sets no cookies, never stores the device-characteristics hash as sent, and keeps no persistent visitor identifier in the first place. That shapes what a Seal AI prompt can possibly contain:
 
 | Sent to the inference endpoint | Never sent (never stored in the platform) |
 |---|---|
@@ -7420,7 +7420,7 @@ Sealmetrics operates with two distinct levels of accuracy, and understanding bot
 
 | Level | What it measures | Accuracy |
 |-------|-----------------|----------|
-| **Total account** | All conversions and revenue | **Exact** — no sampling, no loss |
+| **Total account** | All conversions and revenue | **Exact for what is received** — no sampling, no modelling, no consent gate |
 | **By channel / source** | Split across SEO, Paid, Email, Social, etc. | **High** — with a small, bounded bias |
 | **Per individual conversion** | Row-by-row traceability | **Not guaranteed** — direct consequence of consentless measurement |
 
@@ -7428,9 +7428,9 @@ This is not a limitation to work around. It is the result of a deliberate design
 
 ---
 
-## Level 1: Total Conversions Are Always Exact
+## Level 1: Total Conversions Are Exact
 
-Every conversion that fires on your site is recorded. Always.
+Every conversion that reaches Sealmetrics is recorded: nothing is sampled and no consent gate filters visitors out. Conversions are missed only when the hit never arrives (for example, a browser extension blocks the tracker and first-party tracking is not set up) or when it is filtered out as bot traffic.
 
 Sealmetrics does not sample, model, or estimate conversions. There is no consent gate that filters out a portion of your visitors before measurement begins. The conversion count you see in your dashboard reflects the full reality of what happened on your site — and it should match your payment processor or CRM to within the margin of duplicate pixel fires.
 
@@ -7560,7 +7560,7 @@ When a visitor completes a purchase and the browser is redirected through a paym
 Understanding these three levels helps you use Sealmetrics data with the right expectations:
 
 ### Total conversions and revenue
-**Exact.** Every conversion fires and is recorded. No sampling. No modeled estimates. The total in your Sealmetrics dashboard is the ground truth for what happened on your site.
+**Exact for what is received.** No sampling. No modeled estimates. No consent gate. The total in your Sealmetrics dashboard is the reference figure for what happened on your site, apart from hits blocked before they arrive and filtered bots.
 
 Use this for: reporting to stakeholders, reconciling with your payment processor, evaluating overall business performance.
 
@@ -9273,7 +9273,7 @@ A session groups hits through a session identifier with a **~2-hour inactivity w
 
 ## Why last-click only
 
-Multi-touch models (linear, time-decay, data-driven) need the full journey of an identified user across sessions — a persistent identifier, consent banners, and all the data loss that comes with them. Based on our legal analysis, session-scoped last-click is the attribution model that works **without consent**, including on visitors who reject the banner. Attribution computed without consent gaps beats a fancier model computed on the 40–60% who accept cookies.
+Multi-touch models (linear, time-decay, data-driven) need the full journey of an identified user across sessions — a persistent identifier, consent banners, and all the data loss that comes with them. Based on our legal analysis, session-scoped last-click is the attribution model that works **without consent**, including on visitors who reject the banner. Attribution computed without consent gaps beats a fancier model computed only on the visitors who accept cookies.
 
 ## Related documentation
 
@@ -15507,7 +15507,7 @@ URL: https://docs.sealmetrics.com/implementation/ecommerce-conversion-tracking/e
 
 # Understanding Event Properties in Sealmetrics
 
-Event properties represent one of Sealmetrics' most powerful features for businesses requiring detailed conversion tracking without compromising GDPR compliance. This comprehensive guide explains how to implement, optimize, and leverage event properties to transform your cookieless analytics into a sophisticated business intelligence system.
+Event properties represent one of Sealmetrics' most powerful features for businesses requiring detailed conversion tracking without sending personal data in your events. This comprehensive guide explains how to implement, optimize, and leverage event properties to transform your cookieless analytics into a sophisticated business intelligence system.
 
 ## What Are Event Properties?
 
@@ -15570,7 +15570,7 @@ The properties object accepts any number of key-value pairs, with both keys and 
 
 Event properties let Sealmetrics collect detailed conversion context without collecting anything that identifies a person — never emails, order IDs or anything identifying a person. Unlike cookie-based systems that track users across sessions, Sealmetrics captures rich context at the moment of conversion without building persistent user profiles.
 
-For organizations concerned about privacy regulations, this approach provides the analytics depth of traditional platforms while avoiding consent requirements. As of November 2024, approximately 65% of European users reject cookie consent banners, making Sealmetrics' consentless approach with event properties particularly valuable for accurate data collection.
+For organizations concerned about privacy regulations, this approach provides the analytics depth of traditional platforms while avoiding consent requirements. Because measurement doesn't depend on the banner, the conversions of visitors who reject or ignore it are counted too.
 
 ### 2. Advanced Segmentation Capabilities
 
@@ -15834,7 +15834,7 @@ Even with Sealmetrics' consentless approach, be mindful of what data you collect
 - **Generalize locations**: Use country or region, not specific addresses
 - **Exclude sensitive data**: Avoid health information, financial details, or other sensitive categories
 
-Sealmetrics maintains GDPR compliance through its consentless approach, but responsible data collection practices remain important.
+Sealmetrics is designed to comply with the GDPR (self-assessed, not certified), but what you put in event properties is your responsibility: never send personal data.
 
 ### 7. Plan for Scale
 
@@ -16039,7 +16039,7 @@ Now that you understand event properties in Sealmetrics, consider these next act
 6. **Request Advanced Access**: Contact Sealmetrics for API documentation or BigQuery integration
 7. **Build Custom Dashboards**: Leverage properties data for business-specific analytics
 
-Event properties transform Sealmetrics from simple conversion tracking into a comprehensive business intelligence platform. By capturing rich contextual data at the moment of conversion, you gain analytical depth comparable to cookie-based platforms while maintaining complete GDPR compliance and avoiding data loss from consent rejection.
+Event properties transform Sealmetrics from simple conversion tracking into a comprehensive business intelligence platform. By capturing rich contextual data at the moment of conversion, you gain analytical depth comparable to cookie-based platforms without sending personal data and without depending on consent.
 
 The consentless approach combined with flexible property schemas positions Sealmetrics as the analytics solution for privacy-conscious organizations that refuse to compromise on data quality and analytical capabilities.
 
@@ -21142,7 +21142,7 @@ URL: https://docs.sealmetrics.com/integrations/google-tag-manager
 
 # Google Tag Manager Template
 
-The **Sealmetrics GTM Template** allows you to install and configure Sealmetrics tracking on your website directly from Google Tag Manager, without writing any code. Track pageviews, conversions, and microconversions with full attribution — all while maintaining GDPR compliance.
+The **Sealmetrics GTM Template** allows you to install and configure Sealmetrics tracking on your website directly from Google Tag Manager, without writing any code. Track pageviews, conversions, and microconversions with full attribution.
 
 ## Features
 
@@ -21264,7 +21264,7 @@ Once the template is installed, you can create tags using it.
 6. Add a **Trigger**:
    - For the pageview tag, use **Initialization — All Pages** (event `gtm.init`). See [Recommended Trigger: Initialization](#recommended-trigger-initialization) above for the rationale.
    - For conversions and microconversions, use the relevant Custom Event or Form/Click trigger.
-7. (Optional but recommended for the pageview tag) Open **Advanced Settings → Consent Settings** and select **No additional consent required**. Sealmetrics is cookieless and consentless by design, so a CMP should not block it.
+7. (Optional but recommended for the pageview tag) Open **Advanced Settings → Consent Settings** and select **No additional consent required**. Sealmetrics sets no cookies and, on our self-assessment, needs no consent for its own analytics (Germany: open question — see [Germany](/compliance/germany-ttdsg-self-assessment)), so a CMP usually should not block it.
 8. **Save** the tag
 
 ### Tag Settings
@@ -21466,7 +21466,7 @@ See [Recommended Trigger: Initialization](#recommended-trigger-initialization) f
 
 ### A consent banner (Cookiebot, OneTrust, etc.) blocks the tag
 
-Sealmetrics is cookieless and consentless by design, so a CMP should not block it. If yours does:
+Sealmetrics sets no cookies and, on our self-assessment, needs no consent for its own analytics (Germany: open question), so a CMP usually should not block it. If yours does:
 
 1. Open the tag → **Advanced Settings → Consent Settings**
 2. Select **No additional consent required**
@@ -36513,7 +36513,7 @@ DELETE /blocklist-ips/{entry_id}?account_id={account_id}
 - **Propagation delay: ~5 minutes.** The pixel refreshes its per-site cache every ~5 min, so a new entry or an `is_active` toggle takes effect on future traffic within that window.
 - **Discarded, not tagged.** Traffic from a blocked IP is dropped at the pixel with `204 No Content` — nothing is stored, and blocked hits are not visible anywhere in reports. There is no "internal traffic" segment; the traffic simply doesn't exist as far as your analytics are concerned.
 - **Not retroactive.** Removing an entry does not restore historical data from that IP. The block only applies to future traffic.
-- **Sealmetrics never stores visitor IPs.** The blocklist is the only place the pixel reads the incoming IP, and only in memory to decide whether to accept the hit.
+- **Sealmetrics doesn't store visitor IPs.** The pixel checks the incoming IP in memory against a public list of automated-traffic IPs and against this blocklist, to decide whether to accept the hit, and doesn't keep it.
 
 For the user-facing walkthrough (with worked examples, the "Add my current IP" shortcut, and the difference vs the IP Allowlist), see [IP Exclusions](/platform/settings/tracking/ip-exclusions).
 
@@ -39949,7 +39949,7 @@ Privacy authorities have explicitly recognized that certain analytics tools can 
 
 - **CNIL (France)** — Published [criteria for analytics tools exempt from consent](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies-solutions-pour-les-outils-de-mesure-daudience). Tools that do not track individuals, do not enable cross-site tracking, and aggregate data can operate without consent banners.
 - **AEPD (Spain)** — Allows audience measurement without consent when data is aggregated daily and no personal identification is possible ([AEPD cookies guide](https://www.aepd.es/guias/guia-cookies.pdf)).
-- **ICO (United Kingdom)** — Under the DUAA 2025 update to PECR, strictly necessary analytics cookies are exempt from consent ([ICO guidance on cookies and similar technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/)).
+- **ICO (United Kingdom)** — Since 5 February 2026, the Data (Use and Access) Act 2025 adds a statistical-purposes exemption to PECR: storage or access whose sole purpose is statistics to improve the service, with clear information and a simple way to object, needs no consent (see [UK PECR self-assessment](/compliance/uk-pecr-self-assessment); [ICO guidance on cookies and similar technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/)).
 
 Sealmetrics has completed self-assessments against [CNIL criteria](/compliance/cnil-self-assessment) and [UK PECR criteria](/compliance/uk-pecr-self-assessment), both available publicly in the compliance section. No supervisory authority certifies or approves analytics tools, and Sealmetrics holds no third-party security certification such as ISO 27001 or SOC 2 — those pages are our own assessments against published criteria, not external validations.
 
@@ -40015,7 +40015,7 @@ Sealmetrics provides **entrances** instead of unique visitors as the audience-si
 
 ## How Sealmetrics Implements Consentless Analytics
 
-Sealmetrics uses two complementary tracking methods:
+Every hit from the JavaScript tracker carries a session identifier:
 
 ### Session-Based Tracking
 
@@ -40027,18 +40027,16 @@ Key properties:
 - Cannot be used across days or to recognise a returning visitor — not even by Sealmetrics
 - Never written to the device (no cookies, no localStorage, no sessionStorage), and the raw hash is never stored
 
-### Isolated Hit Tracking
+### Events Without an Identifier
 
-Each page view is recorded as an independent event with no identifier. No attempt is made to link hits to a user or to other hits. This provides the most privacy-preserving form of measurement: pure aggregate counting.
-
-Both methods can run simultaneously or independently, depending on the account configuration. See [tracker documentation](/implementation/tracker) for technical details.
+Server-side events, such as Shopify order webhooks, arrive without a session identifier. Each is recorded as an independent event, linked to no other hit. There is no setting that turns the session identifier off for tracker hits. See [tracker documentation](/implementation/tracker) for technical details.
 
 ### How data flows
 
 1. **Event detection** — the JavaScript tracker detects a page view or event. Nothing is written to the device: no cookies, no localStorage, no sessionStorage. The tracker reads standard browser properties to compute the session identifier, which is re-keyed daily on the server and never stored as sent.
 2. **Transmission** — the hit is sent as a lightweight beacon request to Sealmetrics' EU infrastructure. IP addresses appear at the network layer as they do for any HTTP request, but are never persisted in the analytics database; they are used in memory only for anti-abuse checks and site-configured exclusions.
 3. **Processing** — each hit is processed on its own. Hits are not joined to a person, and are not linked across sessions.
-4. **Aggregation and reporting** — dashboards report statistical patterns. Event-level detail is short-lived: it is purged after 1 day, hourly aggregates are kept 90 days, and daily aggregates and conversions 24 months. Retention is fixed for every plan and enforced by database TTLs — see [Data Location & Retention](/security-privacy/data-location).
+4. **Aggregation and reporting** — dashboards report statistical patterns. The per-hit log, which holds the daily pseudonym, is purged after 1 day; hourly aggregates are kept 90 days; daily aggregates and conversion and microconversion events (one row per event, with no session identifier) 24 months. Retention is fixed for every plan and enforced by database TTLs — see [Data Location & Retention](/security-privacy/data-location).
 
 All processing and storage of customer analytics data happens in **Dublin, Ireland**.
 
@@ -40674,7 +40672,7 @@ If you don't recognize this session:
 ### "Session expired unexpectedly"
 
 - Verify you didn't sign out from another device or use **Logout All Other Sessions**
-- Note that changing your password signs out all sessions
+- Note that resetting your password (the "forgot password" flow) signs out all sessions; changing it from your account settings does not, so use **Logout All Other Sessions** after a change
 - Clear browser cookies and sign in again
 
 ### "Can't see my sessions"
@@ -40799,56 +40797,42 @@ The user agent is used for device classification (browser/OS category): the raw 
 
 ---
 
-## The Key Innovation — The Source-ID
+## How Attribution Works: The Session Carries the Source
 
-Instead of identifying users, Sealmetrics groups traffic and conversions using a **Source-ID**, derived exclusively from **traffic source characteristics**, not from user behavior.
+Sealmetrics attributes at the level of the **session**, not the person. Attribution is **session-scoped last click**:
 
-### A Source-ID is generated from:
+1. A visitor arrives from a marketing source. Sealmetrics reads the UTM parameters, the ad click ID or the referring domain on that first hit.
+2. That hit starts a **session** (an *entrance*), and the session records its source, medium and campaign.
+3. The next pages of the same visit inherit the session's source. The session is keyed by the ephemeral identifier described above, and ends after about 2 hours of inactivity.
+4. A conversion fired during the session is credited to the **session's source**.
 
-- `utm_source`
-- `utm_medium`
-- `utm_campaign`
-- `utm_term`
-- OR the referring domain
-
-No data that identifies anyone. No persistent identifiers.
-
-### How It Works
-
-1. A visitor lands on the site from a marketing source  
-2. Sealmetrics reads the traffic parameters  
-3. A **Source-ID** is generated from those parameters  
-4. All hits with the same campaign parameters share the same Source-ID  
-5. Conversions inherit the same Source-ID  
-
-This groups interactions by **campaign**, not by user.
-
-The whole chain, with no personal or persistent identifier anywhere in it:
+The full priority rules (UTMs, click IDs, payment gateways, referrers, direct) are in [How Sealmetrics Attributes Conversions](/reports/insights/attribution-model).
 
 ```mermaid
 flowchart LR
-    A["Visitor lands from a marketing source"] --> B["UTM parameters or referring domain read"]
-    B --> C["Source-ID generated"]
-    C --> D["Hits carry the same Source-ID"]
-    D --> E["Conversion inherits the Source-ID"]
-    E --> F["Attributed to the campaign, not to a user"]
-    G["Nothing that identifies anyone, no persistent identifier"] -.-> C
+    A["Visitor lands from a marketing source"] --> B["UTM parameters, click ID or referring domain read"]
+    B --> C["Session starts with that source"]
+    C --> D["Later pages of the visit inherit the source"]
+    D --> E["Conversion credited to the session's source"]
+    G["Session identifier: ephemeral, re-keyed daily, nothing stored on the device"] -.-> C
 ```
+
+There is no lookback window across sessions. A visitor who returns the next day through a newsletter starts a new session with the newsletter as its source, because nothing links the two visits.
 
 ---
 
 ## Example — Attribution in Action
 
-### 🔵 Step 1: User clicks a Google Ads campaign  
-UTM parameters detected → Source-ID created.
+### Step 1: The visitor clicks a Google Ads campaign
+The click ID and UTM parameters are read; a session starts with Google Ads / Campaign XYZ as its source.
 
-### 🟣 Step 2: They browse the site  
-Hits remain isolated but carry the same Source-ID.
+### Step 2: They browse the site
+Each page of the visit inherits the session's source.
 
-### 🟢 Step 3: They convert  
-The conversion is assigned to the same Source-ID.
+### Step 3: They convert
+The conversion is credited to the session's source.
 
-### Result  
+### Result
 **Conversion is attributed to Google Ads → Campaign XYZ → Keyword ABC.**
 
 No user identification required.
@@ -40869,7 +40853,7 @@ Privacy protection is embedded by design.
 
 ---
 
-## What You Can Measure With Source-ID
+## What You Can Measure
 
 Even without User-IDs, Sealmetrics provides full marketing intelligence:
 
@@ -40877,8 +40861,7 @@ Even without User-IDs, Sealmetrics provides full marketing intelligence:
 - Traffic by campaign  
 - Source/medium performance  
 - UTM analytics  
-- Cost attribution  
-- ROAS  
+- Revenue by campaign (ROAS needs your own ad-spend figures)  
 
 ### Conversion Analytics  
 - Conversions per channel  
@@ -40908,7 +40891,7 @@ Because nothing is stored on the device and the session identifier rotates daily
 ## Related documentation
 
 - [How Attribution Accuracy Works](/reports/insights/attribution-accuracy) — how last-click, source-based attribution performs
-- [What We Track vs What We Don't](/security-privacy/what-we-track) — the non-identifying signals that feed the Source-ID
+- [What We Track vs What We Don't](/security-privacy/what-we-track) — what each hit carries
 - [How Consentless Tracking Works](/security-privacy/how-consentless-works) — the isolated-hit model behind this approach
 - [Sources Report](/reports/sources) — see traffic and conversions grouped by source and campaign
 - [Attribution Model](/faq/attribution) — how Sealmetrics assigns conversions to channels
@@ -41319,8 +41302,8 @@ When you close your account:
 
 | Framework | Status |
 |-----------|--------|
-| GDPR | Compliant |
-| ePrivacy | Compliant |
+| GDPR | Designed to comply (self-assessed, not certified) |
+| ePrivacy | No consent needed for its own analytics, on our self-assessment (Germany: open question) |
 
 Sealmetrics does not hold third-party security certifications (such as SOC 2 or ISO 27001). Compliance with GDPR and ePrivacy is based on the architecture described above — nothing stored on the device, no data that identifies anyone, a session identifier that rotates daily and cannot be reconstructed, EU-only processing — and is documented in the [compliance self-assessments](/compliance).
 
@@ -41430,7 +41413,7 @@ All customer analytics data is stored and processed in **Dublin, Ireland (EU)**.
 
 ## Two measurement modes
 
-**Isolated hits** — a page view that arrives without a session identifier is counted as an independent event, with no link to any other event: pure aggregate counting.
+**Isolated hits** — an event that arrives without a session identifier is counted as an independent event, with no link to any other event. This applies to server-side events such as Shopify order webhooks; the JavaScript tracker always sends a session identifier.
 
 **Session-marked hits** — a session identifier groups the hits of one visit (a two-hour inactivity window). The tracker computes it in the browser as a hash of standard device characteristics (a device fingerprint) combined with the publisher's account ID; it is never written to the device. On the server it is re-keyed with a daily salt that is destroyed on rotation, so the stored identifier changes every day, the raw hash is never stored, and a returning visitor cannot be recognised on another day. Because the account ID is part of the hash, the same browser produces different identifiers on different sites and no cross-site correlation is possible. This is what makes within-session metrics such as bounce rate and pages per session possible without a persistent identifier.
 
@@ -42262,9 +42245,9 @@ Understanding the legal framework behind consentless analytics is essential for 
 
 ### Core Compliance Guides
 
-- [Compliance Overview](/compliance/compliance-overview) - How Sealmetrics meets privacy regulations and ensures legal compliance
-- [**CNIL Self-Assessment**](/compliance/cnil-self-assessment) - Official auto-evaluation against CNIL's 14 criteria for consent exemption
-- [**UK PECR Self-Assessment**](/compliance/uk-pecr-self-assessment) - Official auto-evaluation against UK PECR analytics exemption under DUAA 2025
+- [Compliance Overview](/compliance/compliance-overview) - How Sealmetrics is designed to comply with privacy regulations (self-assessed, not certified)
+- [**CNIL Self-Assessment**](/compliance/cnil-self-assessment) - Self-assessment against CNIL's 14 criteria for consent exemption
+- [**UK PECR Self-Assessment**](/compliance/uk-pecr-self-assessment) - Self-assessment against the UK PECR statistical-purposes exemption added by the DUAA 2025
 - [**Germany TDDDG Self-Assessment**](/compliance/germany-ttdsg-self-assessment) - Auto-evaluation against §25 TDDDG (formerly TTDSG): no cookies, nothing stored on the device; whether a banner is needed in Germany is our reading, an open question
 - [**Italy Garante Self-Assessment**](/compliance/italy-garante-self-assessment) - Auto-evaluation against the Garante's cookie guidelines and analytics decisions
 - [**Switzerland FADP Self-Assessment**](/compliance/switzerland-fadp-self-assessment) - Auto-evaluation against the revised Swiss FADP (nFADP): no data that identifies anyone, no non-adequate transfers
@@ -42380,7 +42363,7 @@ Session IDs are used only within the active session to group hits — never to t
 - [GDPR and Cookieless Analytics](/compliance/gdpr-cookieless-analytics) — the wider GDPR case for cookieless, non-identifying measurement.
 - [Does Sealmetrics comply with CNIL guidelines?](/compliance/cnil-self-assessment) — the CNIL first-party session-ID exemption in detail.
 - [CNIL Self-Assessment: Sealmetrics Compliance](/compliance/cnil-self-assessment) — the session-ID condition assessed criterion by criterion.
-- [Legal FAQ — Sealmetrics Compliance Questions](/compliance/compliance-overview/legal-faq) — how the Session ID and Source ID are computed and used.
+- [Legal FAQ — Sealmetrics Compliance Questions](/compliance/compliance-overview/legal-faq) — how the session identifier is computed and used.
 - [How Attribution Works Without a User-ID](/security-privacy/attribution-without-userid) — attribution without persistent user identifiers.
 
 
@@ -42556,25 +42539,19 @@ When using external analytics providers (e.g., Google Analytics, Matomo hosted s
 
 The French DPA (CNIL) developed similar framework:
 
-**CNIL-recognized compliant tools**:
-- AT Internet
-- Matomo (self-hosted in exempt mode)
-- Piano Analytics
-- Others meeting criteria
-
-**Key difference from AEPD**: CNIL publishes list of approved tools; AEPD does not (organizations must self-assess).
+**No approved tools.** The CNIL does not approve or certify analytics tools. It used to publish a list of audience-measurement solutions whose vendors stated they could be configured for the exemption; that list was never an approval. In July 2025 it replaced the list with a [self-assessment tool](https://www.cnil.fr/sites/default/files/2025-07/outil_d_auto-evaluation_mesure_d_audience.pdf), so with both the CNIL and the AEPD, the site and its vendor assess the criteria themselves. See the [CNIL self-assessment](/compliance/cnil-self-assessment).
 
 ### CNIL vs. AEPD Requirements
 
 | Aspect | CNIL | AEPD |
 |--------|------|------|
 | **Cookie lifespan** | 13 months | 13 months |
-| **Data retention** | 24 months | 24 months |
+| **Data retention** | 25 months | 24 months |
 | **IP anonymization** | Required (at collection) | Implied by data minimization |
 | **Cross-site tracking** | Prohibited | Prohibited |
 | **Own purposes only** | Required | Required |
 | **Third-party guarantees** | Required | Required |
-| **Approved vendor list** | Yes (published) | No |
+| **Approved vendor list** | No (self-assessment tool since July 2025) | No |
 
 **Convergence**: Both authorities follow similar principles; organizations compliant with CNIL likely compliant with AEPD.
 
@@ -42753,9 +42730,8 @@ We use [analytics tool name] to understand how visitors use our website. This he
 - Pages visited
 - Referrer information
 - Device type and browser
-- Geographic location (country/region)
-- Time spent on pages
-- [other specific metrics]
+- Country (with Sealmetrics: from the browser's time zone, not the IP address)
+- [other specific metrics your tool collects; Sealmetrics does not measure time on page]
 
 **Purpose**: Website performance analysis and improvement
 
@@ -42980,7 +42956,6 @@ No stored field identifies a visitor, and each account's data is isolated.
 ### **What data does Sealmetrics calculate?**
 We compute:
 
-- **Source ID** (`_adin`): Used for attribution
 - **Session identifier**: the tracker computes, in the browser, a hash of standard device characteristics (user agent, timezone, languages, screen resolution, colour depth, dark-mode and reduced-motion preferences, CPU core count, device memory) plus the site's account ID — a device fingerprint. It is never written to the device. On the server it is re-keyed with a server secret and a daily salt that is destroyed on rotation, so the stored identifier changes every day and cannot be linked across days — not even by Sealmetrics. The raw hash is never stored. The live session expires after 2 hours of inactivity; the daily pseudonym is purged after 1 day. It cannot recognize a returning visitor.
 
 ---
@@ -43042,7 +43017,7 @@ This stays inside the 25-month ceiling that [CNIL guidance](https://www.cnil.fr/
 
 - [Is Sealmetrics GDPR, ePrivacy, CCPA, and PECR Compliant?](/compliance/compliance-overview/is-sealmetrics-privacy-compliant) — the architecture behind these answers.
 - [How Sealmetrics Blocks Bot Traffic](/compliance/compliance-overview/how-sealmetrics-blocks-bot-traffic) — the full anti-bot pipeline and why it stays consentless.
-- [Do Temporary Session Identifiers (Session IDs) Require Consent Under GDPR?](/legal/gdpr-and-eprivacy/do-session-ids-require-consent) — why the Session ID and Source ID stay consent-exempt.
+- [Do Temporary Session Identifiers (Session IDs) Require Consent Under GDPR?](/legal/gdpr-and-eprivacy/do-session-ids-require-consent) — why the session identifier stays consent-exempt.
 - [CNIL Self-Assessment: Sealmetrics Compliance](/compliance/cnil-self-assessment) — the retention and cookie-lifetime criteria referenced above.
 - [Why Sealmetrics Can Measure Without Consent](/security-privacy/why-no-consent) — the consentless measurement model explained.
 
@@ -43584,11 +43559,11 @@ CNIL allows consent exemption **only** when analytics are used for these 5 speci
 
 | Criterion | Sealmetrics Compliance |
 |-----------|----------------------|
-| Measures page load times | ✅ Yes |
-| Tracks error rates | ✅ Yes |
+| Traffic and conversion performance | ✅ Yes — page views, entrances and conversions, in aggregate |
+| Page load times or error rates | ❌ Not measured — the tracker collects no timings and no errors |
 | Limited to performance data | ✅ Yes - no behavioral profiling |
 
-**Evidence:** Sealmetrics tracks pageviews, load events, and technical errors exclusively for performance analysis.
+**Evidence:** Sealmetrics measures site performance through aggregate traffic and conversion metrics only. It does not collect load timings or technical errors.
 
 ---
 
@@ -43625,9 +43600,9 @@ CNIL allows consent exemption **only** when analytics are used for these 5 speci
 |-----------|----------------------|
 | Traffic volume metrics | ✅ Yes |
 | Peak usage identification | ✅ Yes |
-| Real-time visitor counts | ✅ Yes |
+| Real-time visitor counts | ❌ No — the Overview shows the time of the last hit received, not a count of active visitors |
 
-**Evidence:** Real-time dashboard and traffic reports enable infrastructure planning.
+**Evidence:** Traffic reports by day and by hour enable infrastructure planning.
 
 ---
 
@@ -43702,7 +43677,7 @@ Cross-domain tracking: not performed — data is collected, stored, and reported
 | No CRM integration for profiling | ✅ No user-level data merge |
 | No external enrichment | ✅ No third-party data added |
 
-**Configuration:** Platform architecture prevents data cross-referencing. API exports only aggregated statistics.
+**Configuration:** Platform architecture prevents data cross-referencing. The API returns aggregated statistics, plus conversion and microconversion events one row per event, with no session identifier.
 
 ---
 
@@ -43734,7 +43709,7 @@ Storage method: nothing stored on the device (no cookies, no localStorage, no se
 Maximum lifetime of the stored identifier: 1 day (daily pseudonym); live session expires after 2h of inactivity
 ```
 
-**Note:** Sealmetrics exceeds this requirement by not using persistent cookies at all in standard configuration.
+**Note:** Sealmetrics exceeds this requirement: it sets no cookies at all, and has no mode that does.
 
 ---
 
@@ -43750,8 +43725,10 @@ Maximum lifetime of the stored identifier: 1 day (daily pseudonym); live session
 **Data Retention Schedule:**
 | Data Type | Retention Period |
 |-----------|-----------------|
-| Raw request logs | 1 day |
-| Aggregated analytics | 24 months |
+| Per-hit log (includes the daily pseudonym) | 1 day |
+| Hourly aggregates | 90 days |
+| Daily aggregates | 24 months |
+| Conversion and microconversion events (one row per event, no session identifier) | 24 months |
 | Account configuration | Until account deletion |
 
 ---
@@ -43864,10 +43841,10 @@ using your browser's privacy settings or an ad blocker.
 
 **Important Context:**
 
-Sealmetrics does **not use localStorage, cookies, or any persistent storage** by default. This means:
+Sealmetrics does **not use localStorage, cookies, or any persistent storage**, and has no mode that does. This means:
 - There is no individual user tracking to opt out of
-- Data is collected as aggregate statistics only
-- Each pageview is independent with no user identification
+- Reports are aggregated; conversion events are kept one row per event, with no session identifier
+- Pageviews are grouped only within a session; nothing links sessions or days
 
 **Opt-Out Methods:**
 
@@ -43915,14 +43892,14 @@ Sealmetrics does **not use localStorage, cookies, or any persistent storage** by
 | Screen resolution, languages | Read, not stored | Session-identifier hash input only | Not stored or reported |
 | Timezone | ✅ | Country detection | Country only |
 | Session ID | ✅ | Visit counting | Hashed in the browser, re-keyed daily on the server; purged after 1 day |
-| IP address | ❌ | Not collected | N/A |
+| IP address | Read in flight, not stored | Checked against a public list of automated-traffic IPs and your exclusions, then discarded | Not stored |
 | Email/name | ❌ | Not collected | N/A |
 | Precise location | ❌ | Not collected | N/A |
 
 ### Data NOT Collected
 
 Sealmetrics explicitly does **not** collect:
-- IP addresses
+- IP addresses (the IP is checked in flight against a bot list and not kept)
 - Email addresses or personal identifiers
 - Precise geolocation (GPS, city, postal code)
 - Stored device fingerprints (the in-browser session hash is re-keyed daily and never stored as sent)
@@ -43980,7 +43957,7 @@ To ensure CNIL compliance, verify your Sealmetrics configuration:
 
 ## Part 6: Compliance Statement
 
-### Official Declaration
+### Our Declaration
 
 Sealmetrics declares that:
 
@@ -44627,8 +44604,6 @@ Sealmetrics follows a strict privacy interpretation:
 
 Sealmetrics never tracks individuals and never correlates hits across sessions or days. Nothing is stored on the device; the tracker does read standard browser properties to compute the session identifier, so the consent exemption rests on the audience-measurement criteria described in [Analytics Cookies: Consent Exemption Requirements](/compliance/analytics-cookies-exemption).
 
-This makes Sealmetrics one of the only analytics platforms capable of providing **cookieless and consentless analytics** that still offer valuable insights.
-
 ---
 
 ## 5. How the Architecture Maps to Each Regulation
@@ -44662,7 +44637,7 @@ Sealmetrics is **designed for GDPR, ePrivacy, CCPA and PECR** from the architect
 
 - 0 data that identifies anyone  
 - 0 cookies  
-- 0 user identifiers  
+- 0 persistent or cross-day identifiers (the session identifier is ephemeral and rotates daily)  
 - Hits that are never joined to a person, or to each other across sessions or days  
 
 Those zeros describe **measurement**: what the tracking script does on your site. Signing in to the Sealmetrics dashboard uses a session cookie on `my.sealmetrics.com`, like any web application — it is not part of measurement and never reaches your visitors.
@@ -45176,8 +45151,7 @@ We use cookieless analytics to understand how visitors use our website. This hel
 - Pages visited
 - Referrer (where you came from)
 - Device type and browser
-- Geographic location (country/region)
-- Time spent on pages
+- Country (from your browser's time zone, not your IP address)
 
 ### What We Don't Do
 - We do not use cookies to track you
@@ -45198,7 +45172,7 @@ For any question, contact: [privacy@example.com]
 Per-hit analytics data is deleted after 1 day. Aggregated reports, which do not identify anyone, are kept for [period].
 
 ### Analytics Provider
-// ... see full example at https://docs.sealmetrics.com/compliance/gdpr-cookieless-analytics
+We use [Sealmetrics/other provider], which acts as our data processor and does not use data for their own purposes.
 ```
 
 ### Step 5: Opt-Out Mechanism (Where One Is Needed)
@@ -45222,7 +45196,7 @@ Per-hit analytics data is deleted after 1 day. Aggregated reports, which do not 
 - Categories of data (pseudonymised session identifier re-keyed daily and unrecoverable after rotation; no IP stored, no persistent identifier; for hashed-IP tools, list the hashed IP)
 - Legal basis (legitimate interest, Article 6(1)(f))
 - Categories of recipients (analytics provider, if any)
-- Retention periods (Sealmetrics: per-hit log 1 day, aggregated reports per your plan)
+- Retention periods (Sealmetrics, the same on every plan: per-hit log 1 day, hourly aggregates 90 days, daily aggregates and conversion events 24 months)
 - Security measures
 
 **Maintain this record**: Available for supervisory authority if requested.
@@ -46160,7 +46134,7 @@ URL: https://docs.sealmetrics.com/compliance/uk-pecr-self-assessment
 # UK PECR Self-Assessment: Sealmetrics
 
 *Reviewed: 12 August 2026. This is a self-assessment; no supervisory authority certifies analytics tools.*\
-Sealmetrics is self-assessed as meeting all four conditions of the UK analytics exemption under the **Privacy and Electronic Communications Regulations (PECR)** as amended by the **Data Use and Access Act 2025**, effective **February 5, 2026**: the sole purpose of aggregate statistics, clear user information, a simple free opt-out, and no advertising use. This document details each condition, the permitted activities and the configuration required for UK users.
+Sealmetrics is self-assessed as meeting the conditions of the UK statistical-purposes exemption in the **Privacy and Electronic Communications Regulations (PECR)**, as amended by the **Data (Use and Access) Act 2025**, in force since **5 February 2026**: the sole purpose is statistics to improve the service, the information is not shared, users get clear information, and they have a simple, free way to object. This document details each condition, the permitted activities and the configuration required for UK users.
 
 **Info:**
 This self-assessment follows ICO guidelines but **does not constitute ICO certification**. This document demonstrates how Sealmetrics meets the published exemption criteria when properly configured for UK users.
@@ -46183,9 +46157,9 @@ This self-assessment follows ICO guidelines but **does not constitute ICO certif
 
 ## Background: UK PECR Changes 2026
 
-### Data Use and Access Act 2025
+### Data (Use and Access) Act 2025
 
-The **Data Use and Access Act 2025** (DUAA) received Royal Assent on **November 7, 2025** and takes effect on **February 5, 2026**. It introduces significant changes to UK PECR, including a new exemption for analytics cookies and similar technologies.
+The **Data (Use and Access) Act 2025** (DUAA, 2025 c. 18) received Royal Assent on **19 June 2025**. Section 112 and Schedule 12, which change PECR's rules on storing and accessing information on a user's device, came into force on **5 February 2026** (S.I. 2026/82). They add a new exemption for statistical purposes, which covers analytics cookies and similar technologies.
 
 ### Key Changes for Analytics
 
@@ -46193,16 +46167,16 @@ Prior to DUAA 2025, UK PECR required consent for **all** cookies except those "s
 
 ### Legal Reference
 
-> **Section 99 of DUAA 2025** amends PECR Regulation 6 to allow storing or accessing information on a user's terminal equipment without consent when the **sole purpose** is to obtain or compile statistical information about the use of an information society service, subject to specific conditions.
+> **Section 112 of the DUAA 2025** replaces PECR regulation 6, and **Schedule 12** inserts a new Schedule A1 into PECR. **Paragraph 5 of Schedule A1** ("Collecting information for statistical purposes") allows storing or accessing information on a user's terminal equipment without consent when: the person provides an information society service; the **sole purpose** is to collect statistical information about how the service is used, with a view to improving it; the information is not shared with anyone else except to help make those improvements; the user is given clear and comprehensive information about the purpose; and the user is given a simple, free means of objecting, and does not object.
 
 ---
 
 ## Part 1: Analytics Exemption Conditions
 
-The UK analytics exemption requires **all four conditions** to be met:
+The statistical-purposes exemption requires **all of its conditions** to be met. The four below are the ones that depend on how the analytics tool works; the first condition in the statute (the site provides an information society service) is about the site itself:
 
 ### Condition 1: Sole Purpose - Aggregate Statistics
-**Requirement:** The sole purpose must be to obtain or compile statistical information about the use of an information society service.
+**Requirement:** The sole purpose must be to collect statistical information about how the service is used, with a view to making improvements to it.
 
 | Criterion | Sealmetrics Compliance |
 |-----------|----------------------|
@@ -46248,9 +46222,9 @@ You can block analytics using your browser's privacy settings or an ad blocker.
 
 **Important Context:**
 
-Sealmetrics does **not use localStorage, cookies, or any persistent storage** by default. It does read standard browser properties to compute a session identifier in the browser (re-keyed daily on the server, never stored as sent) — that reading is the "access" the analytics exemption covers. This means:
+Sealmetrics does **not use localStorage, cookies, or any persistent storage**, and has no mode that does. It does read standard browser properties to compute a session identifier in the browser (re-keyed daily on the server, never stored as sent) — that reading is the "access" the analytics exemption covers. This means:
 - There is no individual user tracking to opt out of
-- Data is collected as aggregate statistics only
+- Reports are aggregated; conversion events are kept one row per event, with no session identifier
 - Pageviews are grouped only within a session, with no user identification and no linking across days
 
 **Opt-Out Methods:**
@@ -46277,17 +46251,16 @@ Sealmetrics does **not use localStorage, cookies, or any persistent storage** by
 
 ---
 
-### Condition 4: No Advertising Use
-**Requirement:** The information cannot be used for purposes relating to advertising.
+### Condition 4: No Sharing
+**Requirement:** The information collected must not be shared with anyone else, except to help the site make improvements to its service.
 
 | Criterion | Sealmetrics Compliance |
 |-----------|----------------------|
-| No advertising features | ✅ Not available in Sealmetrics |
-| No ad targeting | ✅ Architecturally impossible |
-| No retargeting data | ✅ No data shared for ads |
-| No ad networks | ✅ No third-party integrations |
+| Data shared with third parties for their own purposes | ✅ No — Sealmetrics processes the data only on the site's behalf, as a processor under the DPA |
+| Advertising use | ✅ None — no advertising features, ad targeting or retargeting |
+| Advertising-platform integrations | ✅ None — no data is sent to ad platforms. Exports you configure yourself (for example BigQuery) go to your own systems |
 
-**Evidence:** Sealmetrics has no advertising features, no integration with ad platforms, and no capability to share data with advertising networks. The platform is designed exclusively for audience measurement.
+**Evidence:** Sealmetrics has no advertising features and sends no data to advertising platforms. The statute has no separate "no advertising" condition; advertising use is excluded because it would breach the sole-purpose and no-sharing conditions.
 
 ---
 
@@ -46306,8 +46279,8 @@ The ICO guidance clarifies what activities are permitted under the analytics exe
 | Referrer source analysis | ✅ Yes | ✅ Compliant |
 | A/B testing | ✅ Via events | ✅ Compliant |
 | Coarse geolocation | ✅ Country only | ✅ Compliant |
-| Page load performance | ✅ Yes | ✅ Compliant |
-| Error monitoring | ✅ Yes | ✅ Compliant |
+| Page load performance | ❌ Not measured | N/A |
+| Error monitoring | ❌ Not measured | N/A |
 
 ---
 
@@ -46336,7 +46309,7 @@ The ICO guidance clarifies what activities are permitted under the analytics exe
 | Screen resolution, languages and other device characteristics | Read, not stored | Inputs to the session-identifier hash only; never stored or reported | ✅ Permitted |
 | Timezone | ✅ | Country detection | ✅ Permitted |
 | Session ID | ✅ | Visit counting — a hash of device characteristics computed in the browser, re-keyed daily on the server; cannot link days | ✅ Permitted (temporary) |
-| IP address | ❌ | Not collected | ✅ N/A |
+| IP address | Read in flight, not stored | Checked against a bot list, then discarded | ✅ Not stored |
 | Email/name | ❌ | Not collected | ✅ N/A |
 | Precise location | ❌ | Not collected | ✅ N/A |
 
@@ -46344,7 +46317,7 @@ The ICO guidance clarifies what activities are permitted under the analytics exe
 
 | Method | Sealmetrics Use | UK Exemption Compliance |
 |--------|-----------------|-------------------------|
-| First-party cookies | ❌ Not used by default | ✅ N/A |
+| First-party cookies | ❌ Not used | ✅ N/A |
 | Third-party cookies | ❌ Never used | ✅ Compliant |
 | localStorage | ❌ Not used | ✅ Compliant |
 | Stored device fingerprint | ❌ None — the in-browser session hash is never written to the device and never stored as sent | ✅ Compliant |
@@ -46376,7 +46349,7 @@ The ICO guidance clarifies what activities are permitted under the analytics exe
 
 ### Increased Penalties Under DUAA 2025
 
-The Data Use and Access Act 2025 increases maximum penalties for PECR violations:
+The Data (Use and Access) Act 2025 increases maximum penalties for PECR violations:
 
 | Penalty Type | Maximum |
 |--------------|---------|
@@ -46425,7 +46398,7 @@ The ICO has indicated focus on:
 
 ## Part 7: Compliance Statement
 
-### Official Declaration
+### Our Declaration
 
 Sealmetrics declares that:
 
@@ -46484,7 +46457,7 @@ Sealmetrics also complies with UK GDPR requirements:
 
 | Date | Event |
 |------|-------|
-| **November 7, 2025** | DUAA 2025 receives Royal Assent |
+| **19 June 2025** | DUAA 2025 receives Royal Assent |
 | **February 5, 2026** | PECR amendments take effect |
 | **Ongoing** | ICO guidance updates expected |
 
@@ -46506,7 +46479,7 @@ Sealmetrics also complies with UK GDPR requirements:
 
 ## References
 
-- [Data Use and Access Act 2025](https://www.legislation.gov.uk/ukpga/2025/25/contents/enacted)
+- [Data (Use and Access) Act 2025](https://www.legislation.gov.uk/ukpga/2025/18/contents)
 - [ICO - Cookies and similar technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/)
 - [Privacy and Electronic Communications Regulations 2003](https://www.legislation.gov.uk/uksi/2003/2426/contents)
 - [Sealmetrics Privacy Policy](https://sealmetrics.com/privacy)
@@ -46521,7 +46494,7 @@ For compliance questions or DPO inquiries:
 - **DPO Contact:** dpo@sealmetrics.com
 
 **Note:**
-- Section 99 of the Data Use and Access Act 2025 (Royal Assent 7 November 2025, in force 5 February 2026) amends PECR Regulation 6 with an analytics exemption subject to four conditions — all met on Sealmetrics' own assessment.
+- Section 112 and Schedule 12 of the Data (Use and Access) Act 2025 (Royal Assent 19 June 2025; in force 5 February 2026) replace PECR regulation 6 and add a statistical-purposes exemption (Schedule A1, paragraph 5). Its conditions are met on Sealmetrics' own assessment.
 - Sealmetrics uses no cookies or localStorage and keeps no persistent or stored fingerprint (its session identifier is re-keyed daily), produces aggregate statistics only, has no advertising features, and stores data in Dublin, Ireland (EU, covered by UK adequacy) for a maximum of 24 months.
 - Publishers must still inform users in their privacy policy and offer a simple, free opt-out; this is not an ICO certification.
 
@@ -46547,7 +46520,7 @@ URL: https://docs.sealmetrics.com/compliance/germany-ttdsg-self-assessment
 Sealmetrics stores nothing on the visitor's terminal equipment and reads no cookies or storage from it, so it does not perform the storage act regulated by §25(1) of the German **Telecommunications Digital Services Data Protection Act** — the **TDDDG** (*Telekommunikation-Digitale-Dienste-Datenschutz-Gesetz*), known until May 2024 as the **TTDSG**. The tracker does read standard runtime browser properties via JavaScript to compute a session identifier. **Our reading**, set out in Criterion 2, is that this is not access to information *stored* in the terminal equipment, so no consent banner is required for analytics in Germany. **That is an open question, not a certainty:** the EDPB reads "access" broadly, and the DSK does not extend the §25(2) exemption to audience measurement, so if §25(1) were held to apply there would be no exemption to fall back on. Check with your DPO or counsel. §25 TDDDG is Germany's transposition of Article 5(3) of the ePrivacy Directive; this self-assessment covers it and the GDPR layer for visitor data as framed by the DSK.
 
 **Info:**
-This self-assessment follows the published legal framework and the guidance of the German Data Protection Conference (DSK), but **does not constitute certification** by the DSK, any German supervisory authority (Landesdatenschutzbehörde), or the BfDI. No such certification scheme for analytics tools currently exists in Germany. This document demonstrates how Sealmetrics meets the applicable requirements when properly configured.
+This self-assessment follows the published legal framework and the guidance of the German Data Protection Conference (DSK), but **does not constitute certification** by the DSK, any German supervisory authority (Landesdatenschutzbehörde), or the BfDI. No such certification scheme for analytics tools currently exists in Germany. This document sets out how Sealmetrics assesses itself against the applicable requirements, including where the position is an open question.
 
 ---
 
@@ -46558,7 +46531,7 @@ This self-assessment follows the published legal framework and the guidance of t
 | **§25(1) TDDDG — storage of information on terminal equipment** | ✅ Not triggered — nothing is stored |
 | **§25(1) TDDDG — access to information stored on terminal equipment** | ⚠️ Sealmetrics' position: not triggered — no cookies or storage are read; runtime browser properties are read to compute the session identifier (see Criterion 2) |
 | **GDPR layer (visitor data)** | ✅ No data that identifies anyone; session identifier pseudonymised and unrecoverable after daily rotation; Art. 6(1)(f) legitimate interest |
-| **DSK Orientierungshilfe alignment** | ✅ Consistent |
+| **DSK Orientierungshilfe alignment** | ⚠️ Our reading: consistent on storage; on access, an open question (see Criterion 2) |
 | **Consent banner required** | ⚠️ Our reading: not required — an open question; check with your DPO or counsel (the tracker reads device properties, and the DSK does not extend §25(2) to audience measurement) |
 | **Last Assessment Date** | February 2026 |
 
@@ -46653,7 +46626,7 @@ This is the structural difference Sealmetrics claims from consent-managed tools:
 | Device fingerprints | ✅ None stored — the in-browser hash is re-keyed daily on the server and never stored as sent |
 | Country detection | ✅ Derived from browser timezone, not IP geolocation |
 | Session handling | ✅ Server-side, short-lived (~2h); the identifier is a pseudonym re-keyed with a daily salt that is destroyed, so it cannot recognize a returning visitor on another day |
-| Retention | ✅ 24 months for aggregated analytics data, then automatic deletion |
+| Retention | ✅ Fixed for every plan: per-hit log 1 day, hourly aggregates 90 days, daily aggregates and conversion events 24 months, then automatic deletion |
 
 **Assessment:** ✅ Stored records contain no data that identifies anyone. The session identifier is pseudonymised data while the daily salt exists (the per-hit log keeps it for 1 day) and is processed under **Article 6(1)(f) GDPR** (legitimate interest in measuring one's own website); once the salt rotates, not even Sealmetrics can reconstruct it. Reports are always aggregated. In practice, rights requests from visitors cannot be matched to a record — see [Data Subject Rights](/compliance/data-subject-rights).
 
@@ -47354,7 +47327,7 @@ URL: https://docs.sealmetrics.com/compliance/italy-garante-self-assessment
 # Italy Garante Self-Assessment: Sealmetrics
 
 *Reviewed: 12 August 2026. This is a self-assessment; no supervisory authority certifies analytics tools.*\
-Sealmetrics stores nothing on the visitor's terminal (no cookies, no browser storage) and keeps no persistent or stored fingerprint; the tracker does read standard browser properties to compute a session identifier that is re-keyed daily on the server, so its self-assessed consent exemption under Article 122 of the Italian Privacy Code rests on the Garante's analytics conditions assessed below. It also processes all data in Dublin, Ireland, so the transfer problem behind the Garante's 2022 Google Analytics decisions does not arise. This self-assessment follows the Italian data protection authority's (**Garante per la protezione dei dati personali**) **"Linee guida sui cookie e altri strumenti di tracciamento"** (Guidelines on cookies and other tracking tools, adopted 10 June 2021) and **Article 122 of the Italian Privacy Code** (d.lgs. 196/2003, as amended), Italy's transposition of Article 5(3) of the ePrivacy Directive.
+Sealmetrics stores nothing on the visitor's terminal (no cookies, no browser storage) and keeps no persistent or stored fingerprint; the tracker does read standard browser properties to compute a session identifier that is re-keyed daily on the server, so its self-assessed consent exemption under Article 122 of the Italian Privacy Code rests on the Garante's analytics conditions assessed below. It also hosts and processes all customer analytics data in Dublin, Ireland, so the transfer problem behind the Garante's 2022 Google Analytics decisions does not arise. This self-assessment follows the Italian data protection authority's (**Garante per la protezione dei dati personali**) **"Linee guida sui cookie e altri strumenti di tracciamento"** (Guidelines on cookies and other tracking tools, adopted 10 June 2021) and **Article 122 of the Italian Privacy Code** (d.lgs. 196/2003, as amended), Italy's transposition of Article 5(3) of the ePrivacy Directive.
 
 **Info:**
 This self-assessment follows the Garante's published guidelines but **does not constitute certification or approval by the Garante**. No such certification scheme for analytics tools exists in Italy. This document demonstrates how Sealmetrics meets the published requirements when properly configured.
@@ -47381,7 +47354,7 @@ The Italian regime for analytics rests on three pillars:
 2. **The Garante's June 2021 cookie guidelines** distinguish technical cookies (no consent), profiling cookies (consent required), and **analytics cookies, which may be assimilated to technical cookies** — i.e., used without consent — only under specific minimization conditions.
 3. **The Garante's 2022 Google Analytics decisions** (starting with the ruling against Caffeina Media of 9 June 2022) found that using Google Analytics involved unlawful transfers of personal data to the United States, effectively putting US-hosted analytics implementations out of compliance in Italy.
 
-Sealmetrics addresses all three pillars structurally: it uses no cookies or terminal storage at all, produces only aggregate statistics without persistent identifiers, and processes all data exclusively in the EU.
+Sealmetrics addresses all three pillars structurally: it uses no cookies or terminal storage at all, produces only aggregate statistics without persistent identifiers, and hosts and processes all customer analytics data only in the EU (Dublin).
 
 ---
 
@@ -48755,8 +48728,8 @@ The nFADP made privacy by design and by default a statutory duty — one of the 
 | Aspect | Compliance |
 |--------|------------|
 | Data protection built into the architecture | ✅ No cookies, no persistent identifiers, no stored IP — irrespective of configuration |
-| Most protective default settings | ✅ The consentless, identifier-free mode is the default — and currently the only mode. The one optional feature designed on top of it (Agent Analytics bot detection) is **not live and cannot be enabled** |
-| Cannot be degraded by misconfiguration alone | ✅ Individual-level tracking is architecturally unavailable, not merely disabled |
+| Most protective default settings | ✅ The consentless mode, with no persistent identifier (only an ephemeral session identifier that rotates daily), is the default — and currently the only mode. The one optional feature designed on top of it (Agent Analytics bot detection) is **not live and cannot be enabled** |
+| Cannot be degraded by misconfiguration alone | ✅ Tracking across days or sessions is architecturally unavailable, not merely disabled. A site can still send personal data in custom event properties itself; see the checklist below |
 
 **Assessment:** ✅ Compliant. Sealmetrics is a working example of Art. 7: the privacy properties are structural, not settings.
 
@@ -48769,7 +48742,7 @@ The nFADP made privacy by design and by default a statutory duty — one of the 
 | Encryption in transit | ✅ TLS 1.3 |
 | Encryption at rest | ✅ AES-256 |
 | Access control | ✅ Role-based access, audit logging, 2FA available |
-| Breach notification readiness (Art. 24) | ✅ Processes in place; note that stored analytics data contains no personal identifiers, which drastically limits breach impact |
+| Breach notification readiness (Art. 24) | ✅ Processes in place; note that stored analytics data contains no data that identifies anyone; the only pseudonym is the daily session identifier, purged from the per-hit log after 1 day, which drastically limits breach impact |
 
 ---
 
@@ -49495,7 +49468,7 @@ For visitor analytics data, you (the website operator) are the controller and Se
 | Visitor asks for erasure of their analytics data | Same — no record can be located; per-hit data is purged after 1 day anyway |
 | Visitor objects to processing | The right applies (legitimate interest), but past records cannot be matched; honour it going forward by not loading the tracker for them — visitors can also block the script via browser settings or ad blockers |
 | Dashboard user asks for their account data | Standard DSAR — self-service export or privacy@sealmetrics.com |
-| Regulator asks where analytics data is stored | Dublin, Ireland (EU), 24-month retention — see [Data Location & Retention](/security-privacy/data-location) |
+| Regulator asks where analytics data is stored | Dublin, Ireland (EU); retention per-hit log 1 day, hourly aggregates 90 days, daily aggregates and conversion events 24 months — see [Data Location & Retention](/security-privacy/data-location) |
 
 ---
 
@@ -50085,14 +50058,15 @@ measured. Sealmetrics measures **audiences, not people**:
   per website and cannot link a visitor across sites.
 - **No IP addresses in the analytics database**, and country is derived from
   the browser's timezone — not from the IP.
-- **Raw technical events live for 1 day**; everything retained long-term is
-  aggregate statistics.
+- **The per-hit log lives for 1 day**; what is kept long-term is aggregate
+  statistics and conversion events with no session identifier.
 
-You cannot opt out of an anonymous count for the same reason you cannot opt
+You cannot opt out of an aggregated count for the same reason you cannot opt
 out of a turnstile at a stadium entrance: the count contains no *you* to
-remove. Responding to GPC would imply that Sealmetrics processes personal
-data that could be "sold or shared" — which is precisely what the
-architecture is designed to make impossible.
+remove. GPC asks a site not to sell or share personal data. Sealmetrics does
+neither: the only personal data it processes is the daily session pseudonym,
+which it handles for the site under the DPA, never sells or shares, and which
+cannot be traced back to anyone once it rotates.
 
 ## Protection by default beats opt-out on request
 
@@ -50284,7 +50258,7 @@ Platforms that already operate under privacy-first principles are **validated an
 - Simple Analytics
 - Self-hosted Matomo (privacy mode)
 
-**Advantage**: These tools are already compliant with Article 88a(3)(c) and can market "no consent needed under EU Digital Omnibus."
+**Advantage**: Tools built this way expect to fall within Article 88a(3)(c) if it is adopted as proposed. That is a reading of a text still under negotiation, not a settled position, and each vendor makes its own assessment.
 
 #### 2. First-Party Data Solutions
 
@@ -50392,7 +50366,7 @@ These technologies align perfectly with the "aggregated measurement" exemption.
 **Impact on consent-required analytics:**
 - Lower consent rates than current cookie banners
 - One-time browser decision vs. per-site decision
-- Could reduce tracking consent to 10-30% of users
+- Could reduce the share of users who consent to tracking (by an amount nobody can know yet)
 
 **Impact on exempted analytics:**
 - No impact—exempt is exempt
@@ -50570,9 +50544,9 @@ If you need individual user tracking, cross-device tracking, or behavioral profi
 | **First-party, aggregated** | ❌ No | 88a(3)(c) exemption | None (exempt) | No consent loss |
 | **First-party, individual tracking** | ⚠️ Depends | 88a(1) or Art 6 | High (if consent basis) | Varies |
 | **Third-party analytics (no sharing)** | ❌ No | 88a(3)(c) if structured properly | None (exempt) | No consent loss |
-| **Third-party with data sharing** | ✅ Yes | 88a(1) consent | High | 10-70% |
-| **Ad networks, retargeting** | ✅ Yes | 88a(1) consent | Very high | 10-30% |
-| **Cross-site tracking** | ✅ Yes | 88a(1) consent | Very high | 10-30% |
+| **Third-party with data sharing** | ✅ Yes | 88a(1) consent | High | Consent loss, specific to each site |
+| **Ad networks, retargeting** | ✅ Yes | 88a(1) consent | Very high | Consent loss, specific to each site |
+| **Cross-site tracking** | ✅ Yes | 88a(1) consent | Very high | Consent loss, specific to each site |
 
 ## Timeline and Action Items
 
@@ -51103,7 +51077,7 @@ Google facts checked 2026-09-04 on Google's own help pages; each row links to th
 | Behaviour when consent is denied | Not applicable — measurement does not depend on consent | Tags send cookieless pings; gaps filled by conversion and behavioural modelling ([source](https://support.google.com/analytics/answer/9976101)) |
 | Script size (gzipped) | 1.1 KB ([measured](/guides/tracker-performance-report)) | Not published; Sealmetrics measured ~145 KB on 27 Aug 2026 ([method](/guides/tracker-performance-report)) |
 | Free tier | Free tier of 1M events total (lifetime, not monthly), no credit card; 14-day free trial of paid plans ([billing](/billing)) | Standard properties free; Analytics 360 paid with SLA ([source](https://support.google.com/analytics/answer/1070983)) |
-| Data retention | 24 months, fixed for every plan | 2 or 14 months for event data; up to 50 months on 360 ([source](https://support.google.com/analytics/answer/7667196)) |
+| Data retention | Fixed for every plan: daily aggregates and conversion events 24 months, hourly aggregates 90 days, per-hit log 1 day ([details](/security-privacy/data-location)) | 2 or 14 months for event data; up to 50 months on 360 ([source](https://support.google.com/analytics/answer/7667196)) |
 
 ## How each one measures visitors
 
@@ -51275,7 +51249,7 @@ Sealmetrics also computes a hash, but not from the IP: the tracker hashes standa
 
 - Your legal review treats a hashed IP as derived from personal data and you would rather have no IP-derived identifier to explain at all.
 - You need item-level e-commerce data, custom channel grouping, an API on every plan and an AI layer ([LENS](/lens), included in every paid plan and free to run on your own LLM key).
-- You want retention fixed at 24 months across the board, with no per-plan variation to document.
+- You want retention that is the same on every plan (24 months for daily aggregates and conversion events), with no per-plan variation to document.
 
 ## Frequently asked questions
 
@@ -54718,7 +54692,7 @@ Script URLs and tag configurations were extracted from the **real Google Tag Man
 
 - **Measured**: script weights (exact bytes, compressed and uncompressed), HTTP protocol and headers, the latency table below (median of 3 samples from a single location), IP addresses, and GTM configuration. Absolute latency values depend on the origin network; the relative differences between systems hold.
 - **Modeled**: the four network scenarios (round-trip, bandwidth, and CPU arithmetic built on top of the measurements) and the per-device parse costs. These are always labeled as estimates.
-- **Business data**: the +25–30% traffic difference vs v1 comes from Sealmetrics accounts running both trackers in parallel on the same site (dual-tagging). The +25–45% vs GA4 is a reasoned estimate, not a measurement of any single site.
+- **Business data**: the +25–30% traffic difference vs v1 comes from Sealmetrics accounts running both trackers in parallel on the same site (dual-tagging). No figure is given for GA4: the gap depends on each site's consent banner and is measured site by site.
 
 ### Reproducing the weight measurements
 
@@ -54731,7 +54705,7 @@ The weight figures are the part of this report easiest to verify independently, 
 
 ### How consent is treated
 
-Every GA4 measurement and model in this report represents its technical chain *once the tag fires* — that is, GA4's **best case** (a visitor who has already granted consent). The cost of the consent banner is quantified separately, as volume loss, in the traffic impact section. Sealmetrics trackers have no such wait: they are consentless measurement by design (no cookies, no personal identifiers).
+Every GA4 measurement and model in this report represents its technical chain *once the tag fires* — that is, GA4's **best case** (a visitor who has already granted consent). The cost of the consent banner is quantified separately, as volume loss, in the traffic impact section. Sealmetrics trackers have no such wait: they are consentless measurement by design (nothing stored on the device; an ephemeral identifier that rotates daily).
 
 ## Script weight
 
@@ -54923,7 +54897,7 @@ This effect is **more granular measurement, not newly captured traffic**: it add
 
 - Latencies were measured from a single location (fiber, Spain) in July 2026; the four network scenarios are **models**, not field measurements, and should be cited as such.
 - The GA4 timings above are its **best case**: they exclude the consent wait, which for new EU visitors adds seconds or prevents measurement entirely.
-- The +25–30% vs v1 is an average across dual-tagged accounts; each site will have its own figure depending on its device, network, and geography mix. The GA4 range depends critically on each site's CMP acceptance rate.
+- The +25–30% vs v1 is an average across dual-tagged accounts; each site will have its own figure depending on its device, network, and geography mix. The gap vs GA4 depends critically on each site's CMP acceptance rate.
 - Part of the entrance increase vs v1 is definitional, not capture: the Rejoined session window changed from 6 h (v1) to 2 h (current tracker).
 - [EasyPrivacy](https://easylist.to/) includes the rule `||sealmetrics.com^$third-party`: visitors with uBlock/AdGuard block both Sealmetrics tracker versions equally. The advantage over GA4 lies in consent and timing, not in ad blockers.
 - Matomo and Piwik PRO were measured on **each vendor's own public demo instance**, the most neutral source available for products that are otherwise self-hosted or account-provisioned. The file a given install serves can differ — Matomo in particular bundles installed plugins' tracker code into `matomo.js`.
@@ -54967,7 +54941,7 @@ The Adobe stack analyzed is the most common one: **Adobe Launch (Tags) + AppMeas
 
 ### How consent is treated
 
-On the reference site, the Adobe stack fired **without any prior consent interaction** — so the timings below are Adobe's realistic best case there. In many EU installs, Adobe Analytics is gated behind the CMP: everything in this report would then apply only *after* banner acceptance, and the consent-rejection loss (typically 20–35% of visitors) comes on top. Sealmetrics is consentless by design (no cookies, no personal identifiers) and has no such gate.
+On the reference site, the Adobe stack fired **without any prior consent interaction** — so the timings below are Adobe's realistic best case there. In many EU installs, Adobe Analytics is gated behind the CMP: everything in this report would then apply only *after* banner acceptance, and the visitors lost to the banner, a share that differs by site, come on top. Sealmetrics doesn't depend on consent for its own analytics (nothing stored on the device; an ephemeral identifier that rotates daily) and has no such gate.
 
 ## The Adobe delivery chain
 
@@ -55090,7 +55064,7 @@ This guide puts the three trackers side by side: the **Sealmetrics tracker**, **
 | Hit secured (`<head>` install, fiber) | **~0.1–0.3 s** | ~0.5–0.7 s (best case) | ~3.0 s (field-measured) |
 | Hit transport | `sendBeacon` — survives page close | beacon-style | image GET — cancelable |
 | Consent required in the EU | **No — consentless by design** | Yes (Consent Mode models the gap) | Yes in most installs |
-| Traffic measured in parallel runs | baseline | ~25–45% less (estimate, EU) | ~20% less (30-day dual-tag, field) |
+| Traffic measured in parallel runs | baseline | Less; specific to each site (depends on the banner's acceptance rate) | ~20% less (30-day dual-tag, field) |
 
 **Note:**
 Script weights re-measured **9 August 2026** from each vendor's production CDN: one GET with `Accept-Encoding: gzip`, bytes counted on disk. Vendor scripts change — `gtag.js` alone went from ~171 KB to ~146 KB between passes — so treat these as a dated snapshot.
@@ -55101,7 +55075,7 @@ All figures come from measurements taken in July 2026:
 
 - **Direct downloads** of the three production scripts with `curl` (`Accept-Encoding: gzip`, 3 samples, fiber from Spain) for exact byte sizes and latencies. GA4 was measured with the ID of a real production property; the Adobe chain with the real container of a production site.
 - **Field measurements** via the browser's Resource Timing API on an **anonymized European media platform** that runs Sealmetrics and Adobe Analytics in parallel — capturing when each script started, how long it took, and when each vendor's pageview left the device in the same page load.
-- **Parallel-run traffic data**: 30 days of daily pageviews from that dual-vendor site (June 2026) for the Adobe comparison; the GA4 range is an estimate built from published consent, blocker, and timing studies.
+- **Parallel-run traffic data**: 30 days of daily pageviews from that dual-vendor site (June 2026) for the Adobe comparison. No GA4 traffic figure is given: the gap depends on each site's consent banner and has to be measured on that site.
 
 To preserve the anonymity of the reference sites, third-party figures are rounded and lightly adjusted; ratios and orders of magnitude are preserved. Sealmetrics tracker weights are exact — they are product scripts, identical for every customer. GA4 and Adobe timings represent their chains *once their tags fire*: the best case for both, since any consent wait comes on top.
 
@@ -58718,7 +58692,7 @@ If the vendor uses many IPs, prefer CIDR ranges over individual IPs — you'll b
 
 ## Privacy note
 
-Sealmetrics doesn't store visitor IPs in the database. IP Exclusions is the only place the pixel checks the incoming IP in memory — to decide whether to accept the hit or discard it. Either way, the IP is not persisted anywhere in your reports or in the underlying event stream. See [Security & Privacy](/security-privacy) for the full picture.
+We don't store IPs. To filter bots we check the IP in flight against a public list of automated-traffic IPs, and don't keep it; IP Exclusions adds your own list to that same in-memory check, to decide whether to accept the hit or discard it. Either way, the IP is not persisted anywhere in your reports or in the underlying event stream. See [Security & Privacy](/security-privacy) for the full picture.
 
 ## Related
 
@@ -60774,7 +60748,7 @@ URL: https://docs.sealmetrics.com/troubleshooting/gtm-consent-mode-blocking
 
 The single most common cause of "Sealmetrics is missing data" is a Google Tag Manager container where the Sealmetrics tag is **gated behind consent** — either by GTM Consent Mode settings on the tag or by a consent management platform (Cookiebot, OneTrust, Usercentrics, Didomi, etc.) that blocks Custom HTML tags until the visitor clicks "Accept".
 
-Sealmetrics is **cookieless and consentless by design**: it sets no cookies and uses no persistent identifiers, so, in our self-assessment, it does not require consent for its own analytics (in Germany an open question — see [Germany](/compliance/germany-ttdsg-self-assessment)). Gating it behind a consent banner does not add any compliance benefit — it only removes from your reports every visitor who ignores or declines the banner, which is routinely 30–70% of traffic.
+Sealmetrics is **cookieless and consentless by design**: it sets no cookies and uses no persistent identifiers, so, in our self-assessment, it does not require consent for its own analytics (in Germany an open question — see [Germany](/compliance/germany-ttdsg-self-assessment)). Gating it behind a consent banner does not add any compliance benefit — it only removes from your reports every visitor who ignores or declines the banner, a share that is specific to each site.
 
 ---
 
@@ -61937,7 +61911,7 @@ A single interaction recorded by Sealmetrics: a pageview, event, or conversion. 
 
 ### Isolated Hits Tracking
 
-A tracking method where each hit is recorded independently with no link between visits. This is the core of Sealmetrics' privacy-first design. See [Consentless Analytics FAQ](/faq/consentless-analytics).
+An event recorded on its own, with no session identifier and no link to any other hit. In Sealmetrics this applies to server-side events such as Shopify order webhooks; hits from the JavaScript tracker carry an ephemeral session identifier that rotates daily. Nothing links hits across sessions or days. See [How Consentless Tracking Works](/security-privacy/how-consentless-works).
 
 ---
 
@@ -62039,9 +62013,9 @@ A temporary identifier used to group the pageviews of a single session. In Sealm
 
 A website being tracked by Sealmetrics. Each Site has a unique Site ID used in the tracking code. Sites belong to an Organization. See [Sites API](/api/sites).
 
-### Source-ID Technology
+### Session-Scoped Attribution
 
-Sealmetrics technology that allows assigning conversions to traffic sources without identifying individual users.
+How Sealmetrics assigns conversions to traffic sources without identifying individual users: a conversion is credited to the source of the session (visit) in which it fires. Nothing links one session to another. See [How Attribution Works Without a User-ID](/security-privacy/attribution-without-userid).
 
 ### Step Completion Rate
 
@@ -62366,7 +62340,7 @@ URL: https://docs.sealmetrics.com/faq/attribution
 
 # Attribution FAQ
 
-Sealmetrics uses last-click attribution: conversions are credited to the final traffic source based on hit-level UTM data rather than user tracking, so campaign attribution needs no consent. Multi-touch attribution is not offered because it requires identifying users across sessions, which Sealmetrics avoids by design.
+Sealmetrics uses last-click attribution: conversions are credited to the traffic source of the session in which they fire, rather than to a tracked user, so campaign attribution needs no consent. Multi-touch attribution is not offered because it requires identifying users across sessions, which Sealmetrics avoids by design.
 
 ## What attribution model does Sealmetrics use?
 
@@ -62392,8 +62366,8 @@ UTMs are captured on every hit and stored with no data that identifies anyone.
 
 ## Does campaign tracking require consent?
 
-No.  
-Attribution is based on hit-level data, not user tracking.
+Not for Sealmetrics' own analytics, on our self-assessment (in Germany it is an open question: see [Germany](/compliance/germany-ttdsg-self-assessment)).  
+Attribution uses the source of each session, not a tracked user.
 
 ---
 

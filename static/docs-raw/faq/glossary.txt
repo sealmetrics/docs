@@ -180,7 +180,7 @@ A single interaction recorded by Sealmetrics: a pageview, event, or conversion. 
 
 ### Isolated Hits Tracking
 
-A tracking method where each hit is recorded independently with no link between visits. This is the core of Sealmetrics' privacy-first design. See [Consentless Analytics FAQ](/faq/consentless-analytics).
+An event recorded on its own, with no session identifier and no link to any other hit. In Sealmetrics this applies to server-side events such as Shopify order webhooks; hits from the JavaScript tracker carry an ephemeral session identifier that rotates daily. Nothing links hits across sessions or days. See [How Consentless Tracking Works](/security-privacy/how-consentless-works).
 
 ---
 
@@ -282,9 +282,9 @@ A temporary identifier used to group the pageviews of a single session. In Sealm
 
 A website being tracked by Sealmetrics. Each Site has a unique Site ID used in the tracking code. Sites belong to an Organization. See [Sites API](/api/sites).
 
-### Source-ID Technology
+### Session-Scoped Attribution
 
-Sealmetrics technology that allows assigning conversions to traffic sources without identifying individual users.
+How Sealmetrics assigns conversions to traffic sources without identifying individual users: a conversion is credited to the source of the session (visit) in which it fires. Nothing links one session to another. See [How Attribution Works Without a User-ID](/security-privacy/attribution-without-userid).
 
 ### Step Completion Rate
 

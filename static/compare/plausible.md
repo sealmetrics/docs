@@ -3,8 +3,8 @@ title: "Sealmetrics vs Plausible: two cookieless tools, one hashes the IP"
 description: "Plausible identifies visitors with a daily hash of IP and user agent; Sealmetrics never derives an identifier from the IP. Both cookieless, both EU-hosted."
 canonical_url: "https://docs.sealmetrics.com/compare/plausible"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "d5519e7da0292a808f58c1189a4ed19eccae0a7f75599cb07f46821f79f41150"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "1421dd9354f483e23ede05b1e8b4274ca77895422e0673d02ef4aefd569e2cd7"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -51,7 +51,7 @@ Sealmetrics also computes a hash, but not from the IP: the tracker hashes standa
 
 - Your legal review treats a hashed IP as derived from personal data and you would rather have no IP-derived identifier to explain at all.
 - You need item-level e-commerce data, custom channel grouping, an API on every plan and an AI layer ([LENS](/lens), included in every paid plan and free to run on your own LLM key).
-- You want retention fixed at 24 months across the board, with no per-plan variation to document.
+- You want retention that is the same on every plan (24 months for daily aggregates and conversion events), with no per-plan variation to document.
 
 ## Frequently asked questions
 

@@ -21,7 +21,7 @@ keywords:
 Sealmetrics stores nothing on the visitor's terminal equipment and reads no cookies or storage from it, so it does not perform the storage act regulated by §25(1) of the German **Telecommunications Digital Services Data Protection Act** — the **TDDDG** (*Telekommunikation-Digitale-Dienste-Datenschutz-Gesetz*), known until May 2024 as the **TTDSG**. The tracker does read standard runtime browser properties via JavaScript to compute a session identifier. **Our reading**, set out in Criterion 2, is that this is not access to information *stored* in the terminal equipment, so no consent banner is required for analytics in Germany. **That is an open question, not a certainty:** the EDPB reads "access" broadly, and the DSK does not extend the §25(2) exemption to audience measurement, so if §25(1) were held to apply there would be no exemption to fall back on. Check with your DPO or counsel. §25 TDDDG is Germany's transposition of Article 5(3) of the ePrivacy Directive; this self-assessment covers it and the GDPR layer for visitor data as framed by the DSK.
 
 :::info Important Notice
-This self-assessment follows the published legal framework and the guidance of the German Data Protection Conference (DSK), but **does not constitute certification** by the DSK, any German supervisory authority (Landesdatenschutzbehörde), or the BfDI. No such certification scheme for analytics tools currently exists in Germany. This document demonstrates how Sealmetrics meets the applicable requirements when properly configured.
+This self-assessment follows the published legal framework and the guidance of the German Data Protection Conference (DSK), but **does not constitute certification** by the DSK, any German supervisory authority (Landesdatenschutzbehörde), or the BfDI. No such certification scheme for analytics tools currently exists in Germany. This document sets out how Sealmetrics assesses itself against the applicable requirements, including where the position is an open question.
 :::
 
 ---
@@ -33,7 +33,7 @@ This self-assessment follows the published legal framework and the guidance of t
 | **§25(1) TDDDG — storage of information on terminal equipment** | ✅ Not triggered — nothing is stored |
 | **§25(1) TDDDG — access to information stored on terminal equipment** | ⚠️ Sealmetrics' position: not triggered — no cookies or storage are read; runtime browser properties are read to compute the session identifier (see Criterion 2) |
 | **GDPR layer (visitor data)** | ✅ No data that identifies anyone; session identifier pseudonymised and unrecoverable after daily rotation; Art. 6(1)(f) legitimate interest |
-| **DSK Orientierungshilfe alignment** | ✅ Consistent |
+| **DSK Orientierungshilfe alignment** | ⚠️ Our reading: consistent on storage; on access, an open question (see Criterion 2) |
 | **Consent banner required** | ⚠️ Our reading: not required — an open question; check with your DPO or counsel (the tracker reads device properties, and the DSK does not extend §25(2) to audience measurement) |
 | **Last Assessment Date** | February 2026 |
 
@@ -128,7 +128,7 @@ This is the structural difference Sealmetrics claims from consent-managed tools:
 | Device fingerprints | ✅ None stored — the in-browser hash is re-keyed daily on the server and never stored as sent |
 | Country detection | ✅ Derived from browser timezone, not IP geolocation |
 | Session handling | ✅ Server-side, short-lived (~2h); the identifier is a pseudonym re-keyed with a daily salt that is destroyed, so it cannot recognize a returning visitor on another day |
-| Retention | ✅ 24 months for aggregated analytics data, then automatic deletion |
+| Retention | ✅ Fixed for every plan: per-hit log 1 day, hourly aggregates 90 days, daily aggregates and conversion events 24 months, then automatic deletion |
 
 **Assessment:** ✅ Stored records contain no data that identifies anyone. The session identifier is pseudonymised data while the daily salt exists (the per-hit log keeps it for 1 day) and is processed under **Article 6(1)(f) GDPR** (legitimate interest in measuring one's own website); once the salt rotates, not even Sealmetrics can reconstruct it. Reports are always aggregated. In practice, rights requests from visitors cannot be matched to a record — see [Data Subject Rights](/compliance/data-subject-rights).
 

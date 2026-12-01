@@ -3,8 +3,8 @@ title: "Switzerland FADP Self-Assessment: Sealmetrics Compliance"
 description: "Self-assessment of Sealmetrics against the revised Swiss FADP (nFADP) and Art. 45c TCA: no data that identifies anyone, nothing on the device, a session identifier that rotates daily, EU-only processing in Dublin."
 canonical_url: "https://docs.sealmetrics.com/compliance/switzerland-fadp-self-assessment"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "806147d057bbd4df92858bee4b2e5a8f3f4fddb4906f104b15d2cc093ebbf90b"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "5145b0c6c7eddde5bc23dc726777bcb8cb4b11177b87d660e42ea7ccdb1ad2ed"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -107,8 +107,8 @@ The nFADP made privacy by design and by default a statutory duty — one of the 
 | Aspect | Compliance |
 |--------|------------|
 | Data protection built into the architecture | ✅ No cookies, no persistent identifiers, no stored IP — irrespective of configuration |
-| Most protective default settings | ✅ The consentless, identifier-free mode is the default — and currently the only mode. The one optional feature designed on top of it (Agent Analytics bot detection) is **not live and cannot be enabled** |
-| Cannot be degraded by misconfiguration alone | ✅ Individual-level tracking is architecturally unavailable, not merely disabled |
+| Most protective default settings | ✅ The consentless mode, with no persistent identifier (only an ephemeral session identifier that rotates daily), is the default — and currently the only mode. The one optional feature designed on top of it (Agent Analytics bot detection) is **not live and cannot be enabled** |
+| Cannot be degraded by misconfiguration alone | ✅ Tracking across days or sessions is architecturally unavailable, not merely disabled. A site can still send personal data in custom event properties itself; see the checklist below |
 
 **Assessment:** ✅ Compliant. Sealmetrics is a working example of Art. 7: the privacy properties are structural, not settings.
 
@@ -121,7 +121,7 @@ The nFADP made privacy by design and by default a statutory duty — one of the 
 | Encryption in transit | ✅ TLS 1.3 |
 | Encryption at rest | ✅ AES-256 |
 | Access control | ✅ Role-based access, audit logging, 2FA available |
-| Breach notification readiness (Art. 24) | ✅ Processes in place; note that stored analytics data contains no personal identifiers, which drastically limits breach impact |
+| Breach notification readiness (Art. 24) | ✅ Processes in place; note that stored analytics data contains no data that identifies anyone; the only pseudonym is the daily session identifier, purged from the per-hit log after 1 day, which drastically limits breach impact |
 
 ---
 

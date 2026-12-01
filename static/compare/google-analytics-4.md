@@ -3,8 +3,8 @@ title: "Sealmetrics vs Google Analytics 4: consent-based vs consentless measurem
 description: "GA4 needs cookies and consent, so it loses the visitors who reject or ignore the cookie banner. Sealmetrics measures without cookies or IP storage, hosted in Dublin; no banner, by our self-assessment."
 canonical_url: "https://docs.sealmetrics.com/compare/google-analytics-4"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "f1c55644a1fb2a62a18476b6692d8802b9f312239e422f99d5fd0f276e73a33c"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "795f94fb8516c986a60d7b13b39c9019307c400754849e50f3cb5eedb28a8d04"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -33,7 +33,7 @@ Google facts checked 2026-09-04 on Google's own help pages; each row links to th
 | Behaviour when consent is denied | Not applicable — measurement does not depend on consent | Tags send cookieless pings; gaps filled by conversion and behavioural modelling ([source](https://support.google.com/analytics/answer/9976101)) |
 | Script size (gzipped) | 1.1 KB ([measured](/guides/tracker-performance-report)) | Not published; Sealmetrics measured ~145 KB on 27 Aug 2026 ([method](/guides/tracker-performance-report)) |
 | Free tier | Free tier of 1M events total (lifetime, not monthly), no credit card; 14-day free trial of paid plans ([billing](/billing)) | Standard properties free; Analytics 360 paid with SLA ([source](https://support.google.com/analytics/answer/1070983)) |
-| Data retention | 24 months, fixed for every plan | 2 or 14 months for event data; up to 50 months on 360 ([source](https://support.google.com/analytics/answer/7667196)) |
+| Data retention | Fixed for every plan: daily aggregates and conversion events 24 months, hourly aggregates 90 days, per-hit log 1 day ([details](/security-privacy/data-location)) | 2 or 14 months for event data; up to 50 months on 360 ([source](https://support.google.com/analytics/answer/7667196)) |
 
 ## How each one measures visitors
 

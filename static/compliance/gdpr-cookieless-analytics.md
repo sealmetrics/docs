@@ -3,8 +3,8 @@ title: "GDPR and Cookieless Analytics"
 description: "How cookieless analytics comply with GDPR requirements and provide better data without consent banners"
 canonical_url: "https://docs.sealmetrics.com/compliance/gdpr-cookieless-analytics"
 lang: "en"
-date_generated: "2026-12-01T09:54:13.940Z"
-source_hash: "2b0737f4a83d688ec770710a78802ea0523f32a8e27ebf66bbcaaf4490bd3b5d"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "b30fbe8be9ed39c174d680be7f6b573a9b7f78c289a07ce10a26790e65bed0fa"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -500,8 +500,7 @@ We use cookieless analytics to understand how visitors use our website. This hel
 - Pages visited
 - Referrer (where you came from)
 - Device type and browser
-- Geographic location (country/region)
-- Time spent on pages
+- Country (from your browser's time zone, not your IP address)
 
 ### What We Don't Do
 - We do not use cookies to track you
@@ -546,7 +545,7 @@ We use [Sealmetrics/other provider], which acts as our data processor and does n
 - Categories of data (pseudonymised session identifier re-keyed daily and unrecoverable after rotation; no IP stored, no persistent identifier; for hashed-IP tools, list the hashed IP)
 - Legal basis (legitimate interest, Article 6(1)(f))
 - Categories of recipients (analytics provider, if any)
-- Retention periods (Sealmetrics: per-hit log 1 day, aggregated reports per your plan)
+- Retention periods (Sealmetrics, the same on every plan: per-hit log 1 day, hourly aggregates 90 days, daily aggregates and conversion events 24 months)
 - Security measures
 
 **Maintain this record**: Available for supervisory authority if requested.
