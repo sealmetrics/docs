@@ -3,8 +3,8 @@ title: "Long-Term Analytics: 24-Month Data Retention Without Consent"
 description: "24-month analytics data retention without consent. How cookieless tracking enables long-term analysis with a design built to comply with the GDPR."
 canonical_url: "https://docs.sealmetrics.com/blog/long-term-analytics-data-retention"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "f9a291b78d33cf28236e0f787e4866d1b095a320b88e0f1b2e69c3ed6817c24b"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "98e3741d537281479b440c63c088c4723bfeea35828596e1765041ecf753f546"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -211,13 +211,13 @@ This insight is impossible with consent-based analytics that delete data after 6
 
 ### Product-Led Growth Tracking
 
-SaaS products need to understand:
+SaaS products need to understand, in aggregate and over two years:
 
-- User activation patterns over first 12-18 months
-- Feature adoption timelines (what features users adopt after 6, 12, 18 months)
-- Cohort retention beyond consent expiration periods
+- How signups and trial starts per channel evolve month by month
+- Which landing pages and campaigns keep producing conversions a year later
+- Seasonality in activation events, compared year over year
 
-With 24-month retention, Sealmetrics captures the complete product-led growth story.
+Sealmetrics does not follow individual users or cohorts over time — no identifier links one visit to another — so user-level activation and cohort retention belong in your product analytics, where users are logged in. What 24-month retention gives you is the aggregate trend line.
 
 ## GDPR Compliance: Why 24 Months is Legal
 
@@ -281,11 +281,13 @@ Create dashboards that automatically compare:
 - This quarter vs. same quarter last year
 - Rolling 12-month trends
 
-### 3. Track Cohort Behavior Long-Term
+### 3. Track Channel Performance Long-Term
 
-Follow user cohorts through their entire lifecycle:
-- Users from Q1 2023: What happened after 12, 18, 24 months?
-- Traffic sources from 2023: Which generated best 2-year ROI?
+Compare how each acquisition channel performs over two years, in aggregate:
+- Traffic sources from last year: which ones still drive conversions and revenue this year?
+- Campaigns: how did the same campaign perform this season versus the last?
+
+Sealmetrics cannot follow a user cohort over time: there is no identifier that links one visit to the next.
 
 ### 4. Identify Long-Tail Content Value
 

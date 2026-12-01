@@ -3,8 +3,8 @@ title: "How Sealmetrics Protects User Privacy"
 description: "The concrete protections behind Sealmetrics — no cookies, no persistent identifiers, no stored IP addresses, EU-only storage and short retention."
 canonical_url: "https://docs.sealmetrics.com/security-privacy/how-we-protect-privacy"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "cf1cfc1acb79335e257c2b9b93774a48c685d75353a19bda499c8fa9cacd0d11"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "6ece9e7ce3220f9b97b144f4d24c1010966f94692bc434a9b483777384756d77"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -24,7 +24,7 @@ In practice that means four things:
 
 - **Nothing is written to the visitor's device.** No cookies, no localStorage, no sessionStorage. The session identifier used to group hits within one visit is a hash of standard device characteristics computed in the browser; it is never written to the device, is re-keyed on the server with a daily salt that is destroyed on rotation, and cannot recognise a returning visitor on another day.
 - **No persistent identifier is stored.** No IP addresses in the analytics database (they are used in memory only for anti-abuse checks and site-configured exclusions), no user IDs, no persistent device IDs, no stored fingerprint, no cross-day, cross-session or cross-device linking. The user agent is used for device classification only — the raw string is never written to storage; only the derived browser/OS/device categories persist inside aggregates.
-- **Data is minimised, then aged out.** Event-level rows are purged after 1 day, hourly aggregates after 90 days, daily aggregates and conversions after 24 months. Retention is fixed for every plan and enforced by database TTLs.
+- **Data is minimised, then aged out.** The per-hit log is purged after 1 day, hourly aggregates after 90 days, daily aggregates and conversion and microconversion events (one row per event, with no session identifier) after 24 months. Retention is fixed for every plan and enforced by database TTLs.
 - **Storage stays in the EU.** All customer analytics data is stored and processed in Dublin, Ireland, encrypted in transit and at rest, under role-based access control.
 
 ## What happens with data subject requests?
@@ -35,7 +35,7 @@ Sealmetrics holds no third-party security certification such as ISO 27001 or SOC
 
 **Note:**
 - Nothing is written to the visitor's device and no persistent identifier is stored: no cookies, no IP addresses in the analytics database, no user IDs or persistent device IDs.
-- Retention is fixed for every plan: event-level rows purged after 1 day, hourly aggregates after 90 days, daily aggregates and conversions after 24 months.
+- Retention is fixed for every plan: per-hit log purged after 1 day, hourly aggregates after 90 days, daily aggregates and conversion events after 24 months.
 - All customer analytics data is stored and processed in Dublin, Ireland; a DPA is ready to sign at sealmetrics.com/dpa. No ISO 27001 or SOC 2 certification is held.
 
 ## Related documentation

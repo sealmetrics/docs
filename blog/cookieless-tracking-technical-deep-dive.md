@@ -3,8 +3,8 @@ title: "How Session-Based Tracking Works: Cookieless Architecture Explained"
 description: "How session-based tracking replaces cookies. Technical deep dive into Sealmetrics' architecture: hashing, token rotation, and data flow."
 canonical_url: "https://docs.sealmetrics.com/blog/cookieless-tracking-technical-deep-dive"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "ed71891319d5a1b22bf0caa53749adcc4a30d8c36b50b4bcb10ecfe16b216057"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "eb0af30956cd172c33a97b317f638bfd7ff99682f8c611ad543edea50bbadae4"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -330,9 +330,9 @@ const minimumRequiredFields = {
 
 // ✓ Storage Limitation Built-In (fixed for all plans)
 const retentionPolicy = {
-  eventDetailDays: 14,         // Event-level rows purged after 1 day
+  perHitLogDays: 1,            // Per-hit log purged after 1 day
   hourlyAggregateDays: 90,     // Hourly aggregates: 90 days
-  dailyAggregateDays: 730,     // Daily aggregates & conversions: 24 months
+  dailyAggregateDays: 730,     // Daily aggregates & conversion events: 24 months
   // Automatically enforced by database TTLs
 };
 

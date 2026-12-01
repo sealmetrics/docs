@@ -3,8 +3,8 @@ title: "Usage & Limits"
 description: "Understanding event limits, usage tracking, and how Sealmetrics handles overages."
 canonical_url: "https://docs.sealmetrics.com/billing/usage-limits"
 lang: "en"
-date_generated: "2026-08-12T08:53:56.085Z"
-source_hash: "d27432d8a48168b6a6e196f3e7cb727a3abe81f9a0a495684834614d046716b8"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "fdcf464758b644342451e67160194d36114ad4c1ecf0d9aa6f65c8af71f7e0c7"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -111,7 +111,7 @@ These percentages are email alert thresholds only — reaching 120% in a single 
 
 ### Data Retention
 
-Data retention is **fixed and identical for every plan** — it is enforced by database TTLs, not by plan tier: daily aggregates and conversions are kept **24 months**, hourly aggregates 90 days, and event-level detail 1 day. See [Data Location & Retention](/security-privacy/data-location).
+Data retention is **fixed and identical for every plan** — it is enforced by database TTLs, not by plan tier: daily aggregates and conversion and microconversion events (one row per event) are kept **24 months**, hourly aggregates 90 days, and the per-hit log 1 day. See [Data Location & Retention](/security-privacy/data-location).
 
 ### LENS AI usage
 

@@ -3,8 +3,8 @@ title: "Cookieless Analytics: Complete Guide 2026"
 description: "Cookieless analytics measures the traffic lost to consent banners, closing the consent gap cookie tools lose. Guide to implementation, GDPR, and comparisons."
 canonical_url: "https://docs.sealmetrics.com/blog/cookieless-analytics-guide"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "22542e423c395cefcffe3a6c20ee11a0b70471e998cf54fda570de1fd7fb09b8"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "70528dd205a7863c2ad089ac9443dd1e77a77349e137005b2e81d275bfc39561"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -233,7 +233,7 @@ Many analytics tools claim to be "cookieless" or "privacy-first," but still:
 - Improved marketing attribution
 - No consent-driven blind spots in your data
 
-### 2. No Consent Banners Required
+### 2. No Consent Banner for Its Own Analytics (Self-Assessed)
 
 **User experience improvement**:
 - No annoying pop-ups
@@ -448,7 +448,7 @@ Yes, when properly implemented. Nothing is written to the device and the browser
 
 ### 2. Do I need a consent banner with cookieless analytics?
 
-No. If your analytics tool is truly cookieless (like Sealmetrics), you don't need a consent banner for analytics tracking. You may still need one if you use other cookies (advertising, social media, etc.).
+Not for Sealmetrics' own analytics, on our own assessment: nothing is written to the device and the audience-measurement exemption covers reading the browser properties used for the session identifier. "Cookieless" alone is not enough — reading device properties can also need consent under ePrivacy Article 5(3). In Germany it is an open question: check with your DPO (see [Germany](/compliance/germany-ttdsg-self-assessment)). You still need a banner for any other cookies or trackers on the site (advertising, social media, etc.).
 
 ### 3. How does cookieless analytics identify returning visitors?
 
