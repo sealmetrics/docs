@@ -3,8 +3,8 @@ title: "Cookie-Based vs Cookieless Analytics: Technical Comparison"
 description: "Cookie-based analytics loses the visitors who reject or ignore the cookie banner. Technical comparison of cookie vs cookieless tracking: accuracy, compliance, and implementation."
 canonical_url: "https://docs.sealmetrics.com/blog/cookieless-analytics-vs-cookie-based"
 lang: "en"
-date_generated: "2026-12-01T09:45:30.402Z"
-source_hash: "6ae8d10a6505ad47cdef23c2d3b959e8b7b7f100d4e01cc05ef6d93998160310"
+date_generated: "2026-12-01T09:54:13.940Z"
+source_hash: "1d2260d89b17d0aa89c3465f4aa8cb9ec2527e5f388085f8b5afd2801938cc4e"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -353,7 +353,7 @@ The implementation is simpler than cookie-based conversion tracking because ther
 
 ### How does cookieless analytics handle returning visitors?
 
-Cookieless analytics doesn't persistently identify returning visitors across sessions. Each session receives a temporary identifier that expires when the visitor closes their browser or after a short period of inactivity (~2 hours in Sealmetrics).
+Cookieless analytics doesn't persistently identify returning visitors across sessions. In Sealmetrics a session ends after 2 hours of inactivity, and the stored identifier rotates every day, so a visit can't be linked to one on another day. Closing the browser doesn't end it.
 
 This limitation is intentional for privacy compliance. Sealmetrics has no returning-visitor or unique-visitor metric: each entrance is counted on its own. For most analytics use cases (traffic by channel, content performance, conversions and revenue by source), session-based data is sufficient.
 

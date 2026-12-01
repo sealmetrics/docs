@@ -3,8 +3,8 @@ title: "Complete Guide to Cookieless Analytics 2026"
 description: "Cookieless analytics measures visitors without consent banners: how it works, why cookie-based tools lose the visitors who reject or ignore the cookie banner, and how to set it up."
 canonical_url: "https://docs.sealmetrics.com/guides/complete-guide-cookieless-analytics"
 lang: "en"
-date_generated: "2026-11-28T21:20:16.977Z"
-source_hash: "bdca91a23e5db331464601577ccea7e0d12f993f3a7caccca12b35abc58a1bf5"
+date_generated: "2026-12-01T09:54:13.940Z"
+source_hash: "ab50329dbe59c7687f8142cf2c219521712a808b87dd16171a3184e7feffec9b"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -138,19 +138,18 @@ Different cookieless analytics platforms use different technical methods:
 
 ## Cookieless vs Cookie-Based Analytics: Complete Comparison
 
-| Feature | Google Analytics 4 | Plausible | Matomo | Sealmetrics |
-|---------|-------------------|-----------|--------|------------|
-| **Requires Cookies** | ✅ Yes (required) | ❌ No | ❌ No | ❌ **No** |
-| **Requires Consent** | ✅ Yes (in EU) | ❌ **No** | ❌ **No** | ❌ **No** (self-assessed) |
-| **Consent-driven data loss** | Varies by site | Not reduced by consent | Not reduced by consent | **Not reduced by consent** |
-| **Stores IP Address** | ✅ Yes (basic) | ✅ Hashed | ✅ Hashed | ❌ **Never** |
-| **GDPR Compliant** | ⚠️ With DPA + consent | ✅ Yes | ✅ Yes | ✅ **Designed for it (self-assessed)** |
-| **No Consent Required** | ❌ No | ❌ No | ❌ No | ✅ **Yes** (self-assessed; Germany: open question) |
-| **Data Retention** | 14 months | Configurable | Configurable | **24 months** |
-| **Setup Time** | 30-60 min | 10 min | 20-30 min | **2 min** |
-| **Price** | Free (basic) | $23/mo | Free (self-hosted) | **$9/mo** |
-| **Captures Banner Ghosters** | ❌ No (the loss depends on the site) | ⚠️ Only with consent | ⚠️ Only with consent | ✅ **Yes** |
-| **Full EU Compliance** | ❌ Not recommended | ✅ Yes | ✅ Yes | ✅ **Designed for it (self-assessed)** |
+| Feature | Google Analytics 4 | Sealmetrics |
+|---------|-------------------|-------------|
+| **Cookies** | Yes (`_ga`) | ❌ **No** — nothing stored on the device |
+| **Consent in the EU** | Required for analytics cookies ([source](https://www.google.com/about/company/user-consent-policy/)) | **Not required for its own analytics** (self-assessed; Germany: open question) |
+| **Consent-driven data loss** | Depends on the site | **None from consent** |
+| **IP address** | Not stored for EU/UK/CH users; used for geolocation, then discarded ([source](https://support.google.com/analytics/answer/12017362)) | **Not stored**; checked in flight against a public list of bot IPs, then dropped |
+| **GDPR** | Configuration, DPA and consent are the site's job | **Designed to comply with the GDPR** (self-assessed, not certified) |
+| **Data retention** | 2 or 14 months for event data ([source](https://support.google.com/analytics/answer/7667196)) | **24 months**, fixed for every plan |
+| **Price** | Standard properties free; Analytics 360 paid | **First 1M events free**, then from €499/month billed annually ([pricing](/billing)) |
+| **Captures visitors who ignore the banner** | ❌ No | ✅ **Yes** |
+
+For Plausible, Matomo, Piwik PRO, Fathom and Simple Analytics, see the [comparisons](/compare): every claim about another vendor there links to its public source.
 
 ## Why GDPR Compliance Matters More Than You Think
 

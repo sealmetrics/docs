@@ -45315,10 +45315,9 @@ Per-hit analytics data is deleted after 1 day. Aggregated reports, which do not 
 | Aspect | Cookie-Based Analytics | Cookieless Analytics |
 |--------|------------------------|----------------------|
 | **GDPR legal basis** | Consent (usually) or contested legitimate interest | Legitimate interest (Article 6(1)(f)) for minimal, pseudonymised data |
-| **ePrivacy requirement** | Consent required | Not applicable (no cookies) |
+| **ePrivacy requirement** | Consent required | Not required where the audience-measurement exemption applies (reading device properties also counts as access, cookies or not) |
 | **Cookie banner** | Required | Not required where the exemption criteria are met |
 | **Data subject rights** | Complex (years of profiles) | Simple (minimal data) |
-| **Consent rate** | 50-80% (data loss) | N/A (no consent needed) |
 | **Privacy impact** | High (tracking over time) | Low (session-only) |
 | **User experience** | Interrupted (banner) | Seamless (no banner) |
 | **Compliance complexity** | High | Low |
@@ -54052,19 +54051,18 @@ Different cookieless analytics platforms use different technical methods:
 
 ## Cookieless vs Cookie-Based Analytics: Complete Comparison
 
-| Feature | Google Analytics 4 | Plausible | Matomo | Sealmetrics |
-|---------|-------------------|-----------|--------|------------|
-| **Requires Cookies** | ✅ Yes (required) | ❌ No | ❌ No | ❌ **No** |
-| **Requires Consent** | ✅ Yes (in EU) | ❌ **No** | ❌ **No** | ❌ **No** (self-assessed) |
-| **Consent-driven data loss** | Varies by site | Not reduced by consent | Not reduced by consent | **Not reduced by consent** |
-| **Stores IP Address** | ✅ Yes (basic) | ✅ Hashed | ✅ Hashed | ❌ **Never** |
-| **GDPR Compliant** | ⚠️ With DPA + consent | ✅ Yes | ✅ Yes | ✅ **Designed for it (self-assessed)** |
-| **No Consent Required** | ❌ No | ❌ No | ❌ No | ✅ **Yes** (self-assessed; Germany: open question) |
-| **Data Retention** | 14 months | Configurable | Configurable | **24 months** |
-| **Setup Time** | 30-60 min | 10 min | 20-30 min | **2 min** |
-| **Price** | Free (basic) | $23/mo | Free (self-hosted) | **$9/mo** |
-| **Captures Banner Ghosters** | ❌ No (the loss depends on the site) | ⚠️ Only with consent | ⚠️ Only with consent | ✅ **Yes** |
-| **Full EU Compliance** | ❌ Not recommended | ✅ Yes | ✅ Yes | ✅ **Designed for it (self-assessed)** |
+| Feature | Google Analytics 4 | Sealmetrics |
+|---------|-------------------|-------------|
+| **Cookies** | Yes (`_ga`) | ❌ **No** — nothing stored on the device |
+| **Consent in the EU** | Required for analytics cookies ([source](https://www.google.com/about/company/user-consent-policy/)) | **Not required for its own analytics** (self-assessed; Germany: open question) |
+| **Consent-driven data loss** | Depends on the site | **None from consent** |
+| **IP address** | Not stored for EU/UK/CH users; used for geolocation, then discarded ([source](https://support.google.com/analytics/answer/12017362)) | **Not stored**; checked in flight against a public list of bot IPs, then dropped |
+| **GDPR** | Configuration, DPA and consent are the site's job | **Designed to comply with the GDPR** (self-assessed, not certified) |
+| **Data retention** | 2 or 14 months for event data ([source](https://support.google.com/analytics/answer/7667196)) | **24 months**, fixed for every plan |
+| **Price** | Standard properties free; Analytics 360 paid | **First 1M events free**, then from €499/month billed annually ([pricing](/billing)) |
+| **Captures visitors who ignore the banner** | ❌ No | ✅ **Yes** |
+
+For Plausible, Matomo, Piwik PRO, Fathom and Simple Analytics, see the [comparisons](/compare): every claim about another vendor there links to its public source.
 
 ## Why GDPR Compliance Matters More Than You Think
 
@@ -54594,7 +54592,7 @@ Now both platforms measure the same site. Give it **30 days** — enough to cove
 
 This is the phase where unprepared teams panic, because **the numbers will not match — by design**. Here's what to expect and why:
 
-**Sealmetrics will report substantially more traffic.** GA4 only records visitors who accept cookies; in EU markets, rejection plus banner-ghosting means GA4 typically captures only 15–50% of actual traffic. Sealmetrics requires no consent and captures everyone. EU-heavy sites commonly see Sealmetrics report **several times** GA4's session count. If Sealmetrics shows *more*, that's the migration working. If it shows *less*, something's wrong — check tracker coverage.
+**Sealmetrics will report substantially more traffic.** GA4 only records visitors who accept cookies (Consent Mode models part of the rest). Rejection plus banner-ghosting means GA4 misses part of your traffic; how much depends on your site, your banner and your audience, and the parallel run is how you measure it. Sealmetrics doesn't depend on consent, so it measures the traffic you lose to the banner today. If Sealmetrics shows *more*, that's the migration working. If it shows *less*, something's wrong — check tracker coverage.
 
 **GA4's "Direct" share will look inflated by comparison.** When a visitor rejects cookies, GA4 loses the UTM/attribution context and often misfiles paid and organic traffic as "Direct / (none)". Sealmetrics reads UTMs from the URL on every load, consent or not, so campaign attribution stays intact for visitors who reject the banner too. Expect Sealmetrics to show more campaign-attributed traffic and proportionally less direct.
 
@@ -65908,7 +65906,7 @@ This approach is **fundamentally different** from competitors like Plausible or 
 | **Setup Complexity** | High | Medium | High | **Low (about 4 minutes)** |
 | **GDPR posture** | ⚠️ Requires configuration | ✅ Yes | ✅ Yes | ✅ **By architecture** |
 | **Legal Basis** | Consent (6(1)(a)) | Depends on setup | Depends on setup | **Legitimate interest 6(1)(f) — minimal pseudonymised data, unrecoverable after daily rotation** |
-| **Real-Time Data** | ⚠️ Delayed 24-48h | ✅ Yes | ✅ Yes | ✅ **Yes** |
+| **Real-Time Data** | ✅ Realtime report; standard reports can take 24–48h | ✅ Yes | ✅ Yes | ✅ **Yes** |
 | **Privacy by Design** | ❌ No | ⚠️ Partial | ⚠️ Partial | ✅ **Yes** |
 
 **Key Insight**: While Plausible and Matomo are significant improvements over Google Analytics, only **Sealmetrics** achieves true consentless operation by eliminating IP storage entirely. That technical difference is what removes the consent-driven data loss — and it makes the legitimate interest balance easy: nothing on the device, no IP, and an identifier that becomes unrecoverable within a day.
@@ -66009,7 +66007,7 @@ Before migrating, understand how much data you're currently losing:
 2. Check cookie rejection rates in your consent banner dashboard
 3. Identify discrepancies between analytics and conversion data
 
-Most businesses discover they're losing somewhere between **15% and 60% of EU traffic data**—and, more to the point, that the loss is heavier on some channels than others.
+How much you lose depends on your site, but the more useful finding is usually that the loss is heavier on some channels than others.
 
 ### Step 2: Run Parallel Tracking (30 Days)
 
@@ -66483,7 +66481,7 @@ Here is the step most write-ups skip, including earlier versions of this one. **
 
 Net of both effects, the honest figure for a cookie-based setup is the consent gap — not the far larger number you get by naively summing ghosters and rejecters. **The problem is real without the inflation**, and inflated numbers are the fastest way to lose an argument with a sceptical CFO.
 
-### Site-by-Site: Why the Loss Lands Between 15% and 60%
+### Site by Site: Why the Loss Varies
 
 Country is a weaker predictor than the profile of your business. Three sketches:
 
@@ -66492,9 +66490,9 @@ Country is a weaker predictor than the profile of your business. Three sketches:
 Sector:      retail / DTC, a name people recognise
 Traffic:     direct + branded search
 Acceptance:  comparatively high (visitors already trust the brand)
-Data loss:   near 15%   →   capture rate near 85%
+Data loss:   at the low end
 ```
-This is the best case, and it is still one visitor in seven who never appears in your reporting.
+This is the best case, and it still leaves visitors who never appear in your reporting.
 
 **Profile B — mid-market B2B, mixed acquisition**
 ```
@@ -66510,9 +66508,9 @@ The dangerous case, because the loss is uneven across channels — which distort
 Sector:      finance, health, legal, anything sensitive
 Traffic:     bought, cold, no prior brand relationship
 Acceptance:  low
-Data loss:   near 60%   →   capture rate near 40%
+Data loss:   at the high end
 ```
-Here you are making decisions on a minority of your traffic, and the minority is self-selected.
+Here you may be making decisions on a minority of your traffic, and that minority is self-selected.
 
 ### Why Ghosting Makes Rejection Statistics Misleading
 
@@ -67136,7 +67134,7 @@ generate no event to count. What you can determine is the
 total, which is the number that matters.
 ```
 
-Whatever figure you get, expect it to land between 15% and 60%. If it lands outside that, check your setup before you celebrate or panic: a suspiciously small gap usually means Consent Mode modelling is inflating your GA4 side, and a suspiciously large one usually means a tagging error.
+There is no standard figure to compare yours against: the gap depends on your sector, your banner and your audience. Before you trust it, check your setup: a very small gap usually means Consent Mode modelling is inflating your GA4 side, and a very large one usually means a tagging error.
 
 **D. Calculate business impact**:
 ```
@@ -67419,7 +67417,7 @@ While industry discussions focus on rejection rates (users clicking "Reject All"
 
 The asymmetry is the argument: migrating to Sealmetrics takes 15 minutes of implementation and two to four weeks of validation. Continuing as you are costs a slice of every decision you make, indefinitely.
 
-**For businesses operating in the EU**, this isn't really a tooling preference. Losing between 15% and 60% of your visitors is survivable; losing them *non-randomly* is what quietly bends your conclusions. You cannot optimize what you cannot measure. You cannot attribute revenue you cannot see. And you cannot correct a bias you don't know the size of.
+**For businesses operating in the EU**, this isn't really a tooling preference. Losing part of your visitors is survivable; losing them *non-randomly* is what quietly bends your conclusions. You cannot optimize what you cannot measure. You cannot attribute revenue you cannot see. And you cannot correct a bias you don't know the size of.
 
 Sealmetrics measures all the traffic you lose today to the cookie banner, eliminates banner ghosting, eliminates cookie rejection, and does it without storing anything on the device or any data that identifies anyone — which is what removes the consent question rather than merely answering it.
 
@@ -68481,7 +68479,7 @@ The implementation is simpler than cookie-based conversion tracking because ther
 
 ### How does cookieless analytics handle returning visitors?
 
-Cookieless analytics doesn't persistently identify returning visitors across sessions. Each session receives a temporary identifier that expires when the visitor closes their browser or after a short period of inactivity (~2 hours in Sealmetrics).
+Cookieless analytics doesn't persistently identify returning visitors across sessions. In Sealmetrics a session ends after 2 hours of inactivity, and the stored identifier rotates every day, so a visit can't be linked to one on another day. Closing the browser doesn't end it.
 
 This limitation is intentional for privacy compliance. Sealmetrics has no returning-visitor or unique-visitor metric: each entrance is counted on its own. For most analytics use cases (traffic by channel, content performance, conversions and revenue by source), session-based data is sufficient.
 
@@ -68622,7 +68620,7 @@ This complete guide explains how cookieless analytics works, how it is designed 
 
 Cookieless analytics is a web analytics methodology that tracks website visitors and their behavior without using cookies or requiring user consent. Instead of placing tracking cookies in users' browsers, cookieless analytics platforms use alternative identification methods that don't qualify as "cookies" under the ePrivacy Directive Article 5(3).
 
-The core principle of cookieless analytics is **session-based tracking**. Rather than identifying returning visitors across multiple sessions (which requires cookies), cookieless analytics treats each visit as an independent session with a temporary identifier that expires when the user closes their browser or after a period of inactivity.
+The core principle of cookieless analytics is **session-based tracking**. Rather than identifying returning visitors across multiple sessions (which requires cookies), cookieless analytics treats each visit as an independent session. In Sealmetrics the session ends after 2 hours of inactivity, and the stored identifier rotates every day, so visits can't be linked across days. Closing the browser doesn't end it.
 
 ### Why Cookieless Analytics Matters in 2026
 
@@ -68782,8 +68780,8 @@ This is why, on our own assessment, Sealmetrics requires no consent banner for i
 | **CNIL Compliant** | No | Partial | Partial | Yes | **Yes (self-assessed)** |
 | **Setup Complexity** | High (30-60 min) | Medium (10 min) | High (20-30 min) | Low (5 min) | **Very Low (2 min)** |
 | **Data Retention** | 14 months | Unlimited | Unlimited | Unlimited | **24 months** |
-| **Real-Time Data** | Delayed | Yes | Yes | Yes | **Yes** |
-| **Price (10k pageviews/mo)** | Free (but data loss) | $9/mo | $29/mo | $19/mo | **$49/mo** |
+| **Real-Time Data** | Yes (Realtime report) | Yes | Yes | Yes | **Yes** |
+| **Price (10k pageviews/mo)** | Free (but data loss) | $9/mo | $29/mo | $19/mo | **1M events free, then from €499/mo (annual)** |
 | **Consentless Analytics** | No | No | No | No | **Yes** |
 
 ### Key Insight: Not All "Cookieless" is Equal

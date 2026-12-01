@@ -3,8 +3,8 @@ title: "GA4 to Sealmetrics: The Complete Migration Checklist"
 description: "Phase-by-phase checklist to migrate from GA4 to Sealmetrics: audit events, map them to conv()/micro(), run 30 days in parallel, then switch GA4 off safely."
 canonical_url: "https://docs.sealmetrics.com/guides/ga4-migration-checklist"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "444d364c94316decd750e46317a474338c63eafceea5bde8f5b5e5af71b6780c"
+date_generated: "2026-12-01T09:54:13.940Z"
+source_hash: "2e3ef23b2a4c87f4af218c9435da7a769573c34d99f5faac74b3999c2e6cf956"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -109,7 +109,7 @@ Now both platforms measure the same site. Give it **30 days** — enough to cove
 
 This is the phase where unprepared teams panic, because **the numbers will not match — by design**. Here's what to expect and why:
 
-**Sealmetrics will report substantially more traffic.** GA4 only records visitors who accept cookies; in EU markets, rejection plus banner-ghosting means GA4 typically captures only 15–50% of actual traffic. Sealmetrics requires no consent and captures everyone. EU-heavy sites commonly see Sealmetrics report **several times** GA4's session count. If Sealmetrics shows *more*, that's the migration working. If it shows *less*, something's wrong — check tracker coverage.
+**Sealmetrics will report substantially more traffic.** GA4 only records visitors who accept cookies (Consent Mode models part of the rest). Rejection plus banner-ghosting means GA4 misses part of your traffic; how much depends on your site, your banner and your audience, and the parallel run is how you measure it. Sealmetrics doesn't depend on consent, so it measures the traffic you lose to the banner today. If Sealmetrics shows *more*, that's the migration working. If it shows *less*, something's wrong — check tracker coverage.
 
 **GA4's "Direct" share will look inflated by comparison.** When a visitor rejects cookies, GA4 loses the UTM/attribution context and often misfiles paid and organic traffic as "Direct / (none)". Sealmetrics reads UTMs from the URL on every load, consent or not, so campaign attribution stays intact for visitors who reject the banner too. Expect Sealmetrics to show more campaign-attributed traffic and proportionally less direct.
 

@@ -3,8 +3,8 @@ title: "GDPR and Cookieless Analytics"
 description: "How cookieless analytics comply with GDPR requirements and provide better data without consent banners"
 canonical_url: "https://docs.sealmetrics.com/compliance/gdpr-cookieless-analytics"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "7db3d28712e6711fd5df3536eecd7ae27844a05c3dfb923299af8097b482b274"
+date_generated: "2026-12-01T09:54:13.940Z"
+source_hash: "2b0737f4a83d688ec770710a78802ea0523f32a8e27ebf66bbcaaf4490bd3b5d"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -639,10 +639,9 @@ We use [Sealmetrics/other provider], which acts as our data processor and does n
 | Aspect | Cookie-Based Analytics | Cookieless Analytics |
 |--------|------------------------|----------------------|
 | **GDPR legal basis** | Consent (usually) or contested legitimate interest | Legitimate interest (Article 6(1)(f)) for minimal, pseudonymised data |
-| **ePrivacy requirement** | Consent required | Not applicable (no cookies) |
+| **ePrivacy requirement** | Consent required | Not required where the audience-measurement exemption applies (reading device properties also counts as access, cookies or not) |
 | **Cookie banner** | Required | Not required where the exemption criteria are met |
 | **Data subject rights** | Complex (years of profiles) | Simple (minimal data) |
-| **Consent rate** | 50-80% (data loss) | N/A (no consent needed) |
 | **Privacy impact** | High (tracking over time) | Low (session-only) |
 | **User experience** | Interrupted (banner) | Seamless (no banner) |
 | **Compliance complexity** | High | Low |
