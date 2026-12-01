@@ -3,8 +3,8 @@ title: "API FAQ"
 description: "Answers to common API integration questions — account_id vs site_id, event-level conversions, JWT scopes, and working /exports/stream examples."
 canonical_url: "https://docs.sealmetrics.com/api/faq"
 lang: "en"
-date_generated: "2026-09-01T18:53:38.400Z"
-source_hash: "ce9ffc400c40925ef2dea5dab36c90a78d46f45bc91cd3340beba2b706f61187"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "d20184a86a2abe5085dc7d90ee8827dd8df465951b81b1295f0e116fda663c28"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -40,7 +40,7 @@ For **aggregated** conversion totals (count, revenue, avg value per conversion t
 
 ## How do I get event-level microconversions (with their custom `properties`)?
 
-Use **`GET /api/v1/stats/microconversions/raw`** — same shape as `/stats/conversions/raw` but without `amount` / `clid`. Each row carries the full `properties` Map so you can filter or count by **combinations of property values** (e.g. `hotel + checkin_date + duration + country`) client-side.
+Use **`GET /api/v1/stats/microconversions/raw`** — same shape as `/stats/conversions/raw` but without `amount`. Each row carries the full `properties` Map so you can filter or count by **combinations of property values** (e.g. `hotel + checkin_date + duration + country`) client-side.
 
 If you only need to break down by **one** property at a time and want server-side aggregation, use [`/stats/properties/breakdown`](./stats#properties-report) instead.
 

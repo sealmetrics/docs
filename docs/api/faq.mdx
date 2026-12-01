@@ -38,7 +38,7 @@ For **aggregated** conversion totals (count, revenue, avg value per conversion t
 
 ## How do I get event-level microconversions (with their custom `properties`)?
 
-Use **`GET /api/v1/stats/microconversions/raw`** — same shape as `/stats/conversions/raw` but without `amount` / `clid`. Each row carries the full `properties` Map so you can filter or count by **combinations of property values** (e.g. `hotel + checkin_date + duration + country`) client-side.
+Use **`GET /api/v1/stats/microconversions/raw`** — same shape as `/stats/conversions/raw` but without `amount`. Each row carries the full `properties` Map so you can filter or count by **combinations of property values** (e.g. `hotel + checkin_date + duration + country`) client-side.
 
 If you only need to break down by **one** property at a time and want server-side aggregation, use [`/stats/properties/breakdown`](./stats#properties-report) instead.
 

@@ -3,8 +3,8 @@ title: "Alerts"
 description: "Create alert rules for traffic anomaly detection with email, Slack, or webhook notifications, plus alert history and statistics"
 canonical_url: "https://docs.sealmetrics.com/api/alerts"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "2cf5de204fb00b6095be2ac6ca50bb6466a6a8338eb960b50e4c65e219e61780"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "a949d4c2d63e1006d684302c5c4f63c71c5ec4f4ea791998850b54f4f8135e43"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -156,12 +156,13 @@ POST /alerts/rules?account_id={account_id}
 |--------|-------------|
 | `pageviews` | Total pageviews |
 | `sessions` | Sessions |
-| `visitors` | Unique visitors |
 | `entrances` | Session starts |
 | `bounce_rate` | Bounce rate percentage |
 | `conversions` | Conversion count |
 | `conversion_rate` | Conversion rate |
 | `custom` | Custom metric |
+
+`visitors` is not accepted: Sealmetrics does not identify visitors, so a rule with `"metric": "visitors"` is rejected with a validation error. Use `entrances` instead.
 
 ### Condition Types
 
@@ -193,10 +194,11 @@ POST /alerts/rules?account_id={account_id}
 
 | Window | Description |
 |--------|-------------|
-| `15m` | Last 15 minutes |
 | `1h` | Last hour |
 | `6h` | Last 6 hours |
 | `24h` | Last 24 hours |
+
+`15m` is not accepted: traffic is aggregated per hour, so a rule with `"comparison_window": "15m"` is rejected with a validation error. Use `1h` or longer.
 
 **Response (201 Created):**
 

@@ -573,13 +573,12 @@ Sealmetrics solves this by never storing IP addresses—not hashed, not truncate
 
 GDPR doesn't specify exact retention periods but requires you to keep data only as long as necessary for documented purposes. For analytics, retention depends on your business justification.
 
-CNIL's 2020 guidance mentions 24 months as an acceptable retention period for audience measurement, justified by the need for year-over-year comparisons and seasonal pattern identification.
+The CNIL's guidance for consent-exempt audience measurement caps the retention of the collected data at 25 months (and tracker lifetime at 13 months). The AEPD's equivalent criteria cap it at 24 months.
 
-Sealmetrics implements 24-month retention with documented justification:
+Sealmetrics keeps aggregates and conversion events for 24 months, inside both limits, with a documented justification:
 - 12 months of current data for analysis
 - 12 months of historical data for year-over-year comparison
-- 1 month buffer for data exports and migrations
-- Automatic deletion after 24 months
+- Automatic deletion after 24 months, enforced by database TTLs
 
 Your privacy policy should specify retention periods, and you should maintain internal documentation justifying why these periods are necessary for your stated purposes.
 

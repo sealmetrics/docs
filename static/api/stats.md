@@ -3,8 +3,8 @@ title: "Stats Endpoints"
 description: "Analytics data endpoints for retrieving traffic, conversion, and engagement metrics."
 canonical_url: "https://docs.sealmetrics.com/api/stats"
 lang: "en"
-date_generated: "2026-10-05T10:32:44.968Z"
-source_hash: "5f08b70837d432be676b5a41453946eb593604b8595444f77c90cc7367e7e875"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "758418a21235b9ca12ffd3aeb44105d31951259c8c9d2b00f7d94236e2144b6a"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -737,14 +737,14 @@ curl "https://my.sealmetrics.com/api/v1/stats/microconversions/raw?site_id=acme&
 
 ### GET /stats/conversion-items/raw
 
-Returns **one row per item** of a conversion from `sealmetrics.conversion_items` — useful when a single purchase contains multiple products and you need product-level attribution. Each item carries its own `properties` Map (`product_id`, `sku`, `quantity`, etc.) plus the conversion's full attribution context (UTMs, country, device, channel group, `clid`).
+Returns **one row per item** of a conversion from `sealmetrics.conversion_items` — useful when a single purchase contains multiple products and you need product-level attribution. Each item carries its own `properties` Map (`product_id`, `sku`, `quantity`, etc.) plus the conversion's full attribution context (UTMs, country, device, channel group).
 
 To reconstruct purchase + items, **join on the client side** using either:
 
 1. `timestamp_utc` (millisecond precision — unique for events ingested after 2026-05-03), or
 2. A property the tracker placed on both rows (e.g. `order_id`).
 
-**Constraints, filters and response shape** are the same as `/stats/microconversions/raw`, plus a `clid` column (click ID).
+**Constraints, filters and response shape** are the same as `/stats/microconversions/raw`. Click IDs (`gclid`, `fbclid`…) are not returned: they are not stored (see the [changelog](/changelog)).
 
 ```bash
 curl "https://my.sealmetrics.com/api/v1/stats/conversion-items/raw?site_id=acme&period=30d&page_size=10000" \

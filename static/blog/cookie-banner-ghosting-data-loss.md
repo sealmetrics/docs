@@ -3,8 +3,8 @@ title: "Cookie Banner Ghosting: Why Analytics Loses Part of Your Data"
 description: "Many visitors never answer the cookie banner — they ignore it. Ghosting, not rejection, is the quiet reason cookie-based analytics loses the visitors who reject or ignore the cookie banner."
 canonical_url: "https://docs.sealmetrics.com/blog/cookie-banner-ghosting-data-loss"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "6903855288a9976b302514a74529474d11944227b71298736421dad98e6cdb02"
+date_generated: "2026-12-01T09:45:30.402Z"
+source_hash: "72d1eae8b12587c281bde5e3d74bc7717f4eea5043b62321ea231662c953556c"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -37,7 +37,7 @@ This phenomenon, called "banner ghosting" or "decision avoidance," represents ba
 
 This isn't a rounding error—it's a structural hole in your business intelligence. Companies running Google Analytics 4, Adobe Analytics, or any cookie-based platform are making strategic decisions on a fraction of their actual traffic, and never a random fraction: the visitors who go missing are systematically different from the ones who stay.
 
-**The solution**: Cookieless analytics platforms like Sealmetrics don't display consent banners because they don't require cookies. No banner means no ghosting, no rejection, no consent-driven data loss. Nothing that identifies anyone is stored, the session identifier rotates daily and becomes unrecoverable, and reports are always aggregated — and because nothing is written to the device and the browser properties read to compute the session identifier rely on the audience-measurement exemption, on our own assessment the ePrivacy consent rule (Article 5(3)) does not require a banner for Sealmetrics' own analytics. In Germany that is an open question: the DSK does not extend §25(2) TDDDG to audience measurement, and reading device properties via JavaScript may count as "access" under §25(1) — see [Germany](/compliance/germany-ttdsg-self-assessment).
+**The solution**: measure with a tool that doesn't need the banner for its own analytics. On our own assessment Sealmetrics is one (Germany is an open question, see below). No banner means no ghosting, no rejection, no consent-driven data loss. Nothing that identifies anyone is stored, the session identifier rotates daily and becomes unrecoverable, and reports are always aggregated — and because nothing is written to the device and the browser properties read to compute the session identifier rely on the audience-measurement exemption, on our own assessment the ePrivacy consent rule (Article 5(3)) does not require a banner for Sealmetrics' own analytics. In Germany that is an open question: the DSK does not extend §25(2) TDDDG to audience measurement, and reading device properties via JavaScript may count as "access" under §25(1) — see [Germany](/compliance/germany-ttdsg-self-assessment).
 
 This article examines the psychology of banner ghosting, sizes the combined impact of ghosting plus rejection, and explains how cookieless analytics eliminates both problems simultaneously.
 
