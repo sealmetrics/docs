@@ -3,8 +3,8 @@ title: "Cookie Banner Ghosting: Why Analytics Loses Part of Your Data"
 description: "Many visitors never answer the cookie banner — they ignore it. Ghosting, not rejection, is the quiet reason cookie-based analytics loses the visitors who reject or ignore the cookie banner."
 canonical_url: "https://docs.sealmetrics.com/blog/cookie-banner-ghosting-data-loss"
 lang: "en"
-date_generated: "2026-12-01T09:45:30.402Z"
-source_hash: "72d1eae8b12587c281bde5e3d74bc7717f4eea5043b62321ea231662c953556c"
+date_generated: "2026-12-01T09:54:13.940Z"
+source_hash: "b08bf842cec418acfa3bd3c51b6c477ed8c7dbfd86fff86c9a6b1beed784273c"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -176,7 +176,7 @@ Here is the step most write-ups skip, including earlier versions of this one. **
 
 Net of both effects, the honest figure for a cookie-based setup is the consent gap — not the far larger number you get by naively summing ghosters and rejecters. **The problem is real without the inflation**, and inflated numbers are the fastest way to lose an argument with a sceptical CFO.
 
-### Site-by-Site: Why the Loss Lands Between 15% and 60%
+### Site by Site: Why the Loss Varies
 
 Country is a weaker predictor than the profile of your business. Three sketches:
 
@@ -185,9 +185,9 @@ Country is a weaker predictor than the profile of your business. Three sketches:
 Sector:      retail / DTC, a name people recognise
 Traffic:     direct + branded search
 Acceptance:  comparatively high (visitors already trust the brand)
-Data loss:   near 15%   →   capture rate near 85%
+Data loss:   at the low end
 ```
-This is the best case, and it is still one visitor in seven who never appears in your reporting.
+This is the best case, and it still leaves visitors who never appear in your reporting.
 
 **Profile B — mid-market B2B, mixed acquisition**
 ```
@@ -203,9 +203,9 @@ The dangerous case, because the loss is uneven across channels — which distort
 Sector:      finance, health, legal, anything sensitive
 Traffic:     bought, cold, no prior brand relationship
 Acceptance:  low
-Data loss:   near 60%   →   capture rate near 40%
+Data loss:   at the high end
 ```
-Here you are making decisions on a minority of your traffic, and the minority is self-selected.
+Here you may be making decisions on a minority of your traffic, and that minority is self-selected.
 
 ### Why Ghosting Makes Rejection Statistics Misleading
 
@@ -829,7 +829,7 @@ generate no event to count. What you can determine is the
 total, which is the number that matters.
 ```
 
-Whatever figure you get, expect it to land between 15% and 60%. If it lands outside that, check your setup before you celebrate or panic: a suspiciously small gap usually means Consent Mode modelling is inflating your GA4 side, and a suspiciously large one usually means a tagging error.
+There is no standard figure to compare yours against: the gap depends on your sector, your banner and your audience. Before you trust it, check your setup: a very small gap usually means Consent Mode modelling is inflating your GA4 side, and a very large one usually means a tagging error.
 
 **D. Calculate business impact**:
 ```
@@ -1112,7 +1112,7 @@ While industry discussions focus on rejection rates (users clicking "Reject All"
 
 The asymmetry is the argument: migrating to Sealmetrics takes 15 minutes of implementation and two to four weeks of validation. Continuing as you are costs a slice of every decision you make, indefinitely.
 
-**For businesses operating in the EU**, this isn't really a tooling preference. Losing between 15% and 60% of your visitors is survivable; losing them *non-randomly* is what quietly bends your conclusions. You cannot optimize what you cannot measure. You cannot attribute revenue you cannot see. And you cannot correct a bias you don't know the size of.
+**For businesses operating in the EU**, this isn't really a tooling preference. Losing part of your visitors is survivable; losing them *non-randomly* is what quietly bends your conclusions. You cannot optimize what you cannot measure. You cannot attribute revenue you cannot see. And you cannot correct a bias you don't know the size of.
 
 Sealmetrics measures all the traffic you lose today to the cookie banner, eliminates banner ghosting, eliminates cookie rejection, and does it without storing anything on the device or any data that identifies anyone — which is what removes the consent question rather than merely answering it.
 
