@@ -33,6 +33,9 @@ import {fileURLToPath} from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SNAPSHOT = path.join(__dirname, 'openapi-snapshot.json');
+// The spec we PUBLISH (docs.sealmetrics.com/openapi.json). A documented endpoint
+// must also be in it, or clients generated from the spec cannot call it.
+const PUBLISHED = path.join(ROOT, 'static/openapi.json');
 const SCOPES = ['docs/api', 'docs/lens/api'];
 const METHODS = 'GET|POST|PUT|PATCH|DELETE';
 
@@ -65,6 +68,24 @@ for (const [p, methodMap] of Object.entries(spec.paths)) {
   });
 }
 
+// ---------- load the published spec ----------
+// Same shape as specEntries, built from static/openapi.json.
+const published = JSON.parse(fs.readFileSync(PUBLISHED, 'utf8'));
+const publishedEntries = Object.entries(published.paths).map(([p, item]) => {
+  const normPath = normalizePath(p);
+  return {
+    normPath,
+    re: new RegExp(
+      '^' + normPath.replace(/[.*+?^$()[\]\\]/g, '\\$&').replace(/\{\}/g, '[^/]+') + '$',
+    ),
+    methods: Object.fromEntries(
+      Object.keys(item)
+        .filter((m) => /^(get|post|put|patch|delete)$/.test(m))
+        .map((m) => [m.toUpperCase(), true]),
+    ),
+  };
+});
+
 // ---------- collect documented endpoints ----------
 const files = [];
 const walk = (dir) => {
@@ -84,6 +105,8 @@ const RE = new RegExp(
   `(?:^|[\`|\\s])(${METHODS})\\s+((?:https?://[^\\s\`|]+)?/[A-Za-z0-9_\\-{}/.&#;]*)`,
   'gm',
 );
+// The <ApiMethod method="post" path="/oauth/register" /> component.
+const API_METHOD_RE = /<ApiMethod\s+method="([a-z]+)"\s+path="([^"]+)"/g;
 
 const documented = new Map(); // key -> [file:line]
 for (const f of files) {
@@ -96,6 +119,11 @@ for (const f of files) {
       // skip non-API paths (assets, site routes used in prose)
       if (/^\/(img|static|blog|docs)\b/.test(p)) continue;
       const key = `${m[1].toUpperCase()} ${normalizePath(p)}`;
+      if (!documented.has(key)) documented.set(key, []);
+      documented.get(key).push(`${path.relative(ROOT, f)}:${i + 1}`);
+    }
+    for (const m of line.matchAll(API_METHOD_RE)) {
+      const key = `${m[1].toUpperCase()} ${normalizePath(m[2])}`;
       if (!documented.has(key)) documented.set(key, []);
       documented.get(key).push(`${path.relative(ROOT, f)}:${i + 1}`);
     }
@@ -114,9 +142,18 @@ const matchesSpec = (key) => {
   return specEntries.some((e) => e.methods[method] && e.re.test(p));
 };
 
+const inPublished = (key) => {
+  const sp = key.indexOf(' ');
+  const method = key.slice(0, sp);
+  const p = key.slice(sp + 1);
+  return publishedEntries.some((e) => e.methods[method] && (e.normPath === p || e.re.test(p)));
+};
+
 const missing = [];
+const unpublished = [];
 for (const [key, locs] of documented) {
   if (!matchesSpec(key)) missing.push({key, locs});
+  else if (!inPublished(key)) unpublished.push({key, locs});
 }
 
 // ---------- curl examples: validate query parameter names ----------
@@ -190,6 +227,15 @@ if (missing.length) {
   console.error('\nFix the docs or refresh scripts/openapi-snapshot.json (see header).');
 }
 
+if (unpublished.length) {
+  console.error(`\n✖ ${unpublished.length} documented endpoint(s) exist in the API but are missing from static/openapi.json:\n`);
+  for (const {key, locs} of unpublished.sort((a, b) => a.key.localeCompare(b.key))) {
+    console.error(`  ${key}`);
+    for (const l of locs.slice(0, 3)) console.error(`      ${l}`);
+  }
+  console.error('\nAdd them to DOCUMENTED_PUBLIC_PATHS in scripts/fix-openapi.mjs and run it with --source (see its header).');
+}
+
 if (paramErrors.length) {
   console.error(`\n✖ ${paramErrors.length} curl example issue(s) (query params vs API spec):\n`);
   for (const {loc, msg} of paramErrors) console.error(`  ${loc}\n      ${msg}`);
@@ -201,4 +247,4 @@ console.log(`${undocumented.length} API endpoints not documented under docs/api 
 for (const k of undocumented.slice(0, 15)) console.log(`  - ${k}`);
 if (undocumented.length > 15) console.log(`  … and ${undocumented.length - 15} more`);
 
-process.exit(missing.length || paramErrors.length ? 1 : 0);
+process.exit(missing.length || unpublished.length || paramErrors.length ? 1 : 0);

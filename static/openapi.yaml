@@ -2,32 +2,29 @@ openapi: 3.1.0
 info:
   title: Sealmetrics API
   version: 2.0.0
-  description: |-
-    Sealmetrics provides **first-party, cookie-free analytics** that deliver accurate marketing attribution and conversion tracking. Our powerful REST API gives you complete access to your analytics data:
+  description: |
+    Read your Sealmetrics analytics data over REST: traffic, sources and channels, pages, conversions and microconversions, for one site or many.
 
-    - **Real-time analytics** with accurate traffic and conversion data
-    - **ROAS tracking** to measure return on ad spend across all channels
-    - **Conversion & microconversion tracking** for complete funnel visibility
-    - **UTM-based attribution** with multi-touch journey analysis
-    - **Offline conversion support** for phone calls, CRM events, and more
-    - **GDPR-compliant** first-party tracking without cookies
+    Sealmetrics stores nothing on the visitor's device. Attribution is session-scoped last click. Analytics data is hosted and processed only in the EU (Dublin).
 
     ## Getting Started
 
-    1. [Create a Sealmetrics account](https://my.sealmetrics.com/register)
-    2. Obtain your API credentials from the dashboard
-    3. Authenticate using the `/auth/login` endpoint
-    4. Use the Bearer token for all subsequent requests
+    1. [Create a Sealmetrics account](https://my.sealmetrics.com/register).
+    2. Authenticate with either method:
+       - an **API key** (`sm_…`, read-only) in the `X-API-Key` header — create one in the dashboard; or
+       - a **JWT bearer token** from `POST /api/v1/auth/token`, sent as `Authorization: Bearer <token>`.
+    3. Third-party apps and MCP clients use [OAuth 2.1](https://docs.sealmetrics.com/api/oauth) instead.
 
     ## Developer Resources
 
     - [API Documentation](https://docs.sealmetrics.com/api)
-    - [Implementation Guides](https://docs.sealmetrics.com/api/implementation-guide)
-    - [Rate Limits & Best Practices](https://docs.sealmetrics.com/api/appendix/understanding-rate-limits)
+    - [Quick Start](https://docs.sealmetrics.com/api/quick-start)
+    - [Authentication](https://docs.sealmetrics.com/api/authentication)
+    - [Rate Limits](https://docs.sealmetrics.com/api/rate-limits)
 
     ## Support
 
-    Need help? Contact us at [support@sealmetrics.com](mailto:support@sealmetrics.com)
+    Need help? Contact us at [support@sealmetrics.com](mailto:support@sealmetrics.com).
   termsOfService: https://sealmetrics.com/terms
   contact:
     name: Sealmetrics Support
@@ -71,6 +68,28 @@ tags:
     externalDocs:
       description: Guide
       url: https://docs.sealmetrics.com/api/authentication
+  - name: OAuth
+    description: 'OAuth 2.1 authorization server for third-party apps and MCP clients: dynamic client registration, PKCE, grants and consent.'
+    externalDocs:
+      description: Guide
+      url: https://docs.sealmetrics.com/api/oauth
+  - name: Billing
+    description: Plans, checkout, subscription, invoices, usage and the Seal AI Private add-on (cookie-authenticated billing proxy).
+    externalDocs:
+      description: Guide
+      url: https://docs.sealmetrics.com/api/billing
+  - name: Provisioning
+    description: Create a free-tier account without a browser, gated by a publishable provision key.
+    externalDocs:
+      description: Guide
+      url: https://docs.sealmetrics.com/api/provision
+  - name: LLM Settings
+    description: Your own LLM provider keys (BYOK) for LENS.
+    externalDocs:
+      description: Guide
+      url: https://docs.sealmetrics.com/api/llm-settings
+  - name: Utilities
+    description: Small helpers, such as the IP address the API sees for your request.
   - name: API Tokens
     description: Read-only personal API tokens with scopes, site restrictions and expiry.
     externalDocs:
@@ -16307,6 +16326,2260 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/oauth/register:
+    post:
+      tags:
+        - OAuth
+      summary: Register Client
+      operationId: register_client_api_v1_oauth_register_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientRegistrationRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security: []
+  /api/v1/oauth/authorize:
+    get:
+      tags:
+        - OAuth
+      summary: Authorize
+      description: |-
+        Validate the request and hand off to the dashboard consent page.
+
+        Per spec, invalid client/redirect_uri errors are rendered (400), never
+        redirected — redirecting would be an open-redirect primitive.
+      operationId: authorize_api_v1_oauth_authorize_get
+      parameters:
+        - name: client_id
+          in: query
+          required: true
+          schema:
+            type: string
+            title: Client Id
+        - name: redirect_uri
+          in: query
+          required: true
+          schema:
+            type: string
+            title: Redirect Uri
+        - name: response_type
+          in: query
+          required: false
+          schema:
+            type: string
+            default: code
+            title: Response Type
+        - name: scope
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Scope
+        - name: state
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: State
+        - name: code_challenge
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Code Challenge
+        - name: code_challenge_method
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Code Challenge Method
+        - name: resource
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Resource
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security: []
+  /api/v1/oauth/token:
+    post:
+      tags:
+        - OAuth
+      summary: Token Endpoint
+      operationId: token_endpoint_api_v1_oauth_token_post
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Body_token_endpoint_api_v1_oauth_token_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security: []
+  /api/v1/oauth/revoke:
+    post:
+      tags:
+        - OAuth
+      summary: Revoke Token
+      operationId: revoke_token_api_v1_oauth_revoke_post
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Body_revoke_token_api_v1_oauth_revoke_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security: []
+  /api/v1/oauth/connections:
+    get:
+      tags:
+        - OAuth
+      summary: List Connections
+      operationId: list_connections_api_v1_oauth_connections_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_list_ConnectionInfo__'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/oauth/connections/{grant_id}:
+    delete:
+      tags:
+        - OAuth
+      summary: Revoke Connection
+      operationId: revoke_connection_api_v1_oauth_connections__grant_id__delete
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: grant_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Grant Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_dict_str__bool__'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/oauth/consent/{request_id}:
+    get:
+      tags:
+        - OAuth
+      summary: Get Consent Request
+      operationId: get_consent_request_api_v1_oauth_consent__request_id__get
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: request_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Request Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_ConsentRequestInfo_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/oauth/consent/{request_id}/decision:
+    post:
+      tags:
+        - OAuth
+      summary: Decide Consent Request
+      operationId: decide_consent_request_api_v1_oauth_consent__request_id__decision_post
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: request_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Request Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentDecision'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_ConsentDecisionResult_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/oauth/onboarding:
+    post:
+      tags:
+        - OAuth
+      summary: Consent Onboarding
+      description: |-
+        Create a free-tier org + site for a user who signed up during the OAuth
+        consent flow (RF-RMT32). Same free tier as agent provisioning (1M events,
+        no card). Only for users with zero organizations — everyone else selects an
+        existing site in the consent.
+      operationId: consent_onboarding_api_v1_oauth_onboarding_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_OnboardingResult_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/stats/conversions/raw:
+    get:
+      tags:
+        - Stats
+      summary: Get raw conversion rows
+      description: Returns one row per conversion from `sealmetrics.conversions`. Includes the full `properties` Map, UTC + local timestamps, and both `country` (ISO-2 code) and `country_name` (human-readable). Designed for BI/data-lake export — page_size up to 10000, date range capped at 31 days per request.
+      operationId: get_conversions_raw_api_v1_stats_conversions_raw_get
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: start_date
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: date
+              - type: 'null'
+            title: Start Date
+        - name: end_date
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: date
+              - type: 'null'
+            title: End Date
+        - name: period
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: Date period shortcut
+            title: Period
+          description: Date period shortcut
+        - name: conversion_type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Conversion Type
+        - name: country
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+                  pattern: ^(?i:[a-z]{2}|unknown)$
+              - type: 'null'
+            description: 'Filter by country: ISO-3166-1 alpha-2 code (e.g. ''ES'', ''US'') or ''Unknown'' for traffic whose browser timezone maps to no country. Country names are rejected with 422. Repeat for multi-value.'
+            title: Country
+          description: 'Filter by country: ISO-3166-1 alpha-2 code (e.g. ''ES'', ''US'') or ''Unknown'' for traffic whose browser timezone maps to no country. Country names are rejected with 422. Repeat for multi-value.'
+        - name: device_type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+                  pattern: ^(?i:desktop|mobile|tablet)$
+              - type: 'null'
+            description: 'Filter by device type: desktop, mobile or tablet. Repeat for multi-value.'
+            title: Device Type
+          description: 'Filter by device type: desktop, mobile or tablet. Repeat for multi-value.'
+        - name: browser
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Browser
+        - name: os
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Os
+        - name: channel_group
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Channel Group
+        - name: utm_source
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Source
+        - name: utm_medium
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Medium
+        - name: utm_campaign
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Campaign
+        - name: utm_term
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Term
+        - name: utm_content
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Content
+        - name: landing_page
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            description: Filter by entry path, exact match, case-insensitive (repeat for multi-value). The trailing slash is significant.
+            title: Landing Page
+          description: Filter by entry path, exact match, case-insensitive (repeat for multi-value). The trailing slash is significant.
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: page_size
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 10000
+            minimum: 1
+            default: 50
+            title: Page Size
+        - name: account_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: 'Account ID (alias: site_id)'
+            title: Account Id
+          description: 'Account ID (alias: site_id)'
+        - name: site_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: Site ID (preferred over account_id)
+            title: Site Id
+          description: Site ID (preferred over account_id)
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse_ConversionRaw_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/stats/microconversions/raw:
+    get:
+      tags:
+        - Stats
+      summary: Get raw microconversion rows
+      description: Returns one row per microconversion from `sealmetrics.microconversions`. Same shape as /conversions/raw (incl. `country` + `country_name`) but without `amount`.
+      operationId: get_microconversions_raw_api_v1_stats_microconversions_raw_get
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: start_date
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: date
+              - type: 'null'
+            title: Start Date
+        - name: end_date
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: date
+              - type: 'null'
+            title: End Date
+        - name: period
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: Date period shortcut
+            title: Period
+          description: Date period shortcut
+        - name: conversion_type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Conversion Type
+        - name: country
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+                  pattern: ^(?i:[a-z]{2}|unknown)$
+              - type: 'null'
+            description: 'Filter by country: ISO-3166-1 alpha-2 code (e.g. ''ES'', ''US'') or ''Unknown'' for traffic whose browser timezone maps to no country. Country names are rejected with 422. Repeat for multi-value.'
+            title: Country
+          description: 'Filter by country: ISO-3166-1 alpha-2 code (e.g. ''ES'', ''US'') or ''Unknown'' for traffic whose browser timezone maps to no country. Country names are rejected with 422. Repeat for multi-value.'
+        - name: device_type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+                  pattern: ^(?i:desktop|mobile|tablet)$
+              - type: 'null'
+            description: 'Filter by device type: desktop, mobile or tablet. Repeat for multi-value.'
+            title: Device Type
+          description: 'Filter by device type: desktop, mobile or tablet. Repeat for multi-value.'
+        - name: browser
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Browser
+        - name: os
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Os
+        - name: channel_group
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Channel Group
+        - name: utm_source
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Source
+        - name: utm_medium
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Medium
+        - name: utm_campaign
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Campaign
+        - name: utm_term
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Term
+        - name: utm_content
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Content
+        - name: landing_page
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            description: Filter by entry path, exact match, case-insensitive (repeat for multi-value). The trailing slash is significant.
+            title: Landing Page
+          description: Filter by entry path, exact match, case-insensitive (repeat for multi-value). The trailing slash is significant.
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: page_size
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 10000
+            minimum: 1
+            default: 50
+            title: Page Size
+        - name: account_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: 'Account ID (alias: site_id)'
+            title: Account Id
+          description: 'Account ID (alias: site_id)'
+        - name: site_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: Site ID (preferred over account_id)
+            title: Site Id
+          description: Site ID (preferred over account_id)
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse_MicroconversionRaw_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/stats/conversion-items/raw:
+    get:
+      tags:
+        - Stats
+      summary: Get raw conversion item rows
+      description: Returns one row per item from `sealmetrics.conversion_items`. Each item has its own `properties` Map (product_id, sku, etc.) and carries `country` (ISO-2) + `country_name`. Use `timestamp_utc` or a property like `order_id` to join with /conversions/raw on the client side.
+      operationId: get_conversion_items_raw_api_v1_stats_conversion_items_raw_get
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: start_date
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: date
+              - type: 'null'
+            title: Start Date
+        - name: end_date
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: date
+              - type: 'null'
+            title: End Date
+        - name: period
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: Date period shortcut
+            title: Period
+          description: Date period shortcut
+        - name: conversion_type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Conversion Type
+        - name: country
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+                  pattern: ^(?i:[a-z]{2}|unknown)$
+              - type: 'null'
+            description: 'Filter by country: ISO-3166-1 alpha-2 code (e.g. ''ES'', ''US'') or ''Unknown'' for traffic whose browser timezone maps to no country. Country names are rejected with 422. Repeat for multi-value.'
+            title: Country
+          description: 'Filter by country: ISO-3166-1 alpha-2 code (e.g. ''ES'', ''US'') or ''Unknown'' for traffic whose browser timezone maps to no country. Country names are rejected with 422. Repeat for multi-value.'
+        - name: device_type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+                  pattern: ^(?i:desktop|mobile|tablet)$
+              - type: 'null'
+            description: 'Filter by device type: desktop, mobile or tablet. Repeat for multi-value.'
+            title: Device Type
+          description: 'Filter by device type: desktop, mobile or tablet. Repeat for multi-value.'
+        - name: browser
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Browser
+        - name: os
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Os
+        - name: channel_group
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Channel Group
+        - name: utm_source
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Source
+        - name: utm_medium
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Medium
+        - name: utm_campaign
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Campaign
+        - name: utm_term
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Term
+        - name: utm_content
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            title: Utm Content
+        - name: landing_page
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: array
+                items:
+                  type: string
+              - type: 'null'
+            description: Filter by entry path, exact match, case-insensitive (repeat for multi-value). The trailing slash is significant.
+            title: Landing Page
+          description: Filter by entry path, exact match, case-insensitive (repeat for multi-value). The trailing slash is significant.
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: page_size
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 10000
+            minimum: 1
+            default: 50
+            title: Page Size
+        - name: account_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: 'Account ID (alias: site_id)'
+            title: Account Id
+          description: 'Account ID (alias: site_id)'
+        - name: site_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: Site ID (preferred over account_id)
+            title: Site Id
+          description: Site ID (preferred over account_id)
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse_ConversionItemRaw_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/auth/impersonation-status:
+    get:
+      tags:
+        - Authentication
+      summary: Check if current session is an impersonation
+      description: |-
+        Check if the current JWT has an active impersonation.
+        Returns status info for the frontend banner.
+        Called by the frontend on layout mount.
+      operationId: get_impersonation_status_api_v1_auth_impersonation_status_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/accounting-email:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Get Accounting Email
+      description: Get accounting email.
+      operationId: proxy_get_accounting_email_api_v1_billing_accounting_email_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+    put:
+      tags:
+        - Billing
+      summary: Proxy Put Accounting Email
+      description: Update accounting email.
+      operationId: proxy_put_accounting_email_api_v1_billing_accounting_email_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountingEmailBody'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/checkout:
+    post:
+      tags:
+        - Billing
+      summary: Proxy Checkout
+      description: |-
+        SEC-027: Proxy checkout through API with cookie auth.
+
+        Uses billing:checkout or billing:manage scope. Does not require
+        billing:manage since registration flow uses billing:checkout.
+      operationId: proxy_checkout_api_v1_billing_checkout_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutBody'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/coupons/validate:
+    post:
+      tags:
+        - Billing
+      summary: Proxy Validate Coupon
+      description: |-
+        Validate a coupon code.
+
+        Accepts billing:checkout or billing:manage because registration-flow
+        tokens (issued at /register when BILLING_ENABLED=true) only carry
+        billing:checkout but still need to validate coupons before checkout.
+        Mirrors the scope handling of /checkout.
+      operationId: proxy_validate_coupon_api_v1_billing_coupons_validate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponValidateBody'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/invoices:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Invoices
+      description: List invoices.
+      operationId: proxy_invoices_api_v1_billing_invoices_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/overage-status:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Overage Status
+      description: Get overage status.
+      operationId: proxy_overage_status_api_v1_billing_overage_status_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/overview:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Overview
+      description: Get billing overview for an organization.
+      operationId: proxy_overview_api_v1_billing_overview_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/plans:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Plans
+      description: |-
+        Get available billing plans (public).
+
+        SEC-038: Call billing directly without internal trust headers.
+      operationId: proxy_plans_api_v1_billing_plans_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security: []
+  /api/v1/billing/portal:
+    post:
+      tags:
+        - Billing
+      summary: Proxy Portal
+      description: Create Stripe customer portal session.
+      operationId: proxy_portal_api_v1_billing_portal_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalBody'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/seal-ai/subscribe:
+    post:
+      tags:
+        - Billing
+      summary: Proxy Seal Ai Subscribe
+      operationId: proxy_seal_ai_subscribe_api_v1_billing_seal_ai_subscribe_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SealAIBody'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/seal-ai/token-pack/checkout:
+    post:
+      tags:
+        - Billing
+      summary: Proxy Seal Ai Pack Checkout
+      operationId: proxy_seal_ai_pack_checkout_api_v1_billing_seal_ai_token_pack_checkout_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SealAIPackBody'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/seal-ai/unsubscribe:
+    post:
+      tags:
+        - Billing
+      summary: Proxy Seal Ai Unsubscribe
+      operationId: proxy_seal_ai_unsubscribe_api_v1_billing_seal_ai_unsubscribe_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SealAIBody'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/subscription:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Subscription
+      description: Get subscription details.
+      operationId: proxy_subscription_api_v1_billing_subscription_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/subscription/cancel:
+    post:
+      tags:
+        - Billing
+      summary: Proxy Cancel Subscription
+      description: Cancel subscription.
+      operationId: proxy_cancel_subscription_api_v1_billing_subscription_cancel_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/subscription/history:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Subscription History
+      description: Get subscription audit history.
+      operationId: proxy_subscription_history_api_v1_billing_subscription_history_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/subscription/resume:
+    post:
+      tags:
+        - Billing
+      summary: Proxy Resume Subscription
+      description: Resume subscription.
+      operationId: proxy_resume_subscription_api_v1_billing_subscription_resume_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/usage/current:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Usage Current
+      description: Get current event usage.
+      operationId: proxy_usage_current_api_v1_billing_usage_current_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/billing/usage/history:
+    get:
+      tags:
+        - Billing
+      summary: Proxy Usage History
+      description: Get event usage history.
+      operationId: proxy_usage_history_api_v1_billing_usage_history_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/channel-groups/import:
+    post:
+      tags:
+        - Channel Groups
+      summary: Import channel rules (replace-all)
+      description: Replace the account's custom channel rules with the payload (JSON v1). scope=all replaces every custom rule; scope=drafts replaces only not-live rules (incoming rules are forced to is_active=false). With dry_run=true nothing is written and the response carries the per-rule validation report. A real import is all-or-nothing.
+      operationId: import_rules_api_v1_channel_groups_import_post
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: account_id
+          in: query
+          required: true
+          schema:
+            type: string
+            description: Account ID
+            title: Account Id
+          description: Account ID
+        - name: dry_run
+          in: query
+          required: false
+          schema:
+            type: boolean
+            description: Validate only, write nothing
+            default: true
+            title: Dry Run
+          description: Validate only, write nothing
+        - name: scope
+          in: query
+          required: false
+          schema:
+            enum:
+              - all
+              - drafts
+            type: string
+            description: all = replace every custom rule; drafts = replace only not-live rules. Downgraded to drafts for an API key without channel_rules:publish (the response reports the effective scope)
+            default: all
+            title: Scope
+          description: all = replace every custom rule; drafts = replace only not-live rules. Downgraded to drafts for an API key without channel_rules:publish (the response reports the effective scope)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChannelRulesImportRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_ChannelRulesImportResult_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/channel-groups/test:
+    post:
+      tags:
+        - Channel Groups
+      summary: Test a visit against the channel rules
+      description: Classify a source/medium/campaign combination exactly like the pixel would (RE2 semantics, lowercase, custom rules before defaults). With include_inactive=true, draft custom rules are evaluated too.
+      operationId: test_rules_api_v1_channel_groups_test_post
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: account_id
+          in: query
+          required: true
+          schema:
+            type: string
+            description: Account ID
+            title: Account Id
+          description: Account ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChannelRuleTestRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_ChannelRuleTestResponse_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/lens/insights/{insight_id}/send-email:
+    post:
+      tags:
+        - LENS Insights
+      summary: Send insight report via email
+      description: |-
+        Send an insight report to one or more email recipients.
+
+        This is a user-triggered action — it bypasses notification settings
+        (is_enabled, notify_email, severity filters) since the user explicitly
+        requested the send.
+      operationId: send_insight_email_api_v1_lens_insights__insight_id__send_email_post
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: insight_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Insight Id
+        - name: account_id
+          in: query
+          required: true
+          schema:
+            type: string
+            description: Account ID
+            title: Account Id
+          description: Account ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendEmailRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/organizations/{slug}/seal-ai/usage:
+    get:
+      tags:
+        - Organizations
+      summary: Seal AI token usage
+      description: 'Monthly Seal AI token usage for the organization: quota, consumption, and breakdowns by day, user, and site. Counters only — never content.'
+      operationId: get_seal_ai_usage_api_v1_organizations__slug__seal_ai_usage_get
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Slug
+        - name: month
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                pattern: ^\d{4}-(0[1-9]|1[0-2])$
+              - type: 'null'
+            description: 'Quota month (UTC calendar month), format YYYY-MM. Default: current.'
+            title: Month
+          description: 'Quota month (UTC calendar month), format YYYY-MM. Default: current.'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_SealAIUsageResponse_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/provision:
+    post:
+      tags:
+        - Provisioning
+      summary: Provision a free-tier account for an AI agent
+      description: |-
+        Headless create-account for an AI agent.
+
+        Order of guards: kill switch (RF-901) → provision-key (RF-202) →
+        rate-limit IP+key (RF-902) → terms (VAL-205) → atomic provision (RF-204).
+      operationId: provision_api_v1_provision_post
+      parameters:
+        - name: X-Provision-Key
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: X-Provision-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProvisionRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_ProvisionResponse_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security: []
+  /api/v1/subscription/status:
+    get:
+      tags:
+        - Billing
+      summary: Get subscription status
+      description: |-
+        Return subscription access status for the given org.
+
+        The dashboard calls this on every layout load to decide
+        whether to render the paywall or subscription banners.
+      operationId: get_subscription_status_api_v1_subscription_status_get
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: org_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+            description: Organization ID
+            title: Org Id
+          description: Organization ID
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_SubscriptionStatusResponse_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/users/me/llm-settings:
+    get:
+      tags:
+        - LLM Settings
+      summary: Get all LLM settings for the current user
+      operationId: get_llm_settings_api_v1_users_me_llm_settings_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LLMSettingsListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+    post:
+      tags:
+        - LLM Settings
+      summary: Create or update LLM settings for a provider
+      operationId: create_llm_settings_api_v1_users_me_llm_settings_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LLMSettingsCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LLMSettingsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/users/me/llm-settings/providers:
+    get:
+      tags:
+        - LLM Settings
+      summary: List available LLM providers
+      description: |-
+        List available providers: Seal AI (platform key) + BYOK providers.
+
+        ``seal_ai`` is offered only when the platform key is configured; the
+        ``requires_plan_upgrade`` flag drives the plan badge in the UI (RF-010).
+        ``deepseek_local`` (shared infra) is excluded.
+      operationId: list_providers_api_v1_users_me_llm_settings_providers_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LLMProvidersResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/users/me/llm-settings/test:
+    post:
+      tags:
+        - LLM Settings
+      summary: Test LLM provider connection
+      operationId: test_llm_connection_api_v1_users_me_llm_settings_test_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LLMTestConnectionRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LLMTestConnectionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+  /api/v1/users/me/llm-settings/{config_id}:
+    patch:
+      tags:
+        - LLM Settings
+      summary: Partially update an LLM config
+      operationId: update_llm_settings_api_v1_users_me_llm_settings__config_id__patch
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: config_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Config Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LLMSettingsUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LLMSettingsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - LLM Settings
+      summary: Delete an LLM config
+      operationId: delete_llm_settings_api_v1_users_me_llm_settings__config_id__delete
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: config_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Config Id
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/users/me/llm-settings/{config_id}/set-default:
+    post:
+      tags:
+        - LLM Settings
+      summary: Set a config as the user's default provider
+      operationId: set_default_llm_api_v1_users_me_llm_settings__config_id__set_default_post
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
+      parameters:
+        - name: config_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Config Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LLMSettingsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/utils/my-ip:
+    get:
+      tags:
+        - Utilities
+      summary: Get my public IP
+      description: Returns the caller's IP as seen by the API (trusted-proxy aware)
+      operationId: my_ip_api_v1_utils_my_ip_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse_MyIPResponse_'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      security:
+        - HTTPBearer: []
+        - APIKeyHeader: []
 components:
   schemas:
     APIResponse_APITokenCreated_:
@@ -29416,6 +31689,1997 @@ components:
                 {"conditions": [{"field": "device_type", "operator": "eq", "value": "tablet"}]}
             ]}
             -> ((country = 'ES') OR (country = 'FR')) AND NOT (device_type = 'tablet')
+    ClientRegistrationRequest:
+      properties:
+        redirect_uris:
+          items:
+            type: string
+          type: array
+          maxItems: 10
+          minItems: 1
+          title: Redirect Uris
+        client_name:
+          type: string
+          maxLength: 255
+          title: Client Name
+          default: MCP client
+        token_endpoint_auth_method:
+          type: string
+          title: Token Endpoint Auth Method
+          default: none
+      type: object
+      required:
+        - redirect_uris
+      title: ClientRegistrationRequest
+      description: RFC 7591 subset — public clients only. Unknown metadata is ignored.
+    Body_token_endpoint_api_v1_oauth_token_post:
+      properties:
+        grant_type:
+          type: string
+          title: Grant Type
+        client_id:
+          type: string
+          title: Client Id
+          default: ''
+        code:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Code
+        code_verifier:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Code Verifier
+        redirect_uri:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Redirect Uri
+        refresh_token:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Refresh Token
+      type: object
+      required:
+        - grant_type
+      title: Body_token_endpoint_api_v1_oauth_token_post
+    Body_revoke_token_api_v1_oauth_revoke_post:
+      properties:
+        token:
+          type: string
+          title: Token
+        token_type_hint:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Token Type Hint
+      type: object
+      required:
+        - token
+      title: Body_revoke_token_api_v1_oauth_revoke_post
+    APIResponse_list_ConnectionInfo__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          items:
+            $ref: '#/components/schemas/ConnectionInfo'
+          type: array
+          title: Data
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[list[ConnectionInfo]]
+    ConnectionInfo:
+      properties:
+        id:
+          type: string
+          title: Id
+        client_name:
+          type: string
+          title: Client Name
+        account_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Account Id
+        account_name:
+          type: string
+          title: Account Name
+          default: ''
+        all_sites:
+          type: boolean
+          title: All Sites
+          default: false
+        sites:
+          items:
+            $ref: '#/components/schemas/ConnectionSite'
+          type: array
+          title: Sites
+        site_count:
+          type: integer
+          title: Site Count
+          default: 0
+        scope:
+          type: string
+          title: Scope
+        created_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Created At
+        last_used_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Last Used At
+      type: object
+      required:
+        - id
+        - client_name
+        - scope
+      title: ConnectionInfo
+    ConnectionSite:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          type: string
+          title: Name
+      type: object
+      required:
+        - id
+        - name
+      title: ConnectionSite
+    APIResponse_dict_str__bool__:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          additionalProperties:
+            type: boolean
+          type: object
+          title: Data
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[dict[str, bool]]
+    APIResponse_ConsentRequestInfo_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/ConsentRequestInfo'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[ConsentRequestInfo]
+    ConsentRequestInfo:
+      properties:
+        id:
+          type: string
+          title: Id
+        client_name:
+          type: string
+          title: Client Name
+        redirect_host:
+          type: string
+          title: Redirect Host
+          default: ''
+        scope:
+          type: string
+          title: Scope
+        status:
+          type: string
+          title: Status
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+      type: object
+      required:
+        - id
+        - client_name
+        - scope
+        - status
+        - expires_at
+      title: ConsentRequestInfo
+    APIResponse_ConsentDecisionResult_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/ConsentDecisionResult'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[ConsentDecisionResult]
+    ConsentDecisionResult:
+      properties:
+        redirect_url:
+          type: string
+          title: Redirect Url
+      type: object
+      required:
+        - redirect_url
+      title: ConsentDecisionResult
+    ConsentDecision:
+      properties:
+        approve:
+          type: boolean
+          title: Approve
+        account_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Account Id
+          description: Legacy single site to authorize (same as account_ids of length 1)
+        account_ids:
+          anyOf:
+            - items:
+                type: string
+              type: array
+            - type: 'null'
+          title: Account Ids
+          description: Sites to authorize (required on approve unless all_sites)
+        all_sites:
+          type: boolean
+          title: All Sites
+          description: Authorize every site the user can access, including future ones
+          default: false
+      type: object
+      required:
+        - approve
+      title: ConsentDecision
+      description: |-
+        Consent decision (PRD-043 RF-003: additive over the pre-043 shape).
+
+        On approve, exactly one of:
+        - `all_sites=true` — every site the user can reach, now and in the future
+          (DEC-02); rejected for superadmins (VAL-009).
+        - `account_ids` — an explicit selection of one or more sites.
+        - `account_id` — the pre-043 singular field, equivalent to a selection of
+          one. Kept so an older dashboard keeps working against a new API (the
+          deploy order dashboard↔API does not matter).
+    APIResponse_OnboardingResult_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/OnboardingResult'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[OnboardingResult]
+    OnboardingResult:
+      properties:
+        org_id:
+          type: string
+          title: Org Id
+        org_slug:
+          type: string
+          title: Org Slug
+        account_id:
+          type: string
+          title: Account Id
+        site_name:
+          type: string
+          title: Site Name
+        free_tier_event_limit:
+          type: integer
+          title: Free Tier Event Limit
+      type: object
+      required:
+        - org_id
+        - org_slug
+        - account_id
+        - site_name
+        - free_tier_event_limit
+      title: OnboardingResult
+    OnboardingRequest:
+      properties:
+        site_name:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Site Name
+        domain:
+          anyOf:
+            - type: string
+              maxLength: 255
+            - type: 'null'
+          title: Domain
+        timezone:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Timezone
+      type: object
+      required:
+        - site_name
+      title: OnboardingRequest
+    PaginatedResponse_ConversionRaw_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          default: true
+        data:
+          items:
+            $ref: '#/components/schemas/ConversionRaw'
+          type: array
+          title: Data
+          description: List of items
+        total:
+          type: integer
+          minimum: 0
+          title: Total
+          description: Total number of items
+        page:
+          type: integer
+          minimum: 1
+          title: Page
+          description: Current page number
+        page_size:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          title: Page Size
+          description: Items per page
+        has_next:
+          type: boolean
+          title: Has Next
+          description: Whether more pages exist
+        has_prev:
+          type: boolean
+          title: Has Prev
+          description: Whether previous pages exist
+        comparison:
+          anyOf:
+            - {}
+            - type: 'null'
+          title: Comparison
+          description: Aggregated totals from previous period for comparison (when compare=true)
+        totals:
+          anyOf:
+            - {}
+            - type: 'null'
+          title: Totals
+          description: Aggregated totals for current period (when include_totals=true)
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+        - total
+        - page
+        - page_size
+        - has_next
+        - has_prev
+      title: PaginatedResponse[ConversionRaw]
+    ConversionRaw:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        hour:
+          type: integer
+          maximum: 23
+          minimum: 0
+          title: Hour
+        timestamp_utc:
+          type: string
+          title: Timestamp Utc
+          description: Event time in UTC, ISO 8601 with millisecond precision, 'Z' suffix
+        timestamp_local:
+          type: string
+          title: Timestamp Local
+          description: Event time in account_timezone, ISO 8601 with explicit offset
+        conversion_type:
+          type: string
+          title: Conversion Type
+        amount:
+          type: string
+          title: Amount
+          description: Decimal(18,2) — serialized as JSON string
+        properties:
+          additionalProperties:
+            type: string
+          type: object
+          title: Properties
+        utm_source:
+          type: string
+          title: Utm Source
+          default: ''
+        utm_medium:
+          type: string
+          title: Utm Medium
+          default: ''
+        utm_campaign:
+          type: string
+          title: Utm Campaign
+          default: ''
+        utm_term:
+          type: string
+          title: Utm Term
+          default: ''
+        utm_content:
+          type: string
+          title: Utm Content
+          default: ''
+        channel_group:
+          type: string
+          title: Channel Group
+          default: ''
+        country:
+          type: string
+          title: Country
+          default: ''
+        country_name:
+          type: string
+          title: Country Name
+          description: Human-readable country name (from PostgreSQL `countries`); falls back to the ISO code if unknown, empty when `country` is empty.
+          default: ''
+        device_type:
+          type: string
+          title: Device Type
+          default: ''
+        browser:
+          type: string
+          title: Browser
+          default: ''
+        os:
+          type: string
+          title: Os
+          default: ''
+        landing_page:
+          type: string
+          title: Landing Page
+          default: ''
+      type: object
+      required:
+        - date
+        - hour
+        - timestamp_utc
+        - timestamp_local
+        - conversion_type
+        - amount
+      title: ConversionRaw
+      description: One row from `sealmetrics.conversions` (PRD RF-002).
+    PaginatedResponse_MicroconversionRaw_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          default: true
+        data:
+          items:
+            $ref: '#/components/schemas/MicroconversionRaw'
+          type: array
+          title: Data
+          description: List of items
+        total:
+          type: integer
+          minimum: 0
+          title: Total
+          description: Total number of items
+        page:
+          type: integer
+          minimum: 1
+          title: Page
+          description: Current page number
+        page_size:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          title: Page Size
+          description: Items per page
+        has_next:
+          type: boolean
+          title: Has Next
+          description: Whether more pages exist
+        has_prev:
+          type: boolean
+          title: Has Prev
+          description: Whether previous pages exist
+        comparison:
+          anyOf:
+            - {}
+            - type: 'null'
+          title: Comparison
+          description: Aggregated totals from previous period for comparison (when compare=true)
+        totals:
+          anyOf:
+            - {}
+            - type: 'null'
+          title: Totals
+          description: Aggregated totals for current period (when include_totals=true)
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+        - total
+        - page
+        - page_size
+        - has_next
+        - has_prev
+      title: PaginatedResponse[MicroconversionRaw]
+    MicroconversionRaw:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        hour:
+          type: integer
+          maximum: 23
+          minimum: 0
+          title: Hour
+        timestamp_utc:
+          type: string
+          title: Timestamp Utc
+        timestamp_local:
+          type: string
+          title: Timestamp Local
+        conversion_type:
+          type: string
+          title: Conversion Type
+        properties:
+          additionalProperties:
+            type: string
+          type: object
+          title: Properties
+        utm_source:
+          type: string
+          title: Utm Source
+          default: ''
+        utm_medium:
+          type: string
+          title: Utm Medium
+          default: ''
+        utm_campaign:
+          type: string
+          title: Utm Campaign
+          default: ''
+        utm_term:
+          type: string
+          title: Utm Term
+          default: ''
+        utm_content:
+          type: string
+          title: Utm Content
+          default: ''
+        channel_group:
+          type: string
+          title: Channel Group
+          default: ''
+        country:
+          type: string
+          title: Country
+          default: ''
+        country_name:
+          type: string
+          title: Country Name
+          description: Human-readable country name (from PostgreSQL `countries`); falls back to the ISO code if unknown, empty when `country` is empty.
+          default: ''
+        device_type:
+          type: string
+          title: Device Type
+          default: ''
+        browser:
+          type: string
+          title: Browser
+          default: ''
+        os:
+          type: string
+          title: Os
+          default: ''
+        landing_page:
+          type: string
+          title: Landing Page
+          default: ''
+      type: object
+      required:
+        - date
+        - hour
+        - timestamp_utc
+        - timestamp_local
+        - conversion_type
+      title: MicroconversionRaw
+      description: One row from `sealmetrics.microconversions` (PRD RF-007).
+    PaginatedResponse_ConversionItemRaw_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          default: true
+        data:
+          items:
+            $ref: '#/components/schemas/ConversionItemRaw'
+          type: array
+          title: Data
+          description: List of items
+        total:
+          type: integer
+          minimum: 0
+          title: Total
+          description: Total number of items
+        page:
+          type: integer
+          minimum: 1
+          title: Page
+          description: Current page number
+        page_size:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          title: Page Size
+          description: Items per page
+        has_next:
+          type: boolean
+          title: Has Next
+          description: Whether more pages exist
+        has_prev:
+          type: boolean
+          title: Has Prev
+          description: Whether previous pages exist
+        comparison:
+          anyOf:
+            - {}
+            - type: 'null'
+          title: Comparison
+          description: Aggregated totals from previous period for comparison (when compare=true)
+        totals:
+          anyOf:
+            - {}
+            - type: 'null'
+          title: Totals
+          description: Aggregated totals for current period (when include_totals=true)
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+        - total
+        - page
+        - page_size
+        - has_next
+        - has_prev
+      title: PaginatedResponse[ConversionItemRaw]
+    ConversionItemRaw:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        hour:
+          type: integer
+          maximum: 23
+          minimum: 0
+          title: Hour
+        timestamp_utc:
+          type: string
+          title: Timestamp Utc
+        timestamp_local:
+          type: string
+          title: Timestamp Local
+        conversion_type:
+          type: string
+          title: Conversion Type
+        properties:
+          additionalProperties:
+            type: string
+          type: object
+          title: Properties
+        utm_source:
+          type: string
+          title: Utm Source
+          default: ''
+        utm_medium:
+          type: string
+          title: Utm Medium
+          default: ''
+        utm_campaign:
+          type: string
+          title: Utm Campaign
+          default: ''
+        utm_term:
+          type: string
+          title: Utm Term
+          default: ''
+        utm_content:
+          type: string
+          title: Utm Content
+          default: ''
+        channel_group:
+          type: string
+          title: Channel Group
+          default: ''
+        country:
+          type: string
+          title: Country
+          default: ''
+        country_name:
+          type: string
+          title: Country Name
+          description: Human-readable country name (from PostgreSQL `countries`); falls back to the ISO code if unknown, empty when `country` is empty.
+          default: ''
+        device_type:
+          type: string
+          title: Device Type
+          default: ''
+        browser:
+          type: string
+          title: Browser
+          default: ''
+        os:
+          type: string
+          title: Os
+          default: ''
+        landing_page:
+          type: string
+          title: Landing Page
+          default: ''
+      type: object
+      required:
+        - date
+        - hour
+        - timestamp_utc
+        - timestamp_local
+        - conversion_type
+      title: ConversionItemRaw
+      description: One row from `sealmetrics.conversion_items` (PRD RF-010).
+    AccountingEmailBody:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+      type: object
+      required:
+        - email
+      title: AccountingEmailBody
+    CheckoutBody:
+      properties:
+        org_id:
+          type: string
+          maxLength: 100
+          title: Org Id
+        plan_tier:
+          type: string
+          maxLength: 50
+          title: Plan Tier
+        billing_interval:
+          type: string
+          maxLength: 50
+          title: Billing Interval
+        success_url:
+          type: string
+          maxLength: 500
+          title: Success Url
+          default: ''
+        cancel_url:
+          type: string
+          maxLength: 500
+          title: Cancel Url
+          default: ''
+        coupon_code:
+          type: string
+          maxLength: 100
+          title: Coupon Code
+          default: ''
+      type: object
+      required:
+        - org_id
+        - plan_tier
+        - billing_interval
+      title: CheckoutBody
+    CouponValidateBody:
+      properties:
+        code:
+          type: string
+          maxLength: 100
+          title: Code
+        plan_tier:
+          type: string
+          maxLength: 50
+          title: Plan Tier
+          default: ''
+        billing_interval:
+          type: string
+          maxLength: 50
+          title: Billing Interval
+          default: ''
+      type: object
+      required:
+        - code
+      title: CouponValidateBody
+    PortalBody:
+      properties:
+        return_url:
+          type: string
+          maxLength: 500
+          title: Return Url
+          default: ''
+        org_id:
+          type: string
+          maxLength: 100
+          title: Org Id
+          default: ''
+      type: object
+      title: PortalBody
+    SealAIBody:
+      properties:
+        org_id:
+          type: string
+          maxLength: 100
+          title: Org Id
+      type: object
+      required:
+        - org_id
+      title: SealAIBody
+      description: 'PRD 036: subscribe/unsubscribe proxy body.'
+    SealAIPackBody:
+      properties:
+        org_id:
+          type: string
+          maxLength: 100
+          title: Org Id
+        quantity:
+          type: integer
+          maximum: 10
+          minimum: 1
+          title: Quantity
+          default: 1
+      type: object
+      required:
+        - org_id
+      title: SealAIPackBody
+      description: 'PRD 036: token-pack checkout proxy body (1-10 packs of 5M).'
+    APIResponse_ChannelRulesImportResult_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/ChannelRulesImportResult'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[ChannelRulesImportResult]
+    ChannelRulesImportResult:
+      properties:
+        dry_run:
+          type: boolean
+          title: Dry Run
+          description: True when nothing was written
+        scope:
+          type: string
+          enum:
+            - all
+            - drafts
+          title: Scope
+          description: Replace scope used
+        valid:
+          type: boolean
+          title: Valid
+          description: True when every rule passed validation
+        imported:
+          type: boolean
+          title: Imported
+          description: True when the replace was executed
+        n_rules:
+          type: integer
+          title: N Rules
+          description: Number of rules in the payload
+        n_errors:
+          type: integer
+          title: N Errors
+          description: Total validation errors
+        replaced_count:
+          type: integer
+          title: Replaced Count
+          description: Existing custom rules that were (or would be) replaced
+        forced_inactive:
+          type: boolean
+          title: Forced Inactive
+          description: scope=drafts forced is_active=false on incoming rules that had true
+          default: false
+        draft_forced_reason:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Draft Forced Reason
+          description: Set when the API downgraded the requested scope=all to scope=drafts (API key without channel_rules:publish, PRD-055 RF-B04)
+        results:
+          items:
+            $ref: '#/components/schemas/ChannelRuleValidationResult'
+          type: array
+          title: Results
+          description: Per-rule validation
+      type: object
+      required:
+        - dry_run
+        - scope
+        - valid
+        - imported
+        - n_rules
+        - n_errors
+        - replaced_count
+        - results
+      title: ChannelRulesImportResult
+      description: Response of POST /channel-groups/import.
+    ChannelRuleValidationResult:
+      properties:
+        index:
+          type: integer
+          title: Index
+          description: 0-based position of the rule in the payload
+        channel_name:
+          type: string
+          title: Channel Name
+          description: Channel name as received
+        valid:
+          type: boolean
+          title: Valid
+          description: Whether the rule passed validation
+        errors:
+          items:
+            type: string
+          type: array
+          title: Errors
+          description: Validation errors, if any
+      type: object
+      required:
+        - index
+        - channel_name
+        - valid
+      title: ChannelRuleValidationResult
+      description: Per-rule validation result of the import (CHG-004).
+    ChannelRulesImportRequest:
+      properties:
+        version:
+          type: integer
+          title: Version
+          description: Format version (must be 1)
+        rules:
+          items:
+            $ref: '#/components/schemas/ChannelRuleImportItem'
+          type: array
+          title: Rules
+          description: Replacement set of custom rules
+      additionalProperties: false
+      type: object
+      required:
+        - version
+        - rules
+      title: ChannelRulesImportRequest
+      description: Body of POST /channel-groups/import (CHG-002).
+    ChannelRuleImportItem:
+      properties:
+        channel_name:
+          type: string
+          title: Channel Name
+          description: Destination channel name
+        source_pattern:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Source Pattern
+          description: RE2 regex for utm_source
+        medium_pattern:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Medium Pattern
+          description: RE2 regex for utm_medium
+        campaign_pattern:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Campaign Pattern
+          description: RE2 regex for utm_campaign
+        priority:
+          type: integer
+          title: Priority
+          description: Priority among custom rules (0-1000)
+          default: 50
+        is_active:
+          type: boolean
+          title: Is Active
+          description: false = draft
+          default: true
+      additionalProperties: false
+      type: object
+      required:
+        - channel_name
+      title: ChannelRuleImportItem
+      description: |-
+        One incoming rule of POST /channel-groups/import.
+
+        Intentionally loose on semantics (name length, priority range, regex
+        validity) so the dry-run can report per-rule errors instead of failing the
+        whole request at parse time (CHG-004). Structure is strict: unknown keys
+        are rejected (VAL-A03).
+    APIResponse_ChannelRuleTestResponse_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/ChannelRuleTestResponse'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[ChannelRuleTestResponse]
+    ChannelRuleTestResponse:
+      properties:
+        channel:
+          type: string
+          title: Channel
+          description: Resulting channel ('Unassigned' when nothing matches)
+        matched_rule:
+          anyOf:
+            - $ref: '#/components/schemas/MatchedRuleInfo'
+            - type: 'null'
+          description: The first rule that matched, or null
+      type: object
+      required:
+        - channel
+      title: ChannelRuleTestResponse
+      description: Response of POST /channel-groups/test.
+    MatchedRuleInfo:
+      properties:
+        id:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Id
+          description: Rule ID (null for an ephemeral draft_rule)
+        channel_name:
+          type: string
+          title: Channel Name
+          description: Destination channel
+        source_pattern:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Source Pattern
+          description: Source pattern
+        medium_pattern:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Medium Pattern
+          description: Medium pattern
+        campaign_pattern:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Campaign Pattern
+          description: Campaign pattern
+        priority:
+          type: integer
+          title: Priority
+          description: Priority
+        is_default:
+          type: boolean
+          title: Is Default
+          description: Whether it is a global default rule
+        is_active:
+          type: boolean
+          title: Is Active
+          description: Whether the rule is live
+      type: object
+      required:
+        - channel_name
+        - priority
+        - is_default
+        - is_active
+      title: MatchedRuleInfo
+      description: The rule that matched in the tester.
+    ChannelRuleTestRequest:
+      properties:
+        source:
+          type: string
+          title: Source
+          description: utm_source value to classify
+          default: ''
+        medium:
+          type: string
+          title: Medium
+          description: utm_medium value to classify
+          default: ''
+        campaign:
+          type: string
+          title: Campaign
+          description: utm_campaign value to classify
+          default: ''
+        include_inactive:
+          type: boolean
+          title: Include Inactive
+          description: Evaluate draft (not live) custom rules too
+          default: false
+        draft_rule:
+          anyOf:
+            - $ref: '#/components/schemas/ChannelRuleImportItem'
+            - type: 'null'
+          description: Optional ephemeral rule evaluated as if it were saved (not persisted)
+      type: object
+      title: ChannelRuleTestRequest
+      description: Body of POST /channel-groups/test (CHG-007).
+    SendEmailRequest:
+      properties:
+        recipients:
+          items:
+            type: string
+          type: array
+          maxItems: 10
+          minItems: 1
+          title: Recipients
+        message:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Message
+      type: object
+      required:
+        - recipients
+      title: SendEmailRequest
+      description: Request to send an insight report via email.
+    APIResponse_SealAIUsageResponse_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/SealAIUsageResponse'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[SealAIUsageResponse]
+    SealAIUsageResponse:
+      properties:
+        month:
+          type: string
+          title: Month
+        plan_tier:
+          type: string
+          title: Plan Tier
+        quota_tokens:
+          type: integer
+          title: Quota Tokens
+        used_tokens:
+          type: integer
+          title: Used Tokens
+        remaining_tokens:
+          type: integer
+          title: Remaining Tokens
+        used_pct:
+          type: number
+          title: Used Pct
+        resets_at:
+          type: string
+          format: date-time
+          title: Resets At
+        seal_ai_enabled:
+          type: boolean
+          title: Seal Ai Enabled
+        entitlement_source:
+          type: string
+          title: Entitlement Source
+          default: none
+        grandfathered_until:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Grandfathered Until
+        pack_purchased_tokens:
+          type: integer
+          title: Pack Purchased Tokens
+          default: 0
+        pack_consumed_tokens:
+          type: integer
+          title: Pack Consumed Tokens
+          default: 0
+        pack_balance_tokens:
+          type: integer
+          title: Pack Balance Tokens
+          default: 0
+        effective_quota_tokens:
+          type: integer
+          title: Effective Quota Tokens
+          default: 0
+        packs:
+          items:
+            $ref: '#/components/schemas/SealAITokenPackInfo'
+          type: array
+          title: Packs
+          default: []
+        daily:
+          items:
+            $ref: '#/components/schemas/SealAIDailyUsage'
+          type: array
+          title: Daily
+        by_user:
+          items:
+            $ref: '#/components/schemas/SealAIUserUsage'
+          type: array
+          title: By User
+        by_site:
+          items:
+            $ref: '#/components/schemas/SealAISiteUsage'
+          type: array
+          title: By Site
+      type: object
+      required:
+        - month
+        - plan_tier
+        - quota_tokens
+        - used_tokens
+        - remaining_tokens
+        - used_pct
+        - resets_at
+        - seal_ai_enabled
+        - daily
+        - by_user
+        - by_site
+      title: SealAIUsageResponse
+      description: |-
+        Monthly Seal AI usage summary for an organization (RF-008, PRD 036).
+
+        ``quota_tokens`` is the flat monthly included quota (5M);
+        ``effective_quota_tokens`` adds the non-expiring token-pack balance.
+        ``remaining_tokens``/``used_pct`` are relative to the effective quota.
+        ``packs`` is admin-only (empty for members, like ``by_user``).
+    SealAISiteUsage:
+      properties:
+        account_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Account Id
+        name:
+          type: string
+          title: Name
+        tokens:
+          type: integer
+          title: Tokens
+        requests:
+          type: integer
+          title: Requests
+      type: object
+      required:
+        - account_id
+        - name
+        - tokens
+        - requests
+      title: SealAISiteUsage
+      description: Aggregated usage per site. ``account_id`` is ``None`` for deleted sites.
+    SealAIUserUsage:
+      properties:
+        user_id:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: User Id
+        name:
+          type: string
+          title: Name
+        tokens:
+          type: integer
+          title: Tokens
+        requests:
+          type: integer
+          title: Requests
+      type: object
+      required:
+        - user_id
+        - name
+        - tokens
+        - requests
+      title: SealAIUserUsage
+      description: |-
+        Aggregated usage per user (RF-009: never expose emails).
+
+        ``user_id`` is ``None`` for automated LENS rows ("LENS (automated)").
+    SealAIDailyUsage:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        input_tokens:
+          type: integer
+          title: Input Tokens
+        output_tokens:
+          type: integer
+          title: Output Tokens
+        requests:
+          type: integer
+          title: Requests
+      type: object
+      required:
+        - date
+        - input_tokens
+        - output_tokens
+        - requests
+      title: SealAIDailyUsage
+      description: Token usage for one UTC day of the quota month.
+    SealAITokenPackInfo:
+      properties:
+        id:
+          type: integer
+          title: Id
+        tokens:
+          type: integer
+          title: Tokens
+        price_cents:
+          type: integer
+          title: Price Cents
+        currency:
+          type: string
+          title: Currency
+        purchased_at:
+          type: string
+          format: date-time
+          title: Purchased At
+      type: object
+      required:
+        - id
+        - tokens
+        - price_cents
+        - currency
+        - purchased_at
+      title: SealAITokenPackInfo
+      description: A purchased 5M token pack (PRD 036, admin-only in responses).
+    APIResponse_ProvisionResponse_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/ProvisionResponse'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[ProvisionResponse]
+    ProvisionResponse:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        account_id:
+          type: string
+          title: Account Id
+        snippet:
+          type: string
+          title: Snippet
+        api_key:
+          type: string
+          title: Api Key
+        dashboard_url:
+          type: string
+          title: Dashboard Url
+        claim_url:
+          type: string
+          title: Claim Url
+        free_quota:
+          $ref: '#/components/schemas/FreeQuota'
+        next_steps:
+          items:
+            type: string
+          type: array
+          title: Next Steps
+      type: object
+      required:
+        - success
+        - account_id
+        - snippet
+        - api_key
+        - dashboard_url
+        - claim_url
+        - free_quota
+        - next_steps
+      title: ProvisionResponse
+      description: Machine-readable provisioning result (RF-207).
+    FreeQuota:
+      properties:
+        events_total:
+          type: integer
+          title: Events Total
+      type: object
+      required:
+        - events_total
+      title: FreeQuota
+    ProvisionRequest:
+      properties:
+        site_name:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Site Name
+        domain:
+          anyOf:
+            - type: string
+              maxLength: 255
+            - type: 'null'
+          title: Domain
+        email:
+          type: string
+          format: email
+          title: Email
+        name:
+          anyOf:
+            - type: string
+              maxLength: 255
+            - type: 'null'
+          title: Name
+        accept_terms:
+          type: boolean
+          title: Accept Terms
+        install_source:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - type: 'null'
+          title: Install Source
+        timezone:
+          anyOf:
+            - type: string
+              maxLength: 64
+            - type: 'null'
+          title: Timezone
+      type: object
+      required:
+        - site_name
+        - email
+        - accept_terms
+      title: ProvisionRequest
+      description: Body for POST /provision (RF-201).
+    APIResponse_SubscriptionStatusResponse_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/SubscriptionStatusResponse'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[SubscriptionStatusResponse]
+    SubscriptionStatusResponse:
+      properties:
+        billing_enabled:
+          type: boolean
+          title: Billing Enabled
+        has_subscription:
+          type: boolean
+          title: Has Subscription
+        status:
+          type: string
+          title: Status
+        plan_tier:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Plan Tier
+        trial_ends_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Trial Ends At
+        current_period_end:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Current Period End
+        cancel_at_period_end:
+          type: boolean
+          title: Cancel At Period End
+          default: false
+        is_blocked:
+          type: boolean
+          title: Is Blocked
+          default: false
+        block_reason:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Block Reason
+        source:
+          type: string
+          title: Source
+          default: none
+        usage:
+          anyOf:
+            - $ref: '#/components/schemas/FreeTierUsage'
+            - type: 'null'
+      type: object
+      required:
+        - billing_enabled
+        - has_subscription
+        - status
+      title: SubscriptionStatusResponse
+      description: Subscription status for the dashboard.
+    FreeTierUsage:
+      properties:
+        events_used:
+          type: integer
+          title: Events Used
+        event_limit:
+          type: integer
+          title: Event Limit
+        percentage:
+          type: number
+          title: Percentage
+      type: object
+      required:
+        - events_used
+        - event_limit
+        - percentage
+      title: FreeTierUsage
+      description: 'RF-504: free-tier quota snapshot for the dashboard.'
+    LLMSettingsResponse:
+      properties:
+        id:
+          type: integer
+          title: Id
+          description: Config ID
+        provider:
+          $ref: '#/components/schemas/LLMProvider'
+        api_key_configured:
+          type: boolean
+          title: Api Key Configured
+          description: Whether an API key is configured (the key itself is never returned)
+        api_key_last_4:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Api Key Last 4
+          description: Last 4 characters of API key for identification
+        model_simple:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Simple
+        model_complex:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Complex
+        model_critical:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Critical
+        deepseek_base_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Deepseek Base Url
+        is_enabled:
+          type: boolean
+          title: Is Enabled
+        is_default:
+          type: boolean
+          title: Is Default
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+        - id
+        - provider
+        - api_key_configured
+        - model_simple
+        - model_complex
+        - model_critical
+        - deepseek_base_url
+        - is_enabled
+        - is_default
+        - created_at
+        - updated_at
+      title: LLMSettingsResponse
+      description: Response model for per-user LLM settings (metadata only — never keys).
+    LLMProvider:
+      type: string
+      enum:
+        - deepseek_local
+        - deepseek_cloud
+        - anthropic
+        - openai
+        - gemini
+        - seal_ai
+      title: LLMProvider
+      description: Available LLM providers.
+    LLMSettingsCreate:
+      properties:
+        provider:
+          $ref: '#/components/schemas/LLMProvider'
+          description: LLM provider to use
+        api_key:
+          anyOf:
+            - type: string
+              maxLength: 200
+              minLength: 10
+            - type: 'null'
+          title: Api Key
+          description: API key for the provider (required for all except deepseek_local)
+        model_simple:
+          anyOf:
+            - type: string
+              maxLength: 100
+            - type: 'null'
+          title: Model Simple
+          description: Model override for simple rules
+        model_complex:
+          anyOf:
+            - type: string
+              maxLength: 100
+            - type: 'null'
+          title: Model Complex
+          description: Model override for complex rules
+        model_critical:
+          anyOf:
+            - type: string
+              maxLength: 100
+            - type: 'null'
+          title: Model Critical
+          description: Model override for critical rules
+        deepseek_base_url:
+          anyOf:
+            - type: string
+              maxLength: 255
+            - type: 'null'
+          title: Deepseek Base Url
+          description: Custom base URL for DeepSeek (Cloud or self-hosted)
+        is_enabled:
+          type: boolean
+          title: Is Enabled
+          description: Whether this configuration is active
+          default: true
+      type: object
+      required:
+        - provider
+      title: LLMSettingsCreate
+      description: Request model for creating/updating per-user LLM settings.
+    LLMSettingsListResponse:
+      properties:
+        configs:
+          items:
+            $ref: '#/components/schemas/LLMSettingsResponse'
+          type: array
+          title: Configs
+      type: object
+      required:
+        - configs
+      title: LLMSettingsListResponse
+      description: Response model for listing all LLM settings of the current user.
+    LLMProvidersResponse:
+      properties:
+        providers:
+          items:
+            $ref: '#/components/schemas/LLMProviderInfo'
+          type: array
+          title: Providers
+        default_provider:
+          anyOf:
+            - $ref: '#/components/schemas/LLMProvider'
+            - type: 'null'
+      type: object
+      required:
+        - providers
+      title: LLMProvidersResponse
+      description: Response listing available providers.
+    LLMProviderInfo:
+      properties:
+        id:
+          $ref: '#/components/schemas/LLMProvider'
+        name:
+          type: string
+          title: Name
+        description:
+          type: string
+          title: Description
+        requires_api_key:
+          type: boolean
+          title: Requires Api Key
+        requires_plan_upgrade:
+          type: boolean
+          title: Requires Plan Upgrade
+          default: false
+        default_models:
+          additionalProperties:
+            type: string
+          type: object
+          title: Default Models
+        documentation_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Documentation Url
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - requires_api_key
+        - default_models
+      title: LLMProviderInfo
+      description: Information about an available LLM provider.
+    LLMTestConnectionResponse:
+      properties:
+        success:
+          type: boolean
+          title: Success
+        provider:
+          $ref: '#/components/schemas/LLMProvider'
+        message:
+          type: string
+          title: Message
+        latency_ms:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Latency Ms
+        model_available:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Available
+      type: object
+      required:
+        - success
+        - provider
+        - message
+      title: LLMTestConnectionResponse
+      description: Response from LLM connection test.
+    LLMTestConnectionRequest:
+      properties:
+        provider:
+          $ref: '#/components/schemas/LLMProvider'
+          description: Provider to test
+        api_key:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Api Key
+          description: API key to test (uses stored key for the current user if omitted)
+        base_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Base Url
+          description: Custom base URL to test
+      type: object
+      required:
+        - provider
+      title: LLMTestConnectionRequest
+      description: Request to test LLM provider connection.
+    LLMSettingsUpdate:
+      properties:
+        api_key:
+          anyOf:
+            - type: string
+              maxLength: 200
+              minLength: 10
+            - type: 'null'
+          title: Api Key
+        model_simple:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Simple
+        model_complex:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Complex
+        model_critical:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Critical
+        deepseek_base_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Deepseek Base Url
+        is_enabled:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Is Enabled
+      additionalProperties: false
+      type: object
+      title: LLMSettingsUpdate
+      description: |-
+        Request model for partial update of per-user LLM settings.
+
+        Forbids ``provider`` and ``is_default`` mutations: ``provider`` is part of
+        the unique key (DELETE + POST to change it), ``is_default`` mutates only
+        via ``POST /{config_id}/set-default``. Unknown fields are rejected with 422.
+    APIResponse_MyIPResponse_:
+      properties:
+        success:
+          type: boolean
+          title: Success
+          description: Request success status
+          default: true
+        data:
+          $ref: '#/components/schemas/MyIPResponse'
+          description: Response data
+        meta:
+          additionalProperties: true
+          type: object
+          title: Meta
+          description: Response metadata
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+      type: object
+      required:
+        - data
+      title: APIResponse[MyIPResponse]
+    MyIPResponse:
+      properties:
+        ip:
+          type: string
+          title: Ip
+          description: Client IP address (X-Forwarded-For aware)
+      type: object
+      required:
+        - ip
+      title: MyIPResponse
+      description: The caller's public IP as seen by the API.
   securitySchemes:
     HTTPBearer:
       type: http

@@ -3,8 +3,8 @@ title: "Sources Report"
 description: "Analyze traffic sources by channel, source, medium, campaign, term, content and referrer, with revenue and conversions per source — including e-commerce use cases for online stores."
 canonical_url: "https://docs.sealmetrics.com/reports/sources"
 lang: "en"
-date_generated: "2026-09-21T07:18:17.820Z"
-source_hash: "a1014a793a0dadba7a1a7157c2894a29be026e090c1b32258e73069e3dbd6c3c"
+date_generated: "2026-12-01T09:29:42.036Z"
+source_hash: "878d68e009afb529658ce0161bbc42dbc841d9971251936601d96c476cc66191"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -104,6 +104,8 @@ Sealmetrics ships with the following default channels, listed here from highest 
 | **Referral** | medium matches `referral` or `referrer` |
 | **Direct** | source `(direct)` |
 | **Unassigned** | Catch-all for traffic that matches no other rule |
+
+There is no default **Rejoined** channel. [Rejoined traffic](/reports/insights/rejoined-traffic), a hit from a page of your own site after the session expired, shows in the Sources tab as `rejoined / rejoined traffic` and counts as **Unassigned** here. Add a [channel rule](/platform/settings/tracking/channel-grouping) with source pattern `^rejoined$` if you want it in a channel of its own.
 
 ### 2. Sources Tab
 

@@ -21,7 +21,11 @@
  *                                 (redocly `operation-4xx-response`).
  *  7. top-level `tags`          — descriptions + per-tag externalDocs, and one
  *                                 casing convention across all operations.
- *  8. info.contact / termsOfService.
+ *  8. info.description (login path, live links, approved claims), contact,
+ *     termsOfService.
+ *  3c. documented public paths missing from the spec — added from a full API
+ *     export passed as `--source <file>` (without it, the step only warns).
+ *     `npm run check:api-contract` fails while any documented endpoint is missing.
  *
  * Idempotent: safe to re-run. Run `npm run fix:openapi`, then regenerate the YAML
  * twin with `npx @redocly/cli bundle static/openapi.json -o static/openapi.yaml`.
@@ -56,8 +60,63 @@ const PHANTOM_PATHS = [
   '/api/v1/admin/impersonate',
 ];
 
+/**
+ * Public paths documented in docs/api/ (oauth, faq, billing, llm-settings…) that the published
+ * spec must carry. Step 3c adds any that are missing.
+ */
+const DOCUMENTED_PUBLIC_PATHS = [
+  '/api/v1/oauth/register',
+  '/api/v1/oauth/authorize',
+  '/api/v1/oauth/token',
+  '/api/v1/oauth/revoke',
+  '/api/v1/oauth/connections',
+  '/api/v1/oauth/connections/{grant_id}',
+  '/api/v1/oauth/consent/{request_id}',
+  '/api/v1/oauth/consent/{request_id}/decision',
+  '/api/v1/oauth/onboarding',
+  '/api/v1/stats/conversions/raw',
+  '/api/v1/stats/microconversions/raw',
+  '/api/v1/stats/conversion-items/raw',
+  '/api/v1/auth/impersonation-status',
+  '/api/v1/billing/accounting-email',
+  '/api/v1/billing/checkout',
+  '/api/v1/billing/coupons/validate',
+  '/api/v1/billing/invoices',
+  '/api/v1/billing/overage-status',
+  '/api/v1/billing/overview',
+  '/api/v1/billing/plans',
+  '/api/v1/billing/portal',
+  '/api/v1/billing/seal-ai/subscribe',
+  '/api/v1/billing/seal-ai/token-pack/checkout',
+  '/api/v1/billing/seal-ai/unsubscribe',
+  '/api/v1/billing/subscription',
+  '/api/v1/billing/subscription/cancel',
+  '/api/v1/billing/subscription/history',
+  '/api/v1/billing/subscription/resume',
+  '/api/v1/billing/usage/current',
+  '/api/v1/billing/usage/history',
+  '/api/v1/channel-groups/import',
+  '/api/v1/channel-groups/test',
+  '/api/v1/lens/insights/{insight_id}/send-email',
+  '/api/v1/organizations/{slug}/seal-ai/usage',
+  '/api/v1/provision',
+  '/api/v1/subscription/status',
+  '/api/v1/users/me/llm-settings',
+  '/api/v1/users/me/llm-settings/providers',
+  '/api/v1/users/me/llm-settings/test',
+  '/api/v1/users/me/llm-settings/{config_id}',
+  '/api/v1/users/me/llm-settings/{config_id}/set-default',
+  '/api/v1/utils/my-ip',
+];
+
 /** Operations that are genuinely unauthenticated. */
 const PUBLIC_OPS = new Set([
+  'post /api/v1/oauth/register',
+  'get /api/v1/oauth/authorize',
+  'post /api/v1/oauth/token',
+  'post /api/v1/oauth/revoke',
+  'get /api/v1/billing/plans',
+  'post /api/v1/provision', // gated by the publishable X-Provision-Key header, no account auth
   'get /livez',
   'get /readyz',
   'get /health',
@@ -89,6 +148,7 @@ const TAG_RENAME = {
   audit: 'Audit',
   auth: 'Authentication',
   'blocklist-ips': 'Blocklist IPs',
+  'billing-proxy': 'Billing',
   'bot-stats': 'Bot Stats',
   'channel-groups': 'Channel Groups',
   'email-verification': 'Email Verification',
@@ -97,6 +157,10 @@ const TAG_RENAME = {
   'ip-allowlist': 'IP Allowlist',
   maintenance: 'Maintenance',
   migration: 'Migration',
+  oauth: 'OAuth',
+  provisioning: 'Provisioning',
+  subscription: 'Billing',
+  utils: 'Utilities',
   organizations: 'Organizations',
   'passthrough-referrers': 'Passthrough Referrers',
   'referrer-mappings': 'Referrer Mappings',
@@ -105,6 +169,7 @@ const TAG_RENAME = {
   segments: 'Segments',
   sites: 'Sites',
   stats: 'Stats',
+  'stats-raw': 'Stats',
   tracker: 'Tracker',
   'two-factor': 'Two-Factor Auth',
   users: 'Users',
@@ -117,6 +182,11 @@ const TAG_META = {
   Sites: ['Create and manage sites, authorized domains, UTM mappings and the tracking pixel.', '/api/sites'],
   Organizations: ['Organizations, members, roles and invitations.', '/api/organizations'],
   Authentication: ['Login, refresh, sessions, password reset and the current user.', '/api/authentication'],
+  OAuth: ['OAuth 2.1 authorization server for third-party apps and MCP clients: dynamic client registration, PKCE, grants and consent.', '/api/oauth'],
+  Billing: ['Plans, checkout, subscription, invoices, usage and the Seal AI Private add-on (cookie-authenticated billing proxy).', '/api/billing'],
+  Provisioning: ['Create a free-tier account without a browser, gated by a publishable provision key.', '/api/provision'],
+  'LLM Settings': ['Your own LLM provider keys (BYOK) for LENS.', '/api/llm-settings'],
+  Utilities: ['Small helpers, such as the IP address the API sees for your request.', null],
   'API Tokens': ['Read-only personal API tokens with scopes, site restrictions and expiry.', '/api/api-tokens'],
   'Two-Factor Auth': ['TOTP second factor: enable, verify, disable and backup codes.', '/api/2fa'],
   'Email Verification': ['Post-registration email confirmation flow.', '/api/email-verification'],
@@ -320,6 +390,49 @@ for (const p of Object.keys(spec.paths)) {
 }
 log.push(`removed ${adminRemoved} admin/internal path(s) from the public document`);
 
+// 3c. Public paths that are documented but were missing from the published
+// spec. They are copied from a full export of the API (same command as the
+// snapshot in check-api-contract.mjs, printing create_app().openapi() whole),
+// passed as `--source <file>`. Without --source this step only reports what
+// is still missing, so the script stays runnable on its own.
+{
+  const srcIdx = process.argv.indexOf('--source');
+  const source = srcIdx > -1 ? JSON.parse(fs.readFileSync(process.argv[srcIdx + 1], 'utf8')) : null;
+  const missing = DOCUMENTED_PUBLIC_PATHS.filter((p) => !spec.paths[p]);
+  if (source) {
+    const refsOf = (node, out = new Set()) => {
+      if (!node || typeof node !== 'object') return out;
+      if (Array.isArray(node)) {
+        node.forEach((n) => refsOf(n, out));
+        return out;
+      }
+      for (const [k, v] of Object.entries(node)) {
+        if (k === '$ref' && typeof v === 'string') {
+          const m = v.match(/^#\/components\/schemas\/(.+)$/);
+          if (m) out.add(m[1]);
+        } else refsOf(v, out);
+      }
+      return out;
+    };
+    let schemasAdded = 0;
+    for (const p of missing) {
+      if (!source.paths[p]) throw new Error(`--source has no ${p}`);
+      spec.paths[p] = source.paths[p];
+      const queue = [...refsOf(source.paths[p])];
+      while (queue.length) {
+        const name = queue.pop();
+        if (spec.components.schemas[name]) continue;
+        spec.components.schemas[name] = source.components.schemas[name];
+        schemasAdded += 1;
+        queue.push(...refsOf(source.components.schemas[name]));
+      }
+    }
+    log.push(`added ${missing.length} documented public path(s) from --source (+${schemasAdded} schema(s))`);
+  } else if (missing.length) {
+    log.push(`WARNING: ${missing.length} documented public path(s) missing; re-run with --source <full export>`);
+  }
+}
+
 // 4b. Schema names containing a hyphen break code generators.
 // FastAPI emits `Foo-Input` / `Foo-Output` when a model is used in both a
 // request and a response with different shapes. openapi-python-client cannot
@@ -479,6 +592,36 @@ spec.tags = tagOrder.map((name) => {
 log.push(`added top-level tags array (${spec.tags.length} tags)`);
 
 // 8. info
+// The exported description said to log in at `/auth/login` (no such path; the
+// login is POST /api/v1/auth/token), linked two docs pages that 404, and made
+// claims the product does not support ("multi-touch journey analysis" — the
+// attribution is session-scoped last click; "offline conversion support" — no
+// public REST ingestion in v2; "GDPR-compliant" — not approved wording).
+spec.info.description = `Read your Sealmetrics analytics data over REST: traffic, sources and channels, pages, conversions and microconversions, for one site or many.
+
+Sealmetrics stores nothing on the visitor's device. Attribution is session-scoped last click. Analytics data is hosted and processed only in the EU (Dublin).
+
+## Getting Started
+
+1. [Create a Sealmetrics account](https://my.sealmetrics.com/register).
+2. Authenticate with either method:
+   - an **API key** (\`sm_…\`, read-only) in the \`X-API-Key\` header — create one in the dashboard; or
+   - a **JWT bearer token** from \`POST /api/v1/auth/token\`, sent as \`Authorization: Bearer <token>\`.
+3. Third-party apps and MCP clients use [OAuth 2.1](${DOCS}/api/oauth) instead.
+
+## Developer Resources
+
+- [API Documentation](${DOCS}/api)
+- [Quick Start](${DOCS}/api/quick-start)
+- [Authentication](${DOCS}/api/authentication)
+- [Rate Limits](${DOCS}/api/rate-limits)
+
+## Support
+
+Need help? Contact us at [support@sealmetrics.com](mailto:support@sealmetrics.com).
+`;
+log.push('rewrote info.description (real login path, live links, approved claims)');
+
 spec.info.contact = {name: 'Sealmetrics Support', email: 'support@sealmetrics.com', url: `${DOCS}/api`};
 spec.info.termsOfService = 'https://sealmetrics.com/terms';
 spec.externalDocs = {description: 'Sealmetrics API documentation', url: `${DOCS}/api`};

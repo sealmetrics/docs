@@ -3,8 +3,8 @@ title: "Channel Grouping"
 description: "Define custom rules to group your traffic into channels (Paid Search, Organic Social, Affiliates…) with a drafts→test→publish flow, CSV import/export, and MCP tools."
 canonical_url: "https://docs.sealmetrics.com/platform/settings/tracking/channel-grouping"
 lang: "en"
-date_generated: "2026-09-17T13:33:23.512Z"
-source_hash: "0362160915e87df74aa107906b39fcbf3bca47d559010e29157b89ce4b76d46a"
+date_generated: "2026-12-01T09:29:42.036Z"
+source_hash: "16e62a5bcb6982ffdda4f16ae0af5a849c04705c31b7d86c9b9dd07b7640f7de"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -200,7 +200,7 @@ This has three practical consequences you should keep in mind:
 There is no toggle to disable a default. The supported way to make a default disappear is to **override it into another existing channel**:
 
 - Don't want an **AI** channel? Override its default(s) → change `channel_name` to `Referral` (or `Organic Search`, or whatever fits your model). Future AI traffic rolls into that channel and the "AI" name stops appearing.
-- Don't want **Rejoined**-style splits? Same idea: Override → redirect into `Direct` or `Referral` depending on your interpretation.
+- There is no default **Rejoined** channel to hide: [rejoined traffic](/reports/insights/rejoined-traffic) (source `rejoined`) already counts as `Unassigned`. To put it in a channel, use **Add rule** with source pattern `^rejoined$` and the channel you want (for example `Direct`).
 
 Redirecting into an **existing** channel keeps your reports clean (no orphan channels). If you redirect into a brand-new name, that new name will show up in reports instead.
 
@@ -474,7 +474,7 @@ After importing, your Channels tab shows five drafts. Review them in the tester 
 - **Cache refresh: ~5 minutes.** After you activate or edit a rule, expect a few minutes before the pixel picks it up.
 - **Not retroactive.** Historical hits keep the channel they had at ingest time. A new rule only affects new traffic.
 - **Regex compile errors are surfaced immediately.** If you save an invalid pattern, the form (or import) rejects it with the exact error — you never end up with a rule that silently fails to match.
-- **Rejoined / rejoined-traffic** stays in `Unassigned` by design (GA4 parity). If you want to classify it, create your own rule.
+- **Rejoined traffic** (source `rejoined`, medium `rejoined traffic`) stays in `Unassigned` by design (GA4 parity). If you want to classify it, create your own rule with source pattern `^rejoined$`. See [What is Rejoined Traffic?](/reports/insights/rejoined-traffic).
 
 ## Related
 

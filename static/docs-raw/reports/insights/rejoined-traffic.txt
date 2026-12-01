@@ -4,217 +4,85 @@ URL: https://docs.sealmetrics.com/reports/insights/rejoined-traffic
 
 # What is Rejoined Traffic?
 
-These visits have resumed browsing on your website after the session window has expired (**2 hours of inactivity** by default).
+**Rejoined traffic** is a hit that comes from a page of your own site when the visitor's session has already expired. Sealmetrics records it as a **new entrance** with source `rejoined` and medium `rejoined traffic`. In the Channels view it counts as **Unassigned**, unless you add a channel rule for it.
 
-Instead of counting this traffic as a new session and assigning it to **Direct traffic**, as GA4 and other tools typically do—leading to misattribution in Direct Traffic—Sealmetrics labels it as **"rejoined traffic."**
-
-This reflects traffic originating from any source, which has been reactivated after a period of pause or inactivity.
+A session expires after **2 hours** without activity.
 
 ---
 
-## How Other Platforms Handle Returning Users
+## When a hit becomes rejoined
 
-Most analytics tools, including Google Analytics 4 (GA4), classify returning users after session timeouts as:
+Two conditions must both be true:
 
-- **Direct Traffic** — even when users originally came from SEO, social media, or paid ads  
-- **New Sessions** — creating artificial session breaks  
-- **Lost Attribution** — original traffic source becomes invisible  
+1. The **referrer is a page of your own site** (same domain, subdomains included).
+2. There is **no active session** for that visitor: it expired after 2 hours, or it could not be read.
 
----
+Typical cases:
 
-## The “Direct Traffic Chaos” Problem
+- A visitor leaves a tab open, comes back three hours later and clicks a link inside the page.
+- A visitor uses the back button or reloads the page after the session expired. Since October 2026 the tracker reports the page itself as the referrer on back/forward navigation and reloads (see the [changelog](/changelog)), so these hits land here instead of repeating the original campaign.
+- A temporary failure of the session store: the hit cannot find its session and starts a new one.
 
-Traditional analytics creates major issues:
+## What is *not* rejoined
 
-### **1. Inflated Direct Traffic Numbers**
-- SEO visitors returning hours later get classified as "Direct"
-- Paid campaign visitors appear as "Direct"
-- Social traffic gets mixed into "Direct"
+A visitor who comes back after the session expired is **not** rejoined if they arrive from somewhere else. The normal rules apply:
 
-### **2. Attribution Confusion**
-- Marketers lose visibility on the true source
-- Campaign ROI becomes unreliable
-- Channel performance gets distorted
+| How they come back | Recorded as |
+|---|---|
+| A search engine result | Organic Search (or the matching channel) |
+| A campaign link with UTMs or a click ID | That campaign |
+| A link on another site | Referral |
+| Typing the URL or a bookmark, no referrer | Direct, `(direct) / (none)` |
+| A link inside your site, session expired | **Rejoined**, `rejoined / rejoined traffic` |
 
-### **3. Decision-Making Challenges**
-- Budget misallocation
-- Wrong assumptions about brand awareness
-- Incomplete understanding of customer journeys
+See [How Sealmetrics Attributes Conversions](/reports/insights/attribution-model) for the full priority order.
 
----
+## Why it is not counted as Direct
 
-## Sealmetrics' Solution: Rejoined Traffic Classification
+A same-site referrer shows the visitor was already on your site. Calling that hit Direct would add visits to the Direct channel that nobody started by typing your URL. Keeping it as a separate source keeps [Direct traffic](/reports/insights/direct-traffic) limited to arrivals with no referrer.
 
-### **How Rejoined Traffic Works**
+## The original source is not kept
 
-When a user returns after the session window expires (**2 hours of inactivity** by default), Sealmetrics:
+Rejoined traffic does **not** tell you where the visitor originally came from. Once the session expires, Sealmetrics has no record of its source, and it does not keep a persistent visitor identifier that could link the new hit to the earlier visit. That is a privacy design choice, not a missing feature. There is no "SEO rejoined" or "Paid rejoined" breakdown.
 
-- Recognizes the pattern  
-- Preserves context  
-- Classifies it as **Rejoined Traffic**  
-- Avoids inflating Direct Traffic  
+Conversions that happen after a rejoined entrance are credited to `rejoined`, not to the campaign that started the earlier visit. This is how session-scoped last-click attribution works: see [Attribution Accuracy](/reports/insights/attribution-accuracy).
 
----
+## Where you see it in reports
 
-## Why a Session Window Threshold?
+- **Sources report → Sources tab:** a row `rejoined / rejoined traffic`.
+- **Sources report → Mediums tab:** the medium `rejoined traffic`.
+- **Sources report → Channels tab:** included in **Unassigned**. No default channel matches it. This is deliberate and follows GA4, which also leaves traffic with no matching rule unassigned.
+- **API and MCP:** source breakdowns return it as a row with `utm_source` `rejoined` and `utm_medium` `rejoined traffic`.
 
-It balances:
+## Giving it its own channel
 
-- Practical user behavior  
-- Work breaks or daily routines  
-- Multi-visit research and buying cycles  
+If you want rejoined traffic in a named channel, add a custom rule in **Site settings → Channels** ([Channel Grouping](/platform/settings/tracking/channel-grouping)):
 
-Examples of activity gaps that exceed the session window:
+| Field | Value |
+|---|---|
+| Channel name | `Rejoined` (or an existing channel such as `Direct`) |
+| Source pattern | `^rejoined$` |
+| Medium pattern | *(empty)* |
 
-- Morning research, evening purchase  
-- Workday browsing → after-hours return  
-- Weekend discovery → weekday follow-up  
-- Multi-day consideration for high-value items  
+As CSV for the import:
 
----
+```csv
+channel_name,source_pattern,medium_pattern,campaign_pattern,priority,is_active
+Rejoined,^rejoined$,,,100,false
+```
 
-## Traffic Source Preservation Insights
+Rules are not retroactive: earlier hits keep the channel they had at ingest time.
 
-Rejoined Traffic represents visitors reactivating from **any original source**:
+## How to read the numbers
 
-- **SEO Rejoined**
-- **Social Rejoined**
-- **Paid Rejoined**
-- **Referral Rejoined**
-- **Direct Rejoined**
-
----
-
-## Strategic Value
-
-### **User Engagement Analysis**
-- Highlights high-interest visitors  
-- Reveals delayed conversion behavior  
-- Supports multi-step decision analysis  
-
-### **Marketing Attribution**
-- Separates true direct traffic from returning visitors  
-- More accurate channel ROI  
-- Better understanding of attribution windows  
-
-### **Conversion Optimization**
-- Identifies users with longer decision cycles  
-- Supports retargeting and nurturing strategies  
-- Reveals multi-session conversion paths  
-
----
-
-## Analytical Benefits
-
-### **Cleaner Direct Traffic Data**
-By separating Rejoined Traffic, reports show:
-
-- True Direct Visitors  
-- Accurate attribution  
-- Better benchmarking  
-
----
-
-## Practical Applications
-
-### **E-commerce**
-- Understand multi-session buying behavior  
-- Evaluate product research patterns  
-- Optimize for long consideration cycles  
-
-### **B2B**
-- Track long enterprise decision journeys  
-- Analyze return visits from multiple stakeholders  
-- Measure nurturing effectiveness  
-
-### **Content Marketing**
-- Identify content driving return visits  
-- Measure loyalty and interest  
-- Understand article-to-article revisit flows  
-
----
-
-## How to Interpret Rejoined Traffic
-
-### **High Rejoined Traffic Means:**
-- Strong interest  
-- High brand recall  
-- Effective content  
-- Longer decision cycles  
-
-### **Low Rejoined Traffic Means:**
-- One-time visits dominate  
-- UX or content may need improvement  
-- Lower brand retention  
-- Weak return visitor pipeline  
-
----
-
-## Comparison Metrics
-
-Useful ratios to monitor:
-
-- **Rejoined Traffic vs Direct Traffic**  
-- **Rejoined vs New Visits**  
-- **Rejoined Conversion Rate**  
-
----
-
-## Technical Implementation
-
-Sealmetrics automatically:
-
-- Monitors inactivity periods  
-- Applies the session window threshold (2 hours by default)  
-- Classifies traffic accordingly  
-
-### **No Setup Needed**
-Rejoined Traffic works:
-
-- Without cookies  
-- Without storing anything that identifies anyone  
-- With your current Sealmetrics implementation  
-
----
-
-## Best Practices
-
-### **Content Strategy**
-- Identify content that brings users back  
-- Build follow-up content  
-- Create multi-part guides  
-
-### **Marketing Optimization**
-- Evaluate campaign long-term influence  
-- Improve attribution windows  
-- Adapt funnel strategies  
-
-### **User Experience**
-- Optimize for returning visitors  
-- Keep navigation clear  
-- Support long buying cycles  
-
-### **Reporting Tips**
-- Include Rejoined Traffic in acquisition reports  
-- Compare patterns across content types  
-- Track trends over time  
-
----
-
-## Competitive Advantage
-
-Sealmetrics’ Rejoined Traffic classification delivers:
-
-- More accurate analytics  
-- Clearer attribution  
-- Better decision-making  
-- Full privacy compliance  
-
-This approach enables better understanding of user behavior while maintaining a strict consentless, cookieless, privacy-first methodology.
+- A **steady share** of rejoined traffic is normal on sites where people keep tabs open: documentation, long articles, B2B product pages, carts left open.
+- A **sudden spike** with no change in your traffic usually points to a technical cause, not to behaviour. Check whether a change made pages reload, or whether a redirect sends visitors through a page of your own domain.
+- Compare it with Direct. Both mean "no new external source". Together they show how much traffic you cannot tie to a channel.
 
 ## Related documentation
 
+- [How Sealmetrics Attributes Conversions](/reports/insights/attribution-model) — The full source priority order, rejoined included
 - [How Attribution Accuracy Works](/reports/insights/attribution-accuracy) — Where the 2-hour session window comes from
-- [Understanding Direct Traffic in Sealmetrics](/reports/insights/direct-traffic) — Why rejoined keeps direct clean
-- [Referral vs Direct Traffic](/reports/insights/referral-vs-direct-traffic) — How each session's source is classified
-- [Sources Report](/reports/sources) — See rejoined traffic by original channel
+- [Understanding Direct Traffic in Sealmetrics](/reports/insights/direct-traffic) — What counts as Direct
+- [Channel Grouping](/platform/settings/tracking/channel-grouping) — Create a rule to classify rejoined traffic
+- [Sources Report](/reports/sources) — Where `rejoined / rejoined traffic` appears

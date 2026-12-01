@@ -2,7 +2,8 @@ name: API contract check
 
 # contract: fails if any endpoint documented under docs/api/ or docs/lens/api/
 #   does not exist in the real API surface, or a curl example uses an unknown
-#   query param (scripts/openapi-snapshot.json).
+#   query param (scripts/openapi-snapshot.json), or if a documented endpoint
+#   is missing from the published spec (static/openapi.json).
 #   Refresh the snapshot with the command in scripts/check-api-contract.mjs's
 #   header whenever the API adds/renames endpoints or query params.
 # ui-claims: fails if docs reference dashboard routes or Site Settings tabs
@@ -25,6 +26,7 @@ on:
       - 'blog/**'
       - 'scripts/check-api-contract.mjs'
       - 'scripts/openapi-snapshot.json'
+      - 'static/openapi.json'
       - 'scripts/check-ui-claims.mjs'
       - 'scripts/ui-manifest.json'
       - 'scripts/check-product-claims.mjs'
@@ -39,6 +41,7 @@ on:
       - 'blog/**'
       - 'scripts/check-api-contract.mjs'
       - 'scripts/openapi-snapshot.json'
+      - 'static/openapi.json'
       - 'scripts/check-ui-claims.mjs'
       - 'scripts/ui-manifest.json'
       - 'scripts/check-product-claims.mjs'
