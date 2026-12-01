@@ -353,7 +353,7 @@ The implementation is simpler than cookie-based conversion tracking because ther
 
 ### How does cookieless analytics handle returning visitors?
 
-Cookieless analytics doesn't persistently identify returning visitors across sessions. Each session receives a temporary identifier that expires when the visitor closes their browser or after a short period of inactivity (~2 hours in Sealmetrics).
+Cookieless analytics doesn't persistently identify returning visitors across sessions. In Sealmetrics a session ends after 2 hours of inactivity, and the stored identifier rotates every day, so a visit can't be linked to one on another day. Closing the browser doesn't end it.
 
 This limitation is intentional for privacy compliance. Sealmetrics has no returning-visitor or unique-visitor metric: each entrance is counted on its own. For most analytics use cases (traffic by channel, content performance, conversions and revenue by source), session-based data is sufficient.
 

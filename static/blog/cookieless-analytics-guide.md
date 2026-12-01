@@ -3,8 +3,8 @@ title: "Cookieless Analytics: Complete Guide 2026"
 description: "Cookieless analytics measures the traffic lost to consent banners, closing the consent gap cookie tools lose. Guide to implementation, GDPR, and comparisons."
 canonical_url: "https://docs.sealmetrics.com/blog/cookieless-analytics-guide"
 lang: "en"
-date_generated: "2026-12-01T09:45:30.402Z"
-source_hash: "70528dd205a7863c2ad089ac9443dd1e77a77349e137005b2e81d275bfc39561"
+date_generated: "2026-12-01T09:54:13.940Z"
+source_hash: "d61c12b0ccfb0427b3548bfbd8131c6069c79c62c7d33fb56083b017ee0bbe05"
 content_type: "blog"
 owner: "content"
 llm_priority: "useful"
@@ -41,7 +41,7 @@ This complete guide explains how cookieless analytics works, how it is designed 
 
 Cookieless analytics is a web analytics methodology that tracks website visitors and their behavior without using cookies or requiring user consent. Instead of placing tracking cookies in users' browsers, cookieless analytics platforms use alternative identification methods that don't qualify as "cookies" under the ePrivacy Directive Article 5(3).
 
-The core principle of cookieless analytics is **session-based tracking**. Rather than identifying returning visitors across multiple sessions (which requires cookies), cookieless analytics treats each visit as an independent session with a temporary identifier that expires when the user closes their browser or after a period of inactivity.
+The core principle of cookieless analytics is **session-based tracking**. Rather than identifying returning visitors across multiple sessions (which requires cookies), cookieless analytics treats each visit as an independent session. In Sealmetrics the session ends after 2 hours of inactivity, and the stored identifier rotates every day, so visits can't be linked across days. Closing the browser doesn't end it.
 
 ### Why Cookieless Analytics Matters in 2026
 
@@ -201,8 +201,8 @@ This is why, on our own assessment, Sealmetrics requires no consent banner for i
 | **CNIL Compliant** | No | Partial | Partial | Yes | **Yes (self-assessed)** |
 | **Setup Complexity** | High (30-60 min) | Medium (10 min) | High (20-30 min) | Low (5 min) | **Very Low (2 min)** |
 | **Data Retention** | 14 months | Unlimited | Unlimited | Unlimited | **24 months** |
-| **Real-Time Data** | Delayed | Yes | Yes | Yes | **Yes** |
-| **Price (10k pageviews/mo)** | Free (but data loss) | $9/mo | $29/mo | $19/mo | **$49/mo** |
+| **Real-Time Data** | Yes (Realtime report) | Yes | Yes | Yes | **Yes** |
+| **Price (10k pageviews/mo)** | Free (but data loss) | $9/mo | $29/mo | $19/mo | **1M events free, then from €499/mo (annual)** |
 | **Consentless Analytics** | No | No | No | No | **Yes** |
 
 ### Key Insight: Not All "Cookieless" is Equal
