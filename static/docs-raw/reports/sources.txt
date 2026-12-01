@@ -93,6 +93,8 @@ Sealmetrics ships with the following default channels, listed here from highest 
 | **Direct** | source `(direct)` |
 | **Unassigned** | Catch-all for traffic that matches no other rule |
 
+There is no default **Rejoined** channel. [Rejoined traffic](/reports/insights/rejoined-traffic), a hit from a page of your own site after the session expired, shows in the Sources tab as `rejoined / rejoined traffic` and counts as **Unassigned** here. Add a [channel rule](/platform/settings/tracking/channel-grouping) with source pattern `^rejoined$` if you want it in a channel of its own.
+
 ### 2. Sources Tab
 
 Shows traffic grouped by UTM Source and Medium combination.

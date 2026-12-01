@@ -3,8 +3,8 @@ title: "How Attribution Accuracy Works"
 description: "Understand the two levels of attribution accuracy in Sealmetrics — why total conversions are always exact, how channel-level attribution works, and what trade-offs make consentless measurement possible."
 canonical_url: "https://docs.sealmetrics.com/reports/insights/attribution-accuracy"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "77323b14a002102c59d865cd7725c7b484226b28a811956fac728fe861f5ab4e"
+date_generated: "2026-12-01T09:29:42.036Z"
+source_hash: "5dcaf3577843973cba3f7ef18943c35e0137067ad5a4a70b81dfc21acb4ab2c4"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -101,16 +101,16 @@ With a 2-hour session window, the origin of the visit remains active throughout 
 
 ## Rejoined Traffic: When Sessions Expire Before Conversion
 
-For visits that extend beyond the 2-hour window — multi-day research cycles, B2B evaluations, high-consideration purchases — Sealmetrics uses a dedicated channel called **Rejoined**.
+When a visitor keeps a tab open past the 2-hour window and then clicks a link inside your site, reloads the page or uses the back button, the session has already expired. The hit comes from your own site, so it is not a new external arrival. Sealmetrics records it as a new entrance with source `rejoined` and medium `rejoined traffic`, instead of calling it Direct.
 
-Rejoined traffic represents visitors who returned to your site after their session expired, without arriving through a new campaign link or referrer. Rather than misclassifying this traffic as Direct (which would inflate that channel and obscure what is actually happening), Sealmetrics labels it explicitly.
+Rejoined is a **source, not a default channel**. In the Channels view it counts as **Unassigned** unless you add a channel rule for it (see [Channel Grouping](/platform/settings/tracking/channel-grouping)).
 
 This distinction matters for reporting:
 
-- **Direct** means someone typed your URL or used an untracked bookmark.
-- **Rejoined** means someone came back to a tab or site they had already visited, after the original session closed.
+- **Direct** means a hit with no referrer and no active session: someone typed your URL or used a bookmark.
+- **Rejoined** means a hit from a page of your own site after the session expired.
 
-These represent different behaviors and should be analyzed differently. For more detail, see [What is Rejoined Traffic?](/reports/insights/rejoined-traffic).
+A visitor who comes back days later through a search engine, a campaign link or a bookmark is attributed to that new arrival, not to rejoined. Rejoined does not keep the source of the earlier visit: once the session expires, Sealmetrics has no record of it. For more detail, see [What is Rejoined Traffic?](/reports/insights/rejoined-traffic).
 
 ---
 

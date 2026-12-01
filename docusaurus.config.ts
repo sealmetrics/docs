@@ -233,6 +233,9 @@ const config: Config = {
       {
         redirects: [
           { from: '/api/accounts', to: '/api/sites' },
+          // Linked from older copies of the OpenAPI description.
+          { from: '/api/implementation-guide', to: '/api/quick-start' },
+          { from: '/api/appendix/understanding-rate-limits', to: '/api/rate-limits' },
           { from: '/product/features', to: '/getting-started/features' },
           { from: '/product/how-it-works', to: '/getting-started/how-it-works' },
           { from: '/privacy-and-consentless/faq', to: '/faq/privacy-security' },

@@ -3,8 +3,8 @@ title: "How Sealmetrics Attributes Conversions: The Attribution Model"
 description: "Sealmetrics uses session-scoped last-click attribution: how a traffic source is chosen, how conversions inherit it, and why there is no cross-session lookback window."
 canonical_url: "https://docs.sealmetrics.com/reports/insights/attribution-model"
 lang: "en"
-date_generated: "2026-09-21T08:45:24.602Z"
-source_hash: "b83f4b0985b3e9bb113171751d7ee0b182d51e04783944fc58345e27b5b97069"
+date_generated: "2026-12-01T09:29:42.036Z"
+source_hash: "8c27139028468360e10beeee7361c29e7389166eba2a9f3247c24a0bc6413681"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -31,7 +31,7 @@ When a hit arrives, Sealmetrics decides its type (entrance vs. pageview) and its
 5. **Referrer mappings** (yours, then Sealmetrics' global list) — known domains classified into their channel.
 6. **Any other external referrer** — a new entrance attributed as referral traffic.
 7. **Same-site navigation with an active session** — a pageview that **inherits the session's UTMs and source**.
-8. **Same-site navigation with no active session** — a "rejoined" entrance (see [Rejoined Traffic](/reports/insights/rejoined-traffic)).
+8. **Same-site navigation with no active session** — a "rejoined" entrance: source `rejoined`, medium `rejoined traffic`, channel `Unassigned` unless you add a rule (see [Rejoined Traffic](/reports/insights/rejoined-traffic)).
 9. **No referrer, no session** — direct traffic.
 
 ## Conversions inherit the session source
