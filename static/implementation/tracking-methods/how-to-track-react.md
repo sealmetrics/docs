@@ -3,8 +3,8 @@ title: "How to Track React Sites"
 description: "Complete guide to tracking React applications with Sealmetrics. Includes examples for react-router, conversions, and microconversions."
 canonical_url: "https://docs.sealmetrics.com/implementation/tracking-methods/how-to-track-react"
 lang: "en"
-date_generated: "2026-08-27T14:18:06.639Z"
-source_hash: "64ed15811b7838daac1a9140f96e166627574dc3d9744f58f8b57def7d05e5d1"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "5339f3cfedfa5bbe23072169cad15f79fb91d1ad1acb0f35042ea46d70803cc1"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -265,32 +265,31 @@ export function useAnalytics() {
 
 ## Content Grouping
 
-Group pages by content type for better analytics:
+The simplest option is one group for the whole app, set on the script tag. Every automatic pageview, including SPA route changes, carries it:
+
+```html
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&group=app" defer></script>
+```
+
+For a different group per route, switch to full manual mode with `?auto=0&spa=0` and fire every pageview yourself. Calling `sealmetrics({ group })` while automatic pageviews are on sends a **second** pageview for the same URL; it does not relabel the first one.
+
+```html
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&auto=0&spa=0" defer></script>
+```
 
 ```jsx
+// Requires ?auto=0&spa=0 on the script tag.
 function BlogPost({ post }) {
   useEffect(() => {
-    // Set content group for this page
-    if (typeof sealmetrics !== 'undefined') {
-      sealmetrics({ group: 'blog' });
-    }
+    if (typeof sealmetrics === 'undefined') return;
+    sealmetrics({ group: 'blog' });
   }, [post.slug]);
 
   return <article>{/* Post content */}</article>;
 }
 ```
 
-Or use different tracker URLs per page type:
-
-```jsx
-// For blog section
-<Helmet>
-  <script
-    src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&group=blog"
-    defer
-  />
-</Helmet>
-```
+The tracker loads with `defer`, so the first route can render before `sealmetrics` exists. To keep that first pageview, add the [pre-load stub](/implementation/tracker/api-reference#pre-load-queue-stub) before the script tag and drop the `typeof` guard. Don't add a second `t.js` tag per page (for example in `<Helmet>`): each tag is a separate tracker with its own automatic pageview. See [SPA Support](/implementation/tracker/spa-support#per-route-grouping-advanced) for the full pattern.
 
 ---
 

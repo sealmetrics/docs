@@ -30,7 +30,7 @@ This guide covers breaking changes and migration steps from Sealmetrics Tracker 
 | `adin` parameter | Supported | Removed |
 | Cookies | Used | None |
 | localStorage | Used | None |
-| Size | ~15 KB | ~1,227 bytes (gzipped) |
+| Size | ~15 KB | ~1.1 KB (gzipped) |
 
 ## Breaking Changes
 
@@ -43,7 +43,7 @@ This guide covers breaking changes and migration steps from Sealmetrics Tracker 
 /* Sealmetrics Tracker Code */
 (function() {
   var options = {
-    account: '68a4a04603963e02af56487f',
+    account: 'YOUR_ACCOUNT_ID',
     event: 'pageview',
     use_session: 1,
     content_grouping: 'blog'
@@ -73,7 +73,7 @@ This guide covers breaking changes and migration steps from Sealmetrics Tracker 
 **v2 (Replace with):**
 
 ```html
-<script src="https://t.sealmetrics.com/t.js?id=68a4a04603963e02af56487f&group=blog" defer></script>
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&group=blog" defer></script>
 ```
 
 ### 2. Event Tracking Syntax Changed
@@ -159,15 +159,13 @@ Explicit UTM parameters in the URL always take precedence over the source/medium
 sm('event', 'purchase', {...});
 ```
 
-**v2 (all three are equivalent):**
+**v2:**
 
 ```javascript
 sealmetrics.conv('purchase', 99.99);
-sm.conv('purchase', 99.99);
-_sm.conv('purchase', 99.99);
 ```
 
-The `sm` variable still works but now refers to the same function as `sealmetrics`.
+Use `sealmetrics` in migrated code. v2 sets `sm` and `_sm` as aliases only when those names are free. While the v1 script is still on the page, `window.sm` belongs to v1 and v2 leaves it alone, so `sm.conv(...)` would not reach v2.
 
 ## Migration Steps
 
@@ -281,7 +279,7 @@ sealmetrics({ group: getPageType() });
 <script>
 (function() {
   var options = {
-    account: '68a4a04603963e02af56487f',
+    account: 'YOUR_ACCOUNT_ID',
     event: 'pageview',
     use_session: 1,
     content_grouping: 'product'
@@ -329,7 +327,7 @@ sm('event', 'purchase', {
 
 ```html
 <!-- Header -->
-<script src="https://t.sealmetrics.com/t.js?id=68a4a04603963e02af56487f&group=product" defer></script>
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&group=product" defer></script>
 
 <!-- Add to cart button -->
 <script>
@@ -338,11 +336,13 @@ document.querySelector('.add-to-cart').addEventListener('click', function() {
 });
 </script>
 
-<!-- Thank you page -->
+<!-- Thank you page: wait for the deferred tracker before calling it -->
 <script>
-sealmetrics.conv('purchase', 149.99, {
-  currency: 'EUR',
-  coupon: 'SUMMER10'
+window.addEventListener('load', function() {
+  sealmetrics.conv('purchase', 149.99, {
+    currency: 'EUR',
+    coupon: 'SUMMER10'
+  });
 });
 </script>
 ```

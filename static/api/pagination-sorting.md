@@ -3,8 +3,8 @@ title: "Pagination & Filtering"
 description: "Reference for pagination, sorting, and advanced filters across API endpoints, including page_size limits and consistent response format"
 canonical_url: "https://docs.sealmetrics.com/api/pagination-sorting"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "7f93aae8edd9ec32482191033d24295124d6045a5979224564973d94c9b15661"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "8597481bb99236511a3e20f3ccb5eb10b154bc0188f61afe3143de87c8451e41"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -33,8 +33,9 @@ List endpoints return paginated results to handle large datasets efficiently.
 
 **Note:**
 
-- **Up to 1000:** `/stats/pages`, `/stats/geo/countries`, `/stats/landing-pages`, `/stats/properties/values`
-- **Up to 100:** `/stats/sources`, `/stats/mediums`, `/stats/campaigns`, `/stats/terms`, `/stats/contents`, `/stats/referrers`, `/stats/channels`, `/stats/conversions`, `/stats/microconversions`
+- **Up to 1000:** `/stats/pages`, `/stats/landing-pages`, `/stats/sources`, `/stats/mediums`, `/stats/campaigns`, `/stats/terms`, `/stats/contents`, `/stats/referrers`, `/stats/channels`, `/stats/geo/countries`, `/stats/properties/values`
+- **Up to 100:** `/stats/conversions`, `/stats/microconversions`, `/stats/browsers`, `/stats/operating-systems`, `/stats/devices/types`
+- **Up to 10,000:** the `*/raw` endpoints (`/stats/conversions/raw`, `/stats/microconversions/raw`, `/stats/conversion-items/raw`)
 
 Requesting a `page_size` above an endpoint's maximum returns a `422` validation error.
 
@@ -215,9 +216,9 @@ Multiple filters are combined with AND logic.
 | `eq` | Equals | `country:eq:ES` |
 | `ne` | Not equals | `country:ne:US` |
 | `contains` | Contains substring | `utm_source:contains:google` |
-| `not_contains` | Does not contain | `path:not_contains:admin` |
-| `regex` | Regex match | `path:regex:^/products/` |
-| `not_regex` | Regex not match | `path:not_regex:^/api/` |
+| `not_contains` | Does not contain | `page_path:not_contains:admin` |
+| `regex` | Regex match | `page_path:regex:^/products/` |
+| `not_regex` | Regex not match | `page_path:not_regex:^/api/` |
 | `in` | In list (values separated by `\|`) | `country:in:ES\|FR\|DE` |
 | `not_in` | Not in list | `utm_medium:not_in:cpc\|ppc` |
 
@@ -236,8 +237,13 @@ Available fields for advanced filtering:
 | `device_type` | Device type |
 | `browser` | Browser name |
 | `os` | Operating system |
-| `path` | Page URL path |
-| `referrer` | Referrer domain |
+| `page_path` | Page URL path |
+| `landing_page` | Landing page path |
+| `content_grouping` | Content group |
+| `channel_group` | Channel |
+| `conversion_type` | Conversion or microconversion type |
+
+Fields not in this list (for example `path` or `referrer`) and unknown operators are **silently dropped**: the request succeeds without that condition, so the result is unfiltered for it. Referrers cannot be filtered with `filters`.
 
 ### Examples
 
@@ -253,7 +259,7 @@ GET /stats/sources?site_id=my-site&filters=country:in:ES|FR|DE|IT|PT,country:ne:
 
 **Product pages from Google:**
 ```http
-GET /stats/pages?site_id=my-site&filters=path:contains:/products/,utm_source:eq:google
+GET /stats/pages?site_id=my-site&filters=page_path:contains:/products/,utm_source:eq:google
 ```
 
 **Non-branded organic traffic:**
@@ -268,7 +274,7 @@ GET /stats/pages?site_id=my-site&filters=device_type:eq:mobile,utm_medium:in:soc
 
 **Blog pages with regex:**
 ```http
-GET /stats/pages?site_id=my-site&filters=path:regex:^/blog/2025/
+GET /stats/pages?site_id=my-site&filters=page_path:regex:^/blog/2025/
 ```
 
 ---
@@ -314,13 +320,13 @@ This applies: `utm_medium=cpc AND country=ES`
 You can combine standard parameters with advanced filters:
 
 ```http
-GET /stats/pages?site_id=my-site&utm_medium=cpc&country=ES&filters=path:contains:/products/
+GET /stats/pages?site_id=my-site&utm_medium=cpc&country=ES&filters=page_path:contains:/products/
 ```
 
 This applies:
 - `utm_medium = cpc` (standard)
 - `country = ES` (standard)
-- `path LIKE '%/products/%'` (advanced)
+- `page_path LIKE '%/products/%'` (advanced)
 
 ### Priority
 
@@ -452,10 +458,10 @@ class FilterBuilder {
 const filters = new FilterBuilder()
   .in('country', ['ES', 'FR', 'DE'])
   .equals('utm_medium', 'cpc')
-  .contains('path', '/products/')
+  .contains('page_path', '/products/')
   .build();
 
-// Result: "country:in:ES|FR|DE,utm_medium:eq:cpc,path:contains:/products/"
+// Result: "country:in:ES|FR|DE,utm_medium:eq:cpc,page_path:contains:/products/"
 ```
 
 ### PHP - Sorted and Filtered Request

@@ -3,8 +3,8 @@ title: "Period Comparison"
 description: "Compare analytics between time periods with the compare parameter — previous period or year-over-year deltas on any stats endpoint"
 canonical_url: "https://docs.sealmetrics.com/api/comparison"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "845829fc4ab55ed4df072dcd259ae7be136ac930a13f3f9318c71a48b16d358c"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "a50081cc3aa12d5debd86159604b4f22ddb67d0923c922408a377223d5b7cc75"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -56,7 +56,7 @@ GET /stats/overview?site_id=my-site&period=30d&compare=previous
 
 ### Previous Period
 
-Compares with the same duration immediately before the selected range.
+Compares with a window of the same number of days that ends the day before the selected range starts. It is always counted in days, never aligned to calendar months or quarters.
 
 **Examples:**
 
@@ -64,7 +64,7 @@ Compares with the same duration immediately before the selected range.
 |-----------------|-------------------|
 | Jan 15-21 (7 days) | Jan 8-14 (7 days) |
 | Last 30 days | Previous 30 days |
-| This month (Jan 1-10) | Dec 2-11 (same duration) |
+| This month (Jan 1-10) | Dec 22-31 (same 10 days, ending the day before) |
 
 ```http
 GET /stats/sources?site_id=my-site&period=7d&compare=previous
@@ -254,11 +254,10 @@ When displaying deltas, consider inverting colors for bounce rate.
 | `/stats/referrers` | none | Totals only |
 | `/stats/geo/countries` | none | Totals only |
 | `/stats/conversions` | none | Totals only |
-| `/stats/conversions/raw` | none | Event-level rows |
 | `/stats/microconversions` | none | Totals only |
-| `/stats/microconversions/raw` | none | Event-level rows |
-| `/stats/conversion-items/raw` | none | One row per item |
 | `/stats/landing-pages` | none | Totals only |
+
+The raw endpoints (`/stats/conversions/raw`, `/stats/microconversions/raw`, `/stats/conversion-items/raw`) have no `compare` parameter. To compare event-level data, request each period separately.
 
 ---
 
@@ -272,10 +271,12 @@ The comparison period is calculated based on the selected date range:
 |--------|---------------|---------------------|----------------|
 | `7d` | Last 7 days | Previous 7 days | Same 7 days last year |
 | `30d` | Last 30 days | Previous 30 days | Same 30 days last year |
-| `this_month` | Month to date | Same days in previous month | Same days in previous year |
-| `last_month` | Full previous month | Month before that | Same month last year |
-| `this_quarter` | Quarter to date | Same days in previous quarter | Same days in previous year |
-| `ytd` | Year to date | Same days in previous year | N/A (same as period) |
+| `this_month` | Month to date | Same number of days, ending the day before the 1st | Same dates last year |
+| `last_month` | Full previous month | Same number of days, ending the day before that month starts | Same month last year |
+| `this_quarter` | Quarter to date | Same number of days, ending the day before the quarter starts | Same dates last year |
+| `ytd` | Year to date | Same number of days, ending Dec 31 of last year | Same dates last year (Jan 1 to the same day) |
+
+YoY works for any range: it shifts the start and end dates back one year (Feb 29 becomes Feb 28).
 
 ### With Custom Dates
 

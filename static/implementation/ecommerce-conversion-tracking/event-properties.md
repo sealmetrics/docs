@@ -3,8 +3,8 @@ title: "Understanding Event Properties in Sealmetrics"
 description: "Learn how to use event properties in Sealmetrics for advanced conversion tracking, custom data collection, and detailed analytics segmentation, without sending personal data."
 canonical_url: "https://docs.sealmetrics.com/implementation/ecommerce-conversion-tracking/event-properties"
 lang: "en"
-date_generated: "2026-12-01T11:00:49.843Z"
-source_hash: "b0aa976af377ee77c543446f20989971d36facc493bb00e060664fd6551c1bff"
+date_generated: "2026-12-02T14:44:30.174Z"
+source_hash: "77cb09ed4b56baf694fb596784c171f013d47a251f3f5ebb00b1bf494f3d30d8"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -277,10 +277,10 @@ Before deploying to production:
 
 Use clear, descriptive naming patterns that your entire team understands:
 
-- **Use kebab-case**: `product-category` instead of `productCategory` or `product_category`
-- **Be specific**: `subscription-plan-type` instead of just `type`
-- **Include context**: `payment-method` instead of just `method`
-- **Avoid abbreviations**: `customer-lifetime-value` instead of `clv`
+- **Use snake_case**: `product_category` instead of `productCategory` or `product-category`
+- **Be specific**: `subscription_plan_type` instead of just `type`
+- **Include context**: `payment_method` instead of just `method`
+- **Avoid abbreviations**: `customer_lifetime_value` instead of `clv`
 
 Consistency ensures that anyone analyzing data understands what each property represents.
 
@@ -339,7 +339,7 @@ This documentation proves invaluable as your team grows and your implementation 
 Even with Sealmetrics' consentless approach, be mindful of what data you collect through properties:
 
 - **Avoid personal identifiers**: Don't include names, email addresses, or personal IDs
-- **Aggregate categories**: Use `'company-size: 50-100'` instead of exact employee counts
+- **Aggregate categories**: Use `company_size: '50-100'` instead of exact employee counts
 - **Generalize locations**: Use country or region, not specific addresses
 - **Exclude sensitive data**: Avoid health information, financial details, or other sensitive categories
 
@@ -378,7 +378,7 @@ You can:
 - **Browse available properties**: See all product fields you've tracked and how often each appears
 - **Analyze by attribution**: Select any property (e.g., `product_name`) to see a breakdown by traffic source, medium, and campaign
 - **Switch between Totals and Rates**: View raw counts or conversion rates
-- **Apply filters**: Filter by conversion type, UTM parameters, channel, country, or device
+- **Narrow the data**: Use the date range and the global filters (country, device type, browser, operating system). The report has no filter by conversion type, UTM parameter or channel
 - **Export to CSV**: Download the data for any mode
 
 **Note:** The `quantity` field is automatically respected — a product with `quantity: 2` counts as 2 units in the report. The `quantity` field itself is not shown as a reportable property since it's used for counting.
@@ -418,8 +418,8 @@ BigQuery integration transforms Sealmetrics into a comprehensive analytics wareh
 | **Data Loss from Consent** | Not reduced by consent (self-assessed; Germany: open question) | Visitors who reject consent are lost; varies by site |
 | **Custom Dimensions** | Unlimited properties | Limited by plan (20-200) |
 | **Implementation Complexity** | Simple key-value pairs | Complex data layer configuration |
-| **Data Availability** | Dashboard + API + BigQuery | Dashboard + API |
-| **Historical Analysis** | Full event history | Subject to data retention policies |
+| **Data Availability** | Dashboard + API + BigQuery | Dashboard + API + BigQuery export |
+| **Historical Analysis** | 24 months (fixed retention) | Subject to data retention settings |
 | **Cross-domain Tracking** | Manual property passing | Automatic with cookie linking |
 | **Real-time Analysis** | Via API | Dashboard interface |
 
@@ -494,11 +494,11 @@ Properties work identically for micro-conversions and full conversions. Use the 
 
 ### Can I filter dashboard data by properties?
 
-Yes. The **Properties** report in the dashboard lets you explore property data directly. You can select any property key, view its values broken down by traffic source/medium/campaign, and apply filters by conversion type, UTMs, channel, country, or device. For product-level data, use the **Conv. Items** mode to analyze individual items from your purchase conversions.
+Yes. The **Properties** report in the dashboard lets you explore property data directly. You can select any property key and view its values broken down by traffic source/medium/campaign, for the selected date range and global filters (country, device type, browser, operating system). There is no filter by conversion type, UTM or channel in the report. For product-level data, use the **Conv. Items** mode to analyze individual items from your purchase conversions.
 
 ### Are there reserved property names I should avoid?
 
-Sealmetrics does not reserve specific property names, but avoid using names that conflict with event metadata (like 'label', 'type', or 'timestamp'). Use descriptive, specific names that clearly differentiate your custom properties from event metadata.
+Sealmetrics does not reserve any property name. One name is treated specially: in a conversion, `items` is read as the list of products and feeds **Conv. Items** mode. Use it only for that. For clarity, also avoid generic names that read like event metadata (like `label`, `type` or `timestamp`).
 
 ### How do I handle multi-value properties?
 
@@ -506,7 +506,7 @@ For simple multi-value properties (like multiple categories), you can use a deli
 
 ```javascript
 {
-  'product-categories': 'electronics,accessories,cables'
+  product_categories: 'electronics,accessories,cables'
 }
 ```
 
@@ -526,7 +526,7 @@ The `items` array is a native JavaScript array of objects inside the properties 
 
 ### Can properties include special characters?
 
-Property names should use alphanumeric characters and hyphens only. Property values can include most characters, but avoid characters that require URL encoding or have special meaning in SQL queries (quotes, semicolons, etc.) to simplify analysis.
+Property names should use lowercase letters, digits and underscores only (snake_case). Property values can include most characters, but avoid characters that require URL encoding or have special meaning in SQL queries (quotes, semicolons, etc.) to simplify analysis.
 
 ### How do properties compare to Google Analytics custom dimensions?
 

@@ -3,8 +3,8 @@ title: "Numbers Lower Than Another Tool"
 description: "Why Sealmetrics can legitimately report fewer (or more) visits than GA4 or another tool: entrances vs sessions, bot filtering at ingest, and no sampling."
 canonical_url: "https://docs.sealmetrics.com/troubleshooting/lower-numbers-than-other-tools"
 lang: "en"
-date_generated: "2026-09-02T09:19:10.533Z"
-source_hash: "04a872708e2596919f488abf912263a2adb86a48a8907cf3bbe39a27d1f9a31e"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "763b2f32171149fdb853b8e7f075e6154183ac366cd85fc04d33503130348cf3"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -22,7 +22,7 @@ Two analytics tools measuring the same site **never report identical numbers** �
 
 ## 1. Entrances are not GA4 sessions
 
-Sealmetrics' primary traffic metric is the **Entrance**: it counts a new entrance when a visitor arrives with an empty referrer or from a different domain than yours. There is no session timeout, no session re-opening after 30 minutes of inactivity, and no session splitting at midnight — because all of those require persistent identifiers Sealmetrics deliberately does not use.
+Sealmetrics' primary traffic metric is the **Entrance**: the start of a new session. A new entrance is counted when a visitor arrives from another site, arrives with campaign parameters (UTMs or a click ID), or comes back after **2 hours of inactivity**. A hit with an empty referrer while the session is still live is a pageview of that session, not a new entrance. Sessions rely on an ephemeral identifier that rotates daily; nothing is stored on the device.
 
 GA4's *session* is a different construct (timeout-based, identifier-based), so comparing Entrances to Sessions is comparing two different definitions — a stable percentage difference between them is expected and not a bug.
 
@@ -32,7 +32,7 @@ Read the definition in full: [How Sealmetrics Calculates Entrances](/reports/ins
 
 ## 2. Bots are filtered at ingest
 
-Sealmetrics rejects known bot and tool traffic **before it is stored**: hits from search engine crawlers, SEO tools, link-preview fetchers, uptime monitors, HTTP libraries, and headless/automation browsers never enter your reports, and burst behavior (many pageviews from one session within seconds) is rate-limited too. See [Bot Detection & Traffic Quality](/security-privacy/bot-detection).
+Sealmetrics rejects known bot and tool traffic **before it is stored**: hits from search engine crawlers, SEO tools, link-preview fetchers, uptime monitors, HTTP libraries, and headless/automation browsers never enter your reports, and burst behavior (many pageviews from one session within seconds) is blocked too, but only for sessions whose timezone resolves to no country (`Unknown`). See [Bot Detection & Traffic Quality](/security-privacy/bot-detection).
 
 A tool with weaker (or different) bot filtering will report that traffic as visits. This inflates the *other* tool rather than shrinking Sealmetrics — but from your point of view it looks the same: "Sealmetrics shows less".
 

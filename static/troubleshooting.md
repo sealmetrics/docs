@@ -3,8 +3,8 @@ title: "Troubleshooting"
 description: "Diagnose and fix common Sealmetrics issues: verify tracker installation in DevTools, confirm data collection with the Last hit timestamp, and resolve missing data."
 canonical_url: "https://docs.sealmetrics.com/troubleshooting"
 lang: "en"
-date_generated: "2026-09-14T13:48:10.438Z"
-source_hash: "09d6a3e0dc5a45005a9d83af6c5ecbe7e633ef2cceb8804e2170679e167969c1"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "a88c92eac540a73b885bdfad32f7f2b44add331a13727dd60bb81f7876529132"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -131,7 +131,7 @@ For substantial discrepancies between Sealmetrics and your ERP / CRM / internal 
    ```javascript
    var orderId = 'ORD-123';
    if (!localStorage.getItem('tracked_' + orderId)) {
-     sealmetrics.conv('purchase', 99.99, { order_id: orderId });
+     sealmetrics.conv('purchase', 99.99);
      localStorage.setItem('tracked_' + orderId, 'true');
    }
    ```
@@ -165,7 +165,7 @@ This is expected. Sealmetrics differs because:
 1. **No cookies** — Sealmetrics uses cookieless session identification, GA uses cookies
 2. **Bot filtering** — Sealmetrics has different bot detection
 3. **Session definition** — Different session timeout rules
-4. **Ad blocker immunity** — Sealmetrics tracks users blocked by ad blockers
+4. **Ad blockers** — Sealmetrics is more resistant to ad blockers with the [first-party tracker](/implementation/tracker/first-party), so it may see visits another tool loses
 
 See [Numbers lower than another tool](/troubleshooting/lower-numbers-than-other-tools) for the diagnosis guide and [GA4 vs Sealmetrics](/faq/ga4-vs-sealmetrics) for the detailed comparison.
 

@@ -3,8 +3,8 @@ title: "Multi-Dimensional Query"
 description: "Flexible query endpoint to cross any combination of dimensions and metrics. Ideal for custom reports, data warehouses, and BigQuery exports."
 canonical_url: "https://docs.sealmetrics.com/api/stats-query"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "7a01dcf351eb3f1915df8e52f3f07e35c4e182fff9e4484b09ca0c178a7c7ce9"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "ef812b26945813374fe5feb1c5435aa358808e21137fe441b3da97f9386e07d7"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -498,7 +498,7 @@ Same request body as `/stats/query`, but returns a downloadable CSV file instead
 | Feature | `/stats/query` | `/stats/query/export` |
 |---------|----------------|----------------------|
 | Response format | JSON | CSV file (streaming) |
-| Max rows (`limit`) | 10,000 | 100,000 |
+| Max rows (`limit`) | 10,000 | 10,000 (same request body; a higher `limit` returns `422`) |
 | Comparison data | Separate `comparison_data` array | Rows with `period` column (`current` / `comparison`) |
 
 ### Example
@@ -513,7 +513,7 @@ curl -X POST "https://my.sealmetrics.com/api/v1/stats/query/export?site_id=acme&
     "granularity": "daily",
     "dimensions": ["utm_source", "utm_medium", "country"],
     "metrics": ["entrances", "conversions", "revenue"],
-    "limit": 50000
+    "limit": 10000
   }' \
   -o monthly_report.csv
 ```
@@ -645,7 +645,7 @@ response = requests.post(
         "granularity": "daily",
         "dimensions": ["utm_source", "utm_medium", "country"],
         "metrics": ["entrances", "conversions", "revenue"],
-        "limit": 100000
+        "limit": 10000
     }
 )
 
@@ -728,7 +728,7 @@ if (result.comparison_data) {
 
 2. **Use filters to reduce data volume.** Filtering at query time is much faster than fetching everything and filtering client-side.
 
-3. **Use the CSV export for large extractions.** The `/query/export` endpoint supports up to 100,000 rows and returns a streaming response, avoiding memory issues.
+3. **Use the CSV export for large extractions.** The `/query/export` endpoint returns a streaming CSV response, avoiding memory issues. It takes the same `limit` (max 10,000) and `offset` as `/stats/query`, so page through larger sets.
 
 4. **Paginate when needed.** If `meta.has_more` is `true`, increment `offset` by your `limit` value to fetch the next page.
 

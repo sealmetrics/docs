@@ -754,8 +754,7 @@
    "POST": []
   },
   "/api/v1/organizations/{slug}/members": {
-   "GET": [],
-   "POST": []
+   "GET": []
   },
   "/api/v1/organizations/{slug}/members/{user_id}": {
    "DELETE": [],
@@ -918,11 +917,6 @@
   "/api/v1/shopify/sites/{site_id}": {
    "DELETE": []
   },
-  "/api/v1/shopify/sites/{site_id}/install-url": {
-   "GET": [
-    "shop"
-   ]
-  },
   "/api/v1/shopify/sites/{site_id}/status": {
    "GET": []
   },
@@ -934,6 +928,11 @@
   },
   "/api/v1/sites/config/timezones": {
    "GET": []
+  },
+  "/api/v1/sites/pixel/statuses": {
+   "GET": [
+    "site_ids"
+   ]
   },
   "/api/v1/sites/{site_id}": {
    "DELETE": [],
@@ -1085,6 +1084,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1119,6 +1119,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1138,6 +1139,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1197,6 +1199,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1240,6 +1243,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1267,6 +1271,8 @@
     "country",
     "end_date",
     "filters",
+    "limit",
+    "page",
     "period",
     "site_id",
     "start_date"
@@ -1283,6 +1289,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "end_date",
     "filters",
     "include_totals",
@@ -1305,6 +1312,7 @@
     "browser",
     "channel_group",
     "compare",
+    "compare_start_date",
     "content_grouping",
     "country",
     "device_type",
@@ -1361,6 +1369,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1381,6 +1390,7 @@
     "account_id",
     "browser",
     "compare",
+    "compare_start_date",
     "conversion_type",
     "country",
     "device_type",
@@ -1467,6 +1477,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1482,6 +1493,7 @@
     "browser",
     "channel_group",
     "compare",
+    "compare_start_date",
     "content_grouping",
     "country",
     "device_type",
@@ -1593,6 +1605,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1623,6 +1636,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",
@@ -1657,6 +1671,7 @@
    "GET": [
     "account_id",
     "compare",
+    "compare_start_date",
     "country",
     "end_date",
     "filters",

@@ -10,7 +10,7 @@ keywords:
   - first api call with curl
   - x-api-key header sm_ token
   - /stats/overview example request
-  - api returns 401 invalid_api_key
+  - api returns 401 invalid api key
 ---
 
 import ApiMethod from '@site/src/components/ApiMethod';
@@ -194,13 +194,13 @@ curl "https://my.sealmetrics.com/api/v1/stats/geo/countries?site_id=YOUR_SITE_ID
 ```json
 {
   "error": {
-    "code": "invalid_api_key",
-    "message": "The provided API key is invalid or has been revoked"
+    "code": "unauthorized",
+    "message": "Invalid API key"
   }
 }
 ```
 
-**Solution:** Check that your API key is correct and hasn't been revoked.
+**Solution:** Check that your API key is correct and hasn't been revoked. An expired key returns `API key has expired`; a request with no key returns `Authentication required`.
 
 ### 403 Forbidden
 

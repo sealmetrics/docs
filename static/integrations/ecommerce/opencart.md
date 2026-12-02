@@ -1,10 +1,10 @@
 ---
 title: "OpenCart"
-description: "Install the Sealmetrics OpenCart extension (3.x/4.x OCMOD package) for cookieless store analytics with product view, cart, checkout, and purchase events."
+description: "Install the Sealmetrics OpenCart extension (OpenCart 4.x OCMOD package) for cookieless store analytics with product view, cart, checkout, and purchase events."
 canonical_url: "https://docs.sealmetrics.com/integrations/ecommerce/opencart"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "00aa956f8d515a3c2cf3cd6c6234e9a47901d4fbe3c90ecb6820d1719a669f8c"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "0ebd55d17779846100f73c38cb9b0a562eab801f0f35f7125aa20b5e9cbda3a7"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,9 +20,10 @@ Privacy-first, cookieless analytics for OpenCart stores.
 
 ## Compatibility
 
-- OpenCart 4.x (primary support)
-- OpenCart 3.x (with modifications)
-- PHP 7.4+
+- OpenCart 4.0 or newer
+- PHP 8.0 or newer
+
+OpenCart 3.x is not supported: the extension uses the OpenCart 4 extension framework.
 
 ## Installation
 
@@ -35,14 +36,6 @@ Privacy-first, cookieless analytics for OpenCart stores.
 5. Install **Sealmetrics Analytics**
 6. Click **Edit** and configure your Account ID
 7. Enable the extension and save
-
-### OpenCart 3.x
-
-1. Upload the `upload` folder contents to your OpenCart root
-2. Go to **Extensions > Modifications** and click **Refresh**
-3. Go to **Extensions > Analytics**
-4. Install **Sealmetrics Analytics**
-5. Configure your Account ID and enable
 
 ## Configuration
 

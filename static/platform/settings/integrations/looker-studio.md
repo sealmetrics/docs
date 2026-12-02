@@ -3,8 +3,8 @@ title: "Data Studio Integration"
 description: "Connect Sealmetrics to Google Data Studio for custom dashboards and visual reports."
 canonical_url: "https://docs.sealmetrics.com/platform/settings/integrations/looker-studio"
 lang: "en"
-date_generated: "2026-09-15T18:01:06.894Z"
-source_hash: "82961b8eb6739ed4aeb3285452cda3051cde8f6546bbef8fef779a49101a09c9"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "50280b5222eab699324aab89d807362e245c4027642a39f9a9b5b7ff3f77d140"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -86,7 +86,7 @@ Daily traffic metrics with time-series data.
 | Engaged Entrances | Metric | Sessions with more than one pageview |
 | Conversions | Metric | Total conversions |
 | Microconversions | Metric | Total microconversions |
-| Revenue | Metric | Total revenue (EUR) |
+| Revenue | Metric | Total revenue, in the site's currency |
 | Bounce Rate | Metric | Percentage of single-page sessions |
 
 ### Traffic Sources
@@ -97,11 +97,9 @@ Traffic broken down by UTM parameters.
 |-------|------|-------------|
 | Source | Dimension | UTM source |
 | Medium | Dimension | UTM medium |
-| Campaign | Dimension | UTM campaign |
-| Term | Dimension | UTM term |
 | Entrances | Metric | Sessions from this source |
 | Conversions | Metric | Conversions attributed to this source |
-| Revenue | Metric | Revenue from this source (EUR) |
+| Revenue | Metric | Revenue from this source, in the site's currency |
 | Bounce Rate | Metric | Bounce rate for this source |
 
 ### Pages
@@ -114,8 +112,6 @@ Page-level analytics with content grouping.
 | Content Group | Dimension | Content group assignment |
 | Entrances | Metric | Sessions entering on this page |
 | Page Views | Metric | Total views of this page |
-| Conversions | Metric | Conversions on this page |
-| Bounce Rate | Metric | Bounce rate for this page |
 
 ### Landing Pages
 
@@ -126,7 +122,7 @@ Entry page performance with conversion data.
 | Landing Page | Dimension | URL path of the entry page |
 | Entrances | Metric | Sessions starting on this page |
 | Conversions | Metric | Conversions from this landing page |
-| Revenue | Metric | Revenue from this landing page (EUR) |
+| Revenue | Metric | Revenue from this landing page, in the site's currency |
 | Bounce Rate | Metric | Bounce rate for this landing page |
 
 ### Countries
@@ -162,7 +158,7 @@ Traffic grouped by marketing channel.
 | Channel | Dimension | Channel group (organic, paid, social, direct, etc.) |
 | Entrances | Metric | Sessions from this channel |
 | Conversions | Metric | Conversions from this channel |
-| Revenue | Metric | Revenue from this channel (EUR) |
+| Revenue | Metric | Revenue from this channel, in the site's currency |
 | Bounce Rate | Metric | Bounce rate for this channel |
 
 ## Building a Dashboard

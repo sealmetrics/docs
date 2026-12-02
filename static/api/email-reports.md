@@ -3,8 +3,8 @@ title: "Email Reports"
 description: "Schedule daily, weekly, or monthly email reports with selectable sections and delivery at a fixed hour in a chosen timezone"
 canonical_url: "https://docs.sealmetrics.com/api/email-reports"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "53f1880ce600cccba22e7c480edcc37e6bd6f5b39e45855d85def2fd4e63e9e8"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "bf5c8fd11b6126a55d17e3d0fcfd437316a4a2156753f34a66828a72a74fb445"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Schedule recurring email reports (daily, weekly, monthly) that summarize key ana
 
 **Base path:** `/email-reports`
 
-Required scope: `read` to list/get; `write` to create, update, send, or delete.
+Required scope: `read` to list/get; `write` to create, update, send, or delete. `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 

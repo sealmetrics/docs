@@ -3,8 +3,8 @@ title: "Quick Start"
 description: "Get your first Sealmetrics API call working in 5 minutes — generate a token, find your Site ID, and pull traffic data via REST in three steps."
 canonical_url: "https://docs.sealmetrics.com/api/quick-start"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "67bd7395addc09065db215f2dafa4e52ecdf628f35fc235413e4fdfed1a2e3c7"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "40a76d923cc603782bce31f48e64dc9894a69e33dd19ec107b8a83b7a1dd80fc"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -179,13 +179,13 @@ curl "https://my.sealmetrics.com/api/v1/stats/geo/countries?site_id=YOUR_SITE_ID
 ```json
 {
   "error": {
-    "code": "invalid_api_key",
-    "message": "The provided API key is invalid or has been revoked"
+    "code": "unauthorized",
+    "message": "Invalid API key"
   }
 }
 ```
 
-**Solution:** Check that your API key is correct and hasn't been revoked.
+**Solution:** Check that your API key is correct and hasn't been revoked. An expired key returns `API key has expired`; a request with no key returns `Authentication required`.
 
 ### 403 Forbidden
 

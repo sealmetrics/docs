@@ -3,8 +3,8 @@ title: "E-commerce Store"
 description: "Complete implementation guide for tracking an online store with Sealmetrics - from product views to purchases."
 canonical_url: "https://docs.sealmetrics.com/use-cases/ecommerce"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "365865090ee49ae731fbddfe225a5bb4256df7b0988c44692e9b305215b42f57"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "591e4f2435ca98b4b4afdff2482573353d4d6e4ac763a96a8b972b44821f7d69"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -16,14 +16,14 @@ publisher: "Sealmetrics"
 
 Canonical page: https://docs.sealmetrics.com/use-cases/ecommerce
 
-To track an online store with Sealmetrics, add the tracking script to your store's header, then instrument three event types across the funnel: **pageviews** (automatic, for product and category pages), **microconversions** via `sealmetrics.micro()` (add to cart, begin checkout), and **conversions** via `sealmetrics.conv()` (purchase, with revenue and items). This guide covers each step with copy-paste examples for WooCommerce, Shopify, Magento, and PrestaShop.
+To track an online store with Sealmetrics, add the tracking script to your store's header, then instrument three event types across the funnel: **pageviews** (automatic), **microconversions** via `sealmetrics.micro()` (product view, add to cart, begin checkout), and **conversions** via `sealmetrics.conv()` (purchase, with revenue and items). This guide covers each step with copy-paste examples for WooCommerce, Magento and PrestaShop. On Shopify, the integration tracks these events for you.
 
 ## What will you track?
 
 | Event Type | Example | Purpose |
 |------------|---------|---------|
 | Pageviews | Product page, category, cart | Traffic analysis |
-| Microconversions | Add to cart, begin checkout | Funnel analysis |
+| Microconversions | Product view, add to cart, begin checkout | Funnel analysis |
 | Conversions | Purchase | Revenue attribution |
 
 ---
@@ -56,6 +56,26 @@ Use different groups for different page types:
 <!-- Checkout -->
 <script src="https://t.sealmetrics.com/t.js?id=YOUR_ID&group=checkout" defer></script>
 ```
+
+### Product Views
+
+A product page pageview is not a funnel step. The **View Product** step of the funnel counts the `view_item` microconversion, so fire it on every product page:
+
+```html
+<!-- On product pages -->
+<script>
+  window.addEventListener('load', function() {
+    sealmetrics.micro('view_item', {
+      product_id: 'PRODUCT_ID',
+      product_name: 'PRODUCT_NAME',
+      price: '29.99',
+      currency: 'EUR'
+    });
+  });
+</script>
+```
+
+On Shopify the [Shopify integration](/integrations/ecommerce/shopify) sends this event for you.
 
 ---
 
@@ -101,19 +121,7 @@ add_action('wp_footer', function() {
 
 ### Shopify
 
-```html
-<!-- In theme.liquid or product template -->
-<script>
-  document.querySelector('[name="add"]').addEventListener('click', function() {
-    sealmetrics.micro('add_to_cart', {
-      product_id: '{{ product.id }}',
-      product_name: '{{ product.title | escape }}',
-      price: '{{ product.price | money_without_currency }}',
-      currency: '{{ cart.currency.iso_code }}'
-    });
-  });
-</script>
-```
+No snippet needed. The [Shopify integration](/integrations/ecommerce/shopify) Web Pixel sends `add_to_cart` (and `view_product`) automatically. A theme snippet on top of it would count each add-to-cart twice.
 
 ### Magento 2
 
@@ -221,20 +229,7 @@ add_action('wp_footer', function() {
 
 ### Shopify Checkout
 
-In **Settings → Checkout → Additional scripts** (before thank you):
-
-```html
-{% if first_time_accessed %}
-<script>
-  // Track checkout completion steps based on page
-  {% if checkout.shipping_address %}
-    sealmetrics.micro('add_shipping_info', {
-      shipping_method: '{{ checkout.shipping_rate.title | escape }}'
-    });
-  {% endif %}
-</script>
-{% endif %}
-```
+The [Shopify integration](/integrations/ecommerce/shopify) Web Pixel sends `initiate_checkout` automatically. Shopify has retired Additional Scripts for the checkout, so don't add checkout snippets there.
 
 ---
 
@@ -303,32 +298,7 @@ add_action('woocommerce_thankyou', function($order_id) {
 
 ### Shopify
 
-In **Settings → Checkout → Additional scripts**:
-
-```html
-{% if first_time_accessed %}
-<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&group=checkout" defer></script>
-<script>
-  window.addEventListener('load', function() {
-    sealmetrics.conv('purchase', {{ checkout.total_price | money_without_currency | remove: ',' }}, {
-      currency: '{{ checkout.currency }}',
-      payment_method: '{{ checkout.transactions[0].gateway | default: "unknown" }}',
-      items: [
-        {% for item in checkout.line_items %}
-        {
-          product_name: '{{ item.title | escape }}',
-          product_id: '{{ item.product_id }}',
-          sku: '{{ item.sku | escape }}',
-          price: {{ item.final_price | money_without_currency | remove: ',' }},
-          quantity: {{ item.quantity }}
-        }{% unless forloop.last %},{% endunless %}
-        {% endfor %}
-      ]
-    });
-  });
-</script>
-{% endif %}
-```
+Don't fire `conv('purchase')` on Shopify. The [Shopify integration](/integrations/ecommerce/shopify) records purchases server-side from the `orders/create` webhook, with revenue, currency and line items. A browser `purchase` would count each order twice.
 
 ### Magento 2
 
@@ -474,7 +444,7 @@ document.querySelector('#search-form').addEventListener('submit', function() {
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │   Landing Page ──► Product Page ──► Add to Cart ──► Cart        │
-│   (pageview)       (pageview)       (micro)         (micro)     │
+│   (pageview)       (micro)          (micro)         (micro)     │
 │                                                                  │
 │        │                                              │          │
 │        ▼                                              ▼          │
@@ -487,7 +457,7 @@ document.querySelector('#search-form').addEventListener('submit', function() {
 | Step | Event Type | Function |
 |------|------------|----------|
 | Landing | Pageview | Automatic |
-| Product view | Pageview | Automatic |
+| Product view | Micro | `sealmetrics.micro('view_item')` |
 | Add to cart | Micro | `sealmetrics.micro('add_to_cart')` |
 | View cart | Micro | `sealmetrics.micro('view_cart')` |
 | Begin checkout | Micro | `sealmetrics.micro('begin_checkout')` |
@@ -521,8 +491,8 @@ After implementing, you can analyze:
 - Identify high-performing page types
 
 **Note:**
-- Three event types cover the store funnel: automatic pageviews, microconversions via `sealmetrics.micro()` (add_to_cart, view_cart, begin_checkout, shipping and payment steps) and the purchase conversion via `sealmetrics.conv('purchase', amount)`.
-- Pass `currency`, `payment_method` and an `items` array on the purchase call; the WooCommerce, Shopify, Magento 2 and PrestaShop examples include duplicate-tracking guards.
+- Three event types cover the store funnel: automatic pageviews, microconversions via `sealmetrics.micro()` (view_item, add_to_cart, view_cart, begin_checkout, shipping and payment steps) and the purchase conversion via `sealmetrics.conv('purchase', amount)`.
+- Pass `currency`, `payment_method` and an `items` array on the purchase call; the WooCommerce, Magento 2 and PrestaShop examples include duplicate-tracking guards. On Shopify, purchases come from the integration's server-side webhook, not from a browser call.
 - Content grouping (home, category, product, cart, checkout) lets you compare conversion rates by page type in the dashboard.
 
 ## Related documentation

@@ -3,8 +3,8 @@ title: "Next.js"
 description: "Add cookieless analytics to Next.js with the @sealmetrics/nextjs package — a SealMetricsScript component for both App Router and Pages Router setups."
 canonical_url: "https://docs.sealmetrics.com/integrations/frameworks/nextjs"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "2841119baf68e95776645fda74c33c4d35f4d9975c7299e4bb123f6c86c8fc7b"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "e41b2222574166fd1870ac5f93b345127999e8b0a72c89e4f588e7f255271e20"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -152,23 +152,9 @@ Set a content group for the page:
 />
 ```
 
-### Dynamic Content Groups
+The group is sent with every pageview of that page load, including client-side navigations. `SealMetricsScript` loads the tracker once (Next.js deduplicates the script by its `id`), so a `group` set on a single page is not re-applied when the user navigates to it client-side. Only the first page loaded sets the group.
 
-For dynamic routes, compute the group based on the current page:
-
-```tsx
-// app/products/[slug]/page.tsx
-import { SealMetricsScript } from '@sealmetrics/nextjs';
-
-export default function ProductPage() {
-  return (
-    <>
-      <SealMetricsScript accountId="YOUR_ACCOUNT_ID" group="product" />
-      {/* Page content */}
-    </>
-  );
-}
-```
+To group pages by route, use [Content Grouping](/platform/settings/tracking/content-grouping) URL rules in the dashboard, or the manual mode in [SPA support → Per-route grouping](/implementation/tracker/spa-support#per-route-grouping-advanced).
 
 ## API Reference
 
@@ -272,8 +258,8 @@ Full TypeScript support included. Import types as needed:
 ```tsx
 import type {
   SealMetricsConfig,
+  SealMetricsProps,
   EventProperties,
-  ProductItem,
 } from '@sealmetrics/nextjs';
 ```
 

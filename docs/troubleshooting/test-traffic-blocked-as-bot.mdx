@@ -34,7 +34,7 @@ This is why a Playwright or Selenium run with the default User-Agent, a `curl` s
 
 ### 2. The burst detector
 
-Independently of the User-Agent, a session that fires a burst of pageviews — more than a handful within a couple of seconds — is treated as a bot and blocked for a period. Scripted click-through tests that load pages as fast as possible trip this even with a legitimate browser User-Agent.
+Independently of the User-Agent, a session that fires a burst of pageviews (a handful within a few seconds) is treated as a bot and blocked for a period. The burst detector only applies when the browser's timezone maps to no country (`Unknown`). Sessions from a timezone with a known country are never blocked by it. Headless browsers and CI machines often report `UTC`, which maps to no country, so scripted click-through tests that load pages as fast as possible can trip it even with a legitimate browser User-Agent. Setting a real timezone in the test browser (for example `Europe/Madrid`) avoids it.
 
 Both filters reject silently: the browser (or script) still gets a normal `204` response, so nothing on the client side reveals the hit was discarded.
 

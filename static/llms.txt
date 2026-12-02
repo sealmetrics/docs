@@ -260,7 +260,7 @@ Base URL: https://docs.sealmetrics.com
 
 - [E-commerce Setup Guide](https://docs.sealmetrics.com/implementation/ecommerce-conversion-tracking/ecommerce-setup-guide.md): Complete guide to tracking e-commerce conversions, revenue, and customer journey with Sealmetrics. Includes examples for WooCommerce, Shopify, and custom platforms.
 
-- [Tracker Overview](https://docs.sealmetrics.com/implementation/tracker.md): Sealmetrics' 1.2 KB gzipped JavaScript tracker: one-line install, no cookies or localStorage, automatic SPA detection, and size comparisons vs GA4.
+- [Tracker Overview](https://docs.sealmetrics.com/implementation/tracker.md): Sealmetrics' ~1.1 KB gzipped JavaScript tracker: one-line install, no cookies or localStorage, automatic SPA detection, and the global variables it exposes.
 
 - [Step-by-Step Implementation Guide](https://docs.sealmetrics.com/implementation/tracker/step-by-step-guide.md): Complete visual guide to implement Sealmetrics tracking on your website, from basic pageviews to conversions and funnels.
 
@@ -314,7 +314,7 @@ Base URL: https://docs.sealmetrics.com
 
 - [Drupal](https://docs.sealmetrics.com/integrations/cms/drupal.md): Install the Sealmetrics Drupal module (9, 10, and 11) via Composer or manually for cookieless analytics with form, search, and 404 error tracking.
 
-- [OpenCart](https://docs.sealmetrics.com/integrations/ecommerce/opencart.md): Install the Sealmetrics OpenCart extension (3.x/4.x OCMOD package) for cookieless store analytics with product view, cart, checkout, and purchase events.
+- [OpenCart](https://docs.sealmetrics.com/integrations/ecommerce/opencart.md): Install the Sealmetrics OpenCart extension (OpenCart 4.x OCMOD package) for cookieless store analytics with product view, cart, checkout, and purchase events.
 
 - [Desktop Extension (.mcpb)](https://docs.sealmetrics.com/integrations/extensions.md): Reference for the Sealmetrics Desktop Extension for Claude — the one-click .mcpb bundle. Install, configure, update, and uninstall, plus the full settings reference.
 
@@ -340,7 +340,7 @@ Base URL: https://docs.sealmetrics.com
 
 - [BigQuery](https://docs.sealmetrics.com/integrations/bigquery.md): Connect Sealmetrics to Google BigQuery to export your analytics data for advanced SQL analysis, custom reporting, and data warehousing.
 
-- [Shopify](https://docs.sealmetrics.com/integrations/ecommerce/shopify.md): Connect Sealmetrics to Shopify with the public app and a theme app embed, or with a custom app and a Shopify Web Pixel — purchases confirmed server-side by webhook, cookieless funnel tracking.
+- [Shopify](https://docs.sealmetrics.com/integrations/ecommerce/shopify.md): Connect Sealmetrics to Shopify with the public app from the Shopify App Store or a custom app. Both track with a Shopify Web Pixel set up on install, and confirm purchases server-side by webhook.
 
 - [Connect Sealmetrics to Microsoft Copilot](https://docs.sealmetrics.com/integrations/microsoft-copilot.md): Add the hosted Sealmetrics MCP server (https://mcp.sealmetrics.com/mcp) to Microsoft Copilot — through a Copilot Studio agent, a declarative agent built with the Microsoft 365 Agents Toolkit, or GitHub Copilot in VS Code — and ask about your analytics from Microsoft 365 Copilot or Teams.
 
@@ -354,7 +354,7 @@ Base URL: https://docs.sealmetrics.com
 
 - [API v1 to v2 Migration](https://docs.sealmetrics.com/api/migration-from-v1.md): Guide for data analysts moving from the legacy Sealmetrics API v1.0 (Postman collection) to the current REST API — host, auth, pagination, and endpoint-by-endpoint mapping.
 
-- [Authentication](https://docs.sealmetrics.com/api/authentication.md): How to authenticate with the Sealmetrics API using read-only API keys (X-API-Key header) or JWT bearer tokens from login
+- [Authentication](https://docs.sealmetrics.com/api/authentication.md): How to authenticate with the Sealmetrics API using API keys (X-API-Key header, read-only by default) or JWT bearer tokens from login
 
 - [Two-Factor Authentication API](https://docs.sealmetrics.com/api/2fa.md): Manage the user's TOTP-based second factor — enable, verify at login, disable, and regenerate backup codes.
 
@@ -392,7 +392,7 @@ Base URL: https://docs.sealmetrics.com
 
 - [Segments](https://docs.sealmetrics.com/api/segments.md): Create reusable saved filter configurations, apply them consistently across all analytics endpoints, and share segments with your team
 
-- [Webhooks API](https://docs.sealmetrics.com/api/webhooks.md): Receive real-time HTTP callbacks for alerts and export events, signed with HMAC-SHA256 and retried up to 5 attempts on failure
+- [Webhooks API](https://docs.sealmetrics.com/api/webhooks.md): Receive real-time HTTP callbacks for alerts and export events, signed with HMAC-SHA256 and retried on failure (4 attempts by default)
 
 - [Email Reports](https://docs.sealmetrics.com/api/email-reports.md): Schedule daily, weekly, or monthly email reports with selectable sections and delivery at a fixed hour in a chosen timezone
 
@@ -564,7 +564,7 @@ Base URL: https://docs.sealmetrics.com
 
 ### Use Cases
 
-- [Use Cases](https://docs.sealmetrics.com/use-cases.md): Sealmetrics implementation guides by business type, with ready-to-use code for tracking the full customer journey — e-commerce, SaaS, and more.
+- [Use Cases](https://docs.sealmetrics.com/use-cases.md): Sealmetrics implementation guides by business type, with ready-to-use code for tracking each visit from landing page to conversion — e-commerce, SaaS, and more.
 
 - [E-commerce Store](https://docs.sealmetrics.com/use-cases/ecommerce.md): Complete implementation guide for tracking an online store with Sealmetrics - from product views to purchases.
 

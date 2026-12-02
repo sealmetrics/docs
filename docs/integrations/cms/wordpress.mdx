@@ -74,9 +74,9 @@ These events are tracked automatically without any additional configuration:
 
 | Event | Type | Description |
 |-------|------|-------------|
-| `form_submit` | Microconversion | Contact form submissions |
+| `form_submit` | Microconversion | Contact form submissions when "Contact Forms as Lead" is off |
 | `newsletter_signup` | Microconversion | Newsletter form submissions |
-| `lead` | Conversion | Contact forms (if "Track as Leads" is enabled) |
+| `lead` | Conversion | Contact forms ("Contact Forms as Lead", on by default) |
 
 ## Content Groups
 
@@ -120,14 +120,14 @@ sealmetrics.micro('newsletter_signup', {
   form_type: 'cf7'
 });
 
-// Contact form with "Track as Leads" enabled
+// Contact form (default: "Contact Forms as Lead" is on)
 sealmetrics.conv('lead', 0, {
   source: 'contact_form',
   form_name: 'contact_page_form',
   form_type: 'gravity'
 });
 
-// Contact form (default behavior)
+// Contact form with "Contact Forms as Lead" turned off
 sealmetrics.micro('form_submit', {
   form_name: 'contact_page_form',
   form_type: 'gravity'

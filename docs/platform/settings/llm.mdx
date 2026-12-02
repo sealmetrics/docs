@@ -47,7 +47,7 @@ In the sidebar, open **My Account → LLM Providers** (`/account/llm`).
 | **DeepSeek Cloud** | Yes | BYOK; optional custom base URL |
 | **Google (Gemini)** | Yes | BYOK |
 
-The self-hosted DeepSeek Local model used by shared infrastructure is **not** available here for the chat.
+The self-hosted DeepSeek Local model is **not** available here for the chat.
 
 ### Seal AI Private
 
@@ -71,13 +71,19 @@ For **DeepSeek Cloud**, you can optionally set a custom **Base URL** (defaults t
 
 ### Step 4: Configure model overrides (optional)
 
-You can override the default model used at three complexity levels. Leave a field blank to use the provider's default.
+You can set the model used at three levels. Leave a field blank to use the provider's default.
 
-| Level | Anthropic default | OpenAI default | Gemini default | DeepSeek Cloud default |
-|-------|-------------------|----------------|----------------|------------------------|
+**Lens chat always uses the Complex model.** The Simple and Critical fields are saved with the configuration, but chat does not use them.
+
+| Level | Anthropic (recommended) | OpenAI default | Gemini default | DeepSeek Cloud default |
+|-------|-------------------------|----------------|----------------|------------------------|
 | **Simple** | `claude-haiku-5-5` | `gpt-4o-mini` | `gemini-2.5-flash` | `deepseek-chat` |
 | **Complex** | `claude-sonnet-5-5` | `gpt-4o` | `gemini-2.5-flash` | `deepseek-chat` |
 | **Critical** | `claude-opus-5-5` | `gpt-4o` | `gemini-2.5-pro` | `deepseek-chat` |
+
+:::warning Anthropic: set the Complex model yourself
+For Anthropic, enter the models above in the fields. A blank Complex field currently falls back to `claude-sonnet-4-20250514`, which Anthropic has retired, so chat fails. See [Lens chat fails with Anthropic](#lens-chat-fails-with-anthropic-or-anthropic-emails-you-about-a-retired-model).
+:::
 
 Use **Reset to defaults** to clear all overrides.
 
@@ -134,15 +140,13 @@ When you use a cloud provider, aggregated analytics data (not raw events, no per
 
 **Symptom:** with an Anthropic key and the model fields left blank, Lens chat requests fail with `not_found_error`. Anthropic may also email you that your organization is still calling a retired model such as `claude-sonnet-4-20250514`, naming the API key you added to Sealmetrics.
 
-**Cause:** this is not a problem with your Anthropic account or your key. Before October 2026, a blank model field fell back to `claude-sonnet-4-20250514`, which Anthropic retired on June 15, 2026. Anthropic retires older models periodically, so the same thing can happen again with a future model.
+**Cause:** this is not a problem with your Anthropic account or your key. A blank **Complex** model field falls back to `claude-sonnet-4-20250514`, which Anthropic retired on June 15, 2026. A retired model ID saved as an override fails the same way. Anthropic retires older models periodically, so the same thing can happen again with a future model.
 
-**What Sealmetrics does:** the defaults are now `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`, and a retired Anthropic model ID saved as an override is replaced with its current equivalent when it is read. You don't need to change anything.
-
-**If you want to fix it yourself straight away**, open **My Account → LLM Providers**, click **Edit** on the Anthropic card, enter `claude-sonnet-5-5` in the **Complex** model field and click **Save Settings**. Leaving the field blank afterwards is also fine: you get the default.
+**Fix:** open **My Account → LLM Providers**, click **Edit** on the Anthropic card, enter a current model such as `claude-sonnet-5-5` in the **Complex** model field and click **Save Settings**. Lens chat uses only the Complex field, so that is the one that matters.
 
 ### "API key is required" when saving
 
-Every provider here requires a key. Get one from:
+Every BYOK provider requires a key (Seal AI does not). Get one from:
 
 - **Anthropic**: https://docs.anthropic.com/
 - **OpenAI**: https://platform.openai.com/docs

@@ -1,10 +1,10 @@
 ---
 title: "Webhooks API"
-description: "Receive real-time HTTP callbacks for alerts and export events, signed with HMAC-SHA256 and retried up to 5 attempts on failure"
+description: "Receive real-time HTTP callbacks for alerts and export events, signed with HMAC-SHA256 and retried on failure (4 attempts by default)"
 canonical_url: "https://docs.sealmetrics.com/api/webhooks"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "88b5bd6af8bad6885f237338b586f58b39bba4a3562e85f87dc06ea16b8e43b0"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "d7f81cc890d41141eef3c222134f7d51851f1b892a9adcb5ffbf947db66d0901"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -28,8 +28,11 @@ Webhooks allow you to:
 
 All webhooks are:
 - Signed with HMAC-SHA256 for security
-- Retried automatically on failure (up to 5 attempts)
+- Retried automatically on failure: 4 attempts by default (`max_retries: 3`), with 60 s, 300 s and 1800 s between attempts
 - Logged for debugging and replay
+
+**Note:**
+Every endpoint on this page except `GET /webhooks/event-types` requires the `read` scope (reads) or the `write` scope (changes). Both come only with a dashboard session token (JWT), sent as `Authorization: Bearer <token>`. API keys carry `stats:read`, not `read`, so an API key gets `403 Forbidden` here.
 
 ---
 
@@ -47,25 +50,30 @@ GET /webhooks?account_id={account_id}
 |-----------|------|-------------|
 | `account_id` | string | Required. Account ID |
 | `include_inactive` | boolean | Include disabled endpoints |
-| `limit` | int | Max results (default: 50) |
+| `limit` | int | Max results (default: 50, max: 200) |
 | `offset` | int | Pagination offset |
 
 **Response:**
+
+Each item is a full endpoint object (see [Create Webhook Endpoint](#create-webhook-endpoint)). The secret is never included.
 
 ```json
 {
   "endpoints": [
     {
-      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "id": 12,
+      "endpoint_id": "550e8400-e29b-41d4-a716-446655440000",
       "account_id": "acme",
       "name": "Slack Alerts",
       "url": "https://hooks.slack.com/services/xxx",
       "event_types": ["alert.triggered"],
       "is_active": true,
       "is_verified": true,
-      "secret_last_4": "a1b2",
-      "created_at": "2025-01-01T10:00:00Z",
-      "last_delivery_at": "2025-01-10T14:30:00Z"
+      "delivery_count": 156,
+      "success_count": 150,
+      "failure_count": 6,
+      "last_delivery_at": "2025-01-10T14:30:00Z",
+      "created_at": "2025-01-01T10:00:00Z"
     }
   ],
   "total": 1
@@ -87,7 +95,7 @@ POST /webhooks?account_id={account_id}
   "name": "My Webhook",
   "url": "https://my-app.com/webhooks/sealmetrics",
   "event_types": ["alert.triggered", "export.completed"],
-  "headers": {
+  "custom_headers": {
     "X-Custom-Header": "value"
   },
   "description": "Notifications for my dashboard"
@@ -97,28 +105,36 @@ POST /webhooks?account_id={account_id}
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `name` | string | Yes | Display name (max 255 chars) |
-| `url` | string | Yes | HTTPS endpoint URL |
-| `event_types` | string[] | Yes | Events to subscribe to |
-| `headers` | object | No | Custom headers to include |
-| `description` | string | No | Description for reference |
+| `url` | string | Yes | Endpoint URL, `https://` or `http://` (max 2000 chars). Private and internal addresses are rejected |
+| `event_types` | string[] | Yes | Events to subscribe to (1–10) |
+| `custom_headers` | object | No | Custom headers to include (max 20). Reserved headers such as `Authorization`, `Host`, `Content-Type` or any `X-Sealmetrics-*` are rejected |
+| `description` | string | No | Description for reference (max 1000 chars) |
+| `filters` | object | No | Event filters: `alert_types`, `metrics`, `min_change_percentage`, `severity`, `tags` |
+| `include_context` | boolean | No | Include enriched context in the payload (default `true`) |
+| `max_retries` | int | No | Retries after the first attempt, 0–10 (default `3`, so 4 attempts) |
+| `timeout_seconds` | int | No | Request timeout, 5–120 (default `30`) |
 
 **Response (201 Created):**
 
 ```json
 {
-  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "id": 12,
+  "endpoint_id": "550e8400-e29b-41d4-a716-446655440000",
   "account_id": "acme",
   "name": "My Webhook",
   "url": "https://my-app.com/webhooks/sealmetrics",
   "event_types": ["alert.triggered", "export.completed"],
-  "secret": "whsec_abc123def456...",
+  "custom_headers": {"X-Custom-Header": "value"},
+  "max_retries": 3,
+  "timeout_seconds": 30,
   "is_active": true,
   "is_verified": false,
+  "delivery_count": 0,
   "created_at": "2025-01-10T14:30:00Z"
 }
 ```
 
-**Important:** The `secret` is only returned once. Store it securely for signature verification.
+The response does **not** include the signing secret. A secret is generated on creation, but the only call that returns one is [Rotate Webhook Secret](#rotate-webhook-secret). Call it once after creating the endpoint and store the `new_secret` it returns.
 
 ---
 
@@ -177,7 +193,8 @@ GET /webhooks/event-types
     {
       "type": "alert.triggered",
       "name": "Alert Triggered",
-      "description": "Fired when an anomaly alert triggers"
+      "description": "Fired when an anomaly alert triggers",
+      "schema_url": "/api/v1/webhooks/schemas/alert.triggered"
     },
     {
       "type": "alert.resolved",
@@ -229,14 +246,19 @@ Sends a test event to verify your endpoint is correctly configured.
 ```json
 {
   "success": true,
-  "delivery_id": "d-12345",
-  "response_status": 200,
+  "delivery_id": "7f3c2a10-5b1e-4c7d-9a2f-0e6b8d4c1a23",
+  "response_status_code": 200,
   "response_time_ms": 145,
-  "verified": true
+  "error_type": null,
+  "error_message": null,
+  "signature_header": "sha256=5d41402abc4b2a76b9719d911017c592...",
+  "timestamp_header": "1736519400"
 }
 ```
 
-On first successful test, the endpoint is marked as `verified`.
+The test payload has `meta.test: true` and sample data. It is not stored as a delivery.
+
+On the first successful test (any 2xx), the endpoint is marked `is_verified: true`.
 
 ---
 
@@ -248,19 +270,19 @@ On first successful test, the endpoint is marked as `verified`.
 POST /webhooks/{endpoint_id}/rotate-secret?account_id={account_id}
 ```
 
-Generates a new secret key. The previous secret remains valid for 24 hours to allow graceful migration.
+Generates a new secret and returns it. This is also how you obtain the secret for a new endpoint, because creation does not return it. The secret is 64 hexadecimal characters with no prefix.
 
 **Response:**
 
 ```json
 {
-  "new_secret": "whsec_new123...",
+  "new_secret": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   "previous_secret_expires_at": "2025-01-11T14:30:00Z",
   "secret_version": 2
 }
 ```
 
-**Important:** Update your signature verification code with the new secret before the previous one expires.
+**Important:** Every delivery sent after the rotation is signed with the new secret only. `previous_secret_expires_at` is informational: deliveries are never signed with the old secret, so there is no overlap window. Update your receiver right after rotating. A delivery your receiver rejects in between is retried, and each retry is signed again with the current secret.
 
 ---
 
@@ -276,7 +298,7 @@ GET /webhooks/{endpoint_id}/deliveries?account_id={account_id}
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `status` | string | Filter: `pending`, `success`, `failed`, `retrying` |
+| `status` | string | Filter: `pending`, `processing`, `success`, `failed`, `retrying`, `dead_letter` |
 | `limit` | int | Max results (default: 50) |
 | `offset` | int | Pagination offset |
 
@@ -286,11 +308,14 @@ GET /webhooks/{endpoint_id}/deliveries?account_id={account_id}
 {
   "deliveries": [
     {
-      "id": "d-12345",
+      "id": 9876,
       "delivery_id": "550e8400-e29b-41d4-a716-446655440001",
+      "endpoint_id": "550e8400-e29b-41d4-a716-446655440000",
       "event_type": "alert.triggered",
+      "event_id": "0b8e7d2c-4f1a-4c39-8d5e-2a7f9c1b3e64",
       "status": "success",
       "attempt_number": 1,
+      "max_attempts": 4,
       "response_status_code": 200,
       "response_time_ms": 145,
       "created_at": "2025-01-10T14:30:00Z",
@@ -313,12 +338,13 @@ Returns full delivery details including payload and response.
 
 ```json
 {
-  "id": "d-12345",
+  "id": 9876,
   "delivery_id": "550e8400-e29b-41d4-a716-446655440001",
   "event_type": "alert.triggered",
   "status": "success",
   "payload": {
-    "event": "alert.triggered",
+    "meta": {...},
+    "event": {"type": "alert.triggered", ...},
     "data": {...}
   },
   "payload_size_bytes": 1234,
@@ -401,16 +427,23 @@ GET /webhooks/{endpoint_id}/stats?account_id={account_id}
 {
   "endpoint": {...},
   "stats": {
-    "total_deliveries": 156,
-    "successful": 150,
-    "failed": 4,
-    "pending": 2,
+    "endpoint_id": "550e8400-e29b-41d4-a716-446655440000",
+    "period_start": "2025-01-09T14:30:00Z",
+    "period_end": "2025-01-10T14:30:00Z",
+    "delivery_count": 156,
+    "success_count": 150,
+    "failure_count": 6,
+    "retry_count": 4,
     "success_rate": 96.2,
-    "avg_response_time_ms": 125
+    "avg_response_time_ms": 125,
+    "p95_response_time_ms": 410,
+    "total_payload_bytes": 192480
   },
   "recent_failures": [
     {
-      "delivery_id": "d-12345",
+      "delivery_id": "550e8400-e29b-41d4-a716-446655440003",
+      "event_type": "alert.triggered",
+      "status": "failed",
       "error_type": "timeout",
       "error_message": "Request timed out after 30s",
       "created_at": "2025-01-10T14:00:00Z"
@@ -419,61 +452,93 @@ GET /webhooks/{endpoint_id}/stats?account_id={account_id}
 }
 ```
 
+`recent_failures` items are delivery objects, as in [List Deliveries](#list-deliveries).
+
 ---
 
 ## Webhook Payload
 
-All webhooks are sent as HTTP POST requests with JSON body:
+All webhooks are sent as HTTP POST requests with a JSON body and these headers: `X-Sealmetrics-Signature`, `X-Sealmetrics-Timestamp`, `X-Sealmetrics-Delivery-Id`, `X-Sealmetrics-Event-Type` and `User-Agent: SealMetrics-Webhook/1.0`.
 
 ```json
 {
-  "event": "alert.triggered",
-  "event_id": "evt_abc123",
-  "timestamp": "2025-01-10T14:30:00Z",
-  "account_id": "acme",
+  "meta": {
+    "version": "1.0",
+    "schema_version": "v1",
+    "delivery_id": null,
+    "idempotency_key": "alert.triggered-123-1736519400",
+    "timestamp": "2025-01-10T14:30:00+00:00",
+    "attempt": 1,
+    "max_attempts": 4
+  },
+  "event": {
+    "type": "alert.triggered",
+    "id": "0b8e7d2c-4f1a-4c39-8d5e-2a7f9c1b3e64",
+    "occurred_at": "2025-01-10T14:30:00+00:00"
+  },
+  "account": {
+    "id": "acme",
+    "name": "Acme"
+  },
   "data": {
     // Event-specific data
+  },
+  "context": {
+    // Optional enriched context (when include_context is true)
   }
 }
 ```
 
+The `meta` block is written once when the event is queued: `meta.delivery_id` is `null` and `meta.attempt` stays `1` on retries. Use the `X-Sealmetrics-Delivery-Id` header to identify a delivery.
+
 ### Alert Triggered
+
+`data` for `alert.triggered` and `alert.resolved`:
 
 ```json
 {
-  "event": "alert.triggered",
-  "event_id": "evt_abc123",
-  "timestamp": "2025-01-10T14:30:00Z",
-  "account_id": "acme",
-  "data": {
-    "alert_id": 123,
+  "alert": {
+    "history_id": 123,
+    "rule_id": 42,
     "rule_name": "Traffic Drop",
-    "severity": "warning",
-    "message": "Traffic dropped 35% compared to previous period",
-    "metric": "entrances",
+    "alert_type": "traffic_drop",
+    "metric": "entrances"
+  },
+  "trigger": {
     "current_value": 650,
-    "expected_value": 1000,
-    "threshold_percent": 25,
-    "triggered_at": "2025-01-10T14:30:00Z"
-  }
+    "baseline_value": 1000,
+    "change_percentage": -35.0,
+    "change_direction": "decrease",
+    "period": {
+      "start": "2025-01-10T13:30:00+00:00",
+      "end": "2025-01-10T14:30:00+00:00"
+    }
+  },
+  "status": "active"
 }
 ```
 
 ### Export Completed
 
+`data` for `export.completed` (`export.failed` carries `error.message` instead of `result` and `download`):
+
 ```json
 {
-  "event": "export.completed",
-  "event_id": "evt_def456",
-  "timestamp": "2025-01-10T15:00:00Z",
-  "account_id": "acme",
-  "data": {
-    "export_id": "exp_abc123",
-    "export_type": "pageviews",
+  "job_id": "3c9a1f2e-8b7d-4e6a-9f10-2d4c5b6a7e81",
+  "export_type": "pages",
+  "format": "csv",
+  "date_range": {
+    "start_date": "2025-01-01",
+    "end_date": "2025-01-31"
+  },
+  "result": {
     "row_count": 15234,
     "file_size_bytes": 2456789,
-    "download_url": "https://my.sealmetrics.com/api/v1/exports/download/token123",
-    "expires_at": "2025-01-17T15:00:00Z"
+    "file_size_human": "2.3 MB"
+  },
+  "download": {
+    "url": "https://...",
+    "expires_at": "2025-01-17T15:00:00+00:00"
   }
 }
 ```
@@ -574,9 +639,10 @@ async def handle_webhook(request: Request, background_tasks: BackgroundTasks):
 
 ### 3. Handle Duplicates
 
-Webhooks may be retried. Use `event_id` for idempotency:
+Webhooks may be retried. Retries resend the same body, so use `event.id` for idempotency:
 
 ```python
+event_id = payload["event"]["id"]
 if redis.sismember("processed_events", event_id):
     return {"status": "already_processed"}
 
@@ -586,7 +652,7 @@ redis.expire("processed_events", 86400 * 7)  # 7 days
 
 ### 4. Use HTTPS
 
-Always use HTTPS endpoints. HTTP endpoints are rejected.
+Use HTTPS endpoints. Plain `http://` URLs are accepted, but the payload and signature then travel unencrypted.
 
 ### 5. Rotate Secrets Periodically
 
@@ -594,5 +660,5 @@ Rotate webhook secrets every 90 days for security:
 
 ```bash
 curl -X POST "https://my.sealmetrics.com/api/v1/webhooks/{id}/rotate-secret?account_id=acme" \
-  -H "X-API-Key: sm_your_key"
+  -H "Authorization: Bearer <dashboard_jwt>"
 ```

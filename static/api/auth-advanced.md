@@ -3,8 +3,8 @@ title: "Auth Advanced"
 description: "Session management, password reset, and two-factor authentication reference — list active sessions and terminate them per device"
 canonical_url: "https://docs.sealmetrics.com/api/auth-advanced"
 lang: "en"
-date_generated: "2026-08-27T14:18:06.639Z"
-source_hash: "6a8e0aabbdc974fec19a7aacf0a3d9db0bc66bc03cbae728f39b51e8d6de9e49"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "961a9906581ddfa6adf53952f97da6b379e7b1683277b79bef19fa66ee3864fc"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -267,9 +267,9 @@ Start 2FA setup. Requires password verification.
     "secret": "YOUR_TOTP_SECRET_KEY",
     "qr_code_data_url": "data:image/png;base64,iVBORw0KGgo...",
     "backup_codes": [
-      "ABCD-1234-EFGH",
-      "IJKL-5678-MNOP",
-      "QRST-9012-UVWX",
+      "3F9A-0C2E-7B41-D58E",
+      "9D02-B7A1-44EC-1F60",
+      "C815-2E9F-A03B-7D42",
       "..."
     ],
     "provisioning_uri": "otpauth://totp/Sealmetrics:user@example.com?secret=YOUR_TOTP_SECRET_KEY&issuer=Sealmetrics",
@@ -377,8 +377,8 @@ Requires a valid TOTP code (not backup code).
   "success": true,
   "data": {
     "backup_codes": [
-      "WXYZ-3456-ABCD",
-      "EFGH-7890-IJKL",
+      "A4E1-93BC-0F7D-2C68",
+      "5B70-D2E8-1A9F-63C4",
       "..."
     ],
     "count": 10
@@ -415,6 +415,7 @@ POST /auth/token
   "data": {
     "requires_2fa": true,
     "user_id": 123,
+    "two_factor_token": "<short-lived token>",
     "message": "Two-factor authentication required"
   }
 }
@@ -430,7 +431,7 @@ POST /2fa/verify-login
 
 ```json
 {
-  "user_id": 123,
+  "two_factor_token": "<from step 1>",
   "code": "123456",
   "is_backup_code": false
 }
@@ -438,8 +439,8 @@ POST /2fa/verify-login
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `user_id` | integer | User ID from Step 1 response |
-| `code` | string | 6-digit TOTP or backup code |
+| `two_factor_token` | string | Signed token from the Step 1 response. Valid for 5 minutes; the user is identified from it, not from `user_id` |
+| `code` | string | 6-digit TOTP or backup code (`XXXX-XXXX-XXXX-XXXX`) |
 | `is_backup_code` | boolean | Set `true` if using backup code |
 
 **Response (Success):**
@@ -485,10 +486,15 @@ Authentication: standard session (JWT or cookie).
 ```json
 {
   "active": true,
-  "impersonated_by_user_id": 1,
-  "impersonated_by_email": "support@sealmetrics.com",
-  "impersonated_by_name": "Sealmetrics Support",
-  "started_at": "2025-01-08T13:55:00Z"
+  "impersonated_user": {
+    "user_id": 123,
+    "email": "user@example.com",
+    "name": "John Doe",
+    "org_count": 1,
+    "site_count": 3
+  },
+  "superadmin_user_id": 1,
+  "expires_at": "2025-01-08T14:55:00+00:00"
 }
 ```
 
@@ -557,7 +563,7 @@ def login_with_2fa(email, password, totp_code):
         response = requests.post(
             f"{BASE_URL}/2fa/verify-login",
             json={
-                "user_id": data["user_id"],
+                "two_factor_token": data["two_factor_token"],
                 "code": totp_code,
                 "is_backup_code": False
             }
@@ -570,7 +576,7 @@ def login_with_2fa(email, password, totp_code):
 ### JavaScript - Session Management
 
 ```javascript
-const API_KEY = 'sm_your_api_key';
+// Sessions need the user's JWT; API keys don't manage sessions.
 const BASE_URL = 'https://my.sealmetrics.com/api/v1';
 
 async function getSessions(token) {

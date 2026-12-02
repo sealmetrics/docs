@@ -3,8 +3,8 @@ title: "For AI Agents"
 description: "Everything an AI agent or LLM tool needs to use the Sealmetrics API — OpenAPI spec, hosted MCP server, OAuth 2.1, batch queries, async export jobs, rate-limit headers and error codes, on one page."
 canonical_url: "https://docs.sealmetrics.com/api/for-agents"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "2984f8610830dcc22a59e2fbce53cc8b880f800682d96a841c996ecc4c584973"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "0ac3daa2e83ad58907d15b3b76f9e14b71e23e7e0e051dbaaf0cc58afe65d647"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -70,9 +70,9 @@ Three options, in increasing order of setup cost:
 |---|---|---|
 | **API key** | `X-API-Key: sm_…` | The agent runs on behalf of one account you control. Read-only, scoped, revocable — see [API Tokens](/api/api-tokens). |
 | **JWT bearer** | `Authorization: Bearer …` | You already hold a dashboard session and need write access. See [Authentication](/api/authentication). |
-| **OAuth 2.1** | `Authorization: Bearer …` | Your product connects to *other people's* Sealmetrics accounts. PKCE, dynamic client registration, refresh tokens. See [OAuth 2.1](/api/oauth). |
+| **OAuth 2.1** | `Authorization: Bearer smoat_…` | An MCP client connects to *other people's* Sealmetrics accounts through the [hosted MCP server](/integrations/mcp-server). PKCE, dynamic client registration, refresh tokens. The tokens work only with the hosted MCP server, not with the REST endpoints. See [OAuth 2.1](/api/oauth). |
 
-API keys are read-only by design (`stats:read`, `sites:read`, `accounts:read`). That is the right default for an analytics agent: it cannot mutate anything.
+API keys are read-only by default (`stats:read`, `sites:read`, `accounts:read`). That is the right default for an analytics agent: it cannot mutate anything. The only write scopes a key can opt into are `channel_rules:write` (channel-rule drafts) and `channel_rules:publish` (live channel rules); see [API Tokens](/api/api-tokens).
 
 ### 3. Ask for a lot in one request
 

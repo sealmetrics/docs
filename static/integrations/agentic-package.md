@@ -3,8 +3,8 @@ title: "AI Agentic Package (Claude & Codex)"
 description: "One-click AI package that creates a free Sealmetrics account, hands you the tracking pixel, and lets your AI assistant query your analytics — all from chat, no terminal and no dashboard login required to start."
 canonical_url: "https://docs.sealmetrics.com/integrations/agentic-package"
 lang: "en"
-date_generated: "2026-09-15T18:01:06.894Z"
-source_hash: "f0447cd4c43309e1e7addbb07ee5a662f7e9ad8fcd7ed456c9be8d02b2eb62a3"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "8d5a34edd56652adb754765ed93c6ffd828d06a729b294ea181601fd74a7aa91"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -187,15 +187,18 @@ It creates your account and wires up your MCP client in one step.
 | `detect_framework` | Best-effort detects your framework/CMS so the snippet is placed correctly. |
 | `get_instrumentation_guide` | The canonical event-instrumentation guide for your account. |
 | `verify_event_instrumented` | Confirms a conversion/microconversion event reached the backend (and validates it has no PII). |
-| **More than 40 read-only analytics tools** | Traffic, pages, conversions, audience, channels, funnels, bot detection and more — see the [MCP Server reference](/integrations/mcp-server#available-tools). |
+| `plan_install` | Validates an install plan (loader and every event) before any file is edited, and returns a `plan_id`. Reads only. |
+| `simulate_install` | Runs the calls of an approved, written install through the real tracker in a local sandbox (no network) and reports what would be stored or rejected. Simulated, not verified. |
+| `create_channel_rule`, `update_channel_rule`, `delete_channel_rule`, `import_channel_rules` | Draft channel rules. Need an API key with the `channel_rules:write` scope. They only write **drafts**, which change no traffic until someone switches them live in the dashboard. |
+| **52 read-only analytics tools** | Traffic, pages, conversions, audience, channels, funnels, bot detection and more — see the [MCP Server reference](/integrations/mcp-server#available-tools). |
 
 ---
 
 ## Privacy & safety
 
 - The package runs **locally** (inside Claude Desktop / Codex) and talks to the Sealmetrics API over HTTPS. **No analytics data is stored on your machine.**
-- The API key it uses is **read-only** and scoped to your account.
-- `provision_site` is the **only** tool that writes anything — and it only creates an account after you explicitly accept the Terms of Service. Everything else is read-only.
+- The API key it uses is scoped to your account. The welcome-email key is **read-only**.
+- `provision_site` creates an account only after you explicitly accept the Terms of Service. The channel-rule tools write **drafts** only, and only with a key that has the `channel_rules:write` scope. Everything else is read-only.
 - Sealmetrics is **cookieless and designed for GDPR** (self-assessed, not certified) — see [Security & Privacy](/security-privacy).
 
 ---

@@ -150,23 +150,9 @@ Set a content group for the page:
 />
 ```
 
-### Dynamic Content Groups
+The group is sent with every pageview of that page load, including client-side navigations. `SealMetricsScript` loads the tracker once (Next.js deduplicates the script by its `id`), so a `group` set on a single page is not re-applied when the user navigates to it client-side. Only the first page loaded sets the group.
 
-For dynamic routes, compute the group based on the current page:
-
-```tsx
-// app/products/[slug]/page.tsx
-import { SealMetricsScript } from '@sealmetrics/nextjs';
-
-export default function ProductPage() {
-  return (
-    <>
-      <SealMetricsScript accountId="YOUR_ACCOUNT_ID" group="product" />
-      {/* Page content */}
-    </>
-  );
-}
-```
+To group pages by route, use [Content Grouping](/platform/settings/tracking/content-grouping) URL rules in the dashboard, or the manual mode in [SPA support → Per-route grouping](/implementation/tracker/spa-support#per-route-grouping-advanced).
 
 ## API Reference
 
@@ -270,8 +256,8 @@ Full TypeScript support included. Import types as needed:
 ```tsx
 import type {
   SealMetricsConfig,
+  SealMetricsProps,
   EventProperties,
-  ProductItem,
 } from '@sealmetrics/nextjs';
 ```
 

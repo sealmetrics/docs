@@ -3,8 +3,8 @@ title: "Shared Dashboards"
 description: "Create public or password-protected shareable dashboards with share tokens, embed configs, allowed domains, and expiration dates"
 canonical_url: "https://docs.sealmetrics.com/api/shared-dashboards"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "098dda3740ad2efd9c85ede3b268651868361d6908160f7a674e6890c8d5cf67"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "b418a0a152f3dae9fc9479f28d5170eec7876eef4043cb528d47334f7513a9ec"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -25,7 +25,7 @@ If you're looking for ready-made client-facing reporting, use the [Data Studio c
 
 **Base path:** `/shared-dashboards`
 
-Required scope: `read` to list/get owned dashboards; `write` to create, update, delete, or configure embeds. The two `/public/{share_token}` endpoints are unauthenticated.
+Required scope: `read` to list/get owned dashboards; `write` to create, update, delete, or configure embeds. The two `/public/{share_token}` endpoints are unauthenticated. `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 
@@ -79,6 +79,8 @@ POST /shared-dashboards?account_id={account_id}
   "updated_at": null
 }
 ```
+
+`share_url` and `embed_url` are generated strings only. No hosted page serves them today: opening either URL does not render a dashboard. If you build your own page, the [public endpoints](#public-access-unauthenticated) return the dashboard's configuration for a `share_token` (not its analytics data); fetch the numbers server-side with the [Stats API](/api/stats).
 
 Returns `409` if the slug already exists for the account.
 
@@ -152,7 +154,7 @@ GET /shared-dashboards/{dashboard_id}/embed?account_id={account_id}
 }
 ```
 
-Returns `404` if no embed config exists yet.
+Returns `404` if no embed config exists yet. Like `embed_url`, the `embed_code` iframe points at a URL that no hosted page renders today; adapt it to your own page.
 
 ### Create or Update Embed Config
 

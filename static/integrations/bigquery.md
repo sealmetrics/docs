@@ -3,8 +3,8 @@ title: "BigQuery"
 description: "Connect Sealmetrics to Google BigQuery to export your analytics data for advanced SQL analysis, custom reporting, and data warehousing."
 canonical_url: "https://docs.sealmetrics.com/integrations/bigquery"
 lang: "en"
-date_generated: "2026-10-27T18:24:53.429Z"
-source_hash: "37cbccdff7e9cfdafb5ca75e2124dcf4e687c514f00930b6175877409ab29a05"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "f28774c843a17b754f2eefbb17f387f6e79432c1fe579208acf6f0780bbbebab"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -226,7 +226,7 @@ Unified daily traffic broken down by source, geo, and device.
 
 ### Hourly Traffic (`fact_traffic_hourly`)
 
-Optional intraday granularity (opt-in). Same dimensions as `fact_traffic_daily` plus an `hour` column (0–23). This table has a 90-day partition expiration.
+Optional intraday granularity (opt-in). Fewer dimensions than `fact_traffic_daily`: `utm_source`, `utm_medium`, `channel_group`, `country`, `device_type`, `browser`, `os` and `day_of_week`, plus an `hour` column (0–23). It has no `utm_campaign`, `utm_term` or `utm_content`. Same metrics as `fact_traffic_daily`. This table has a 90-day partition expiration.
 
 ### Pages (`fact_pages`)
 
@@ -272,6 +272,8 @@ Conversion events with full attribution and revenue data.
 |--------|------|-------------|
 | `account_id` | STRING | Sealmetrics account ID |
 | `date` | DATE | Aggregation day (partition key) |
+| `timestamp_utc` | TIMESTAMP | Exact event time in UTC (NULL for older events) |
+| `hour` | INT64 | Hour of the event in the account timezone (0–23) |
 | `conversion_type` | STRING | Conversion label |
 | `utm_source` | STRING | Attributed source |
 | `utm_medium` | STRING | Attributed medium |
@@ -284,7 +286,6 @@ Conversion events with full attribution and revenue data.
 | `browser` | STRING | Browser name |
 | `os` | STRING | Operating system |
 | `landing_page` | STRING | Landing page path |
-| `click_id` | STRING | Ad-platform click ID (gclid, fbclid, …) |
 | `count` | INT64 | Conversion count |
 | `amount` | NUMERIC | Per-conversion value |
 | `revenue` | NUMERIC | Total revenue |
@@ -298,6 +299,8 @@ Lightweight engagement events (form fills, clicks, etc.).
 |--------|------|-------------|
 | `account_id` | STRING | Sealmetrics account ID |
 | `date` | DATE | Aggregation day (partition key) |
+| `timestamp_utc` | TIMESTAMP | Exact event time in UTC (NULL for older events) |
+| `hour` | INT64 | Hour of the event in the account timezone (0–23) |
 | `conversion_type` | STRING | Event type |
 | `utm_source` | STRING | UTM source |
 | `utm_medium` | STRING | UTM medium |
@@ -385,7 +388,7 @@ LIMIT 20
 
 ### Missing Data
 
-- **Data freshness.** Sealmetrics runs an incremental sync **every day at 02:00 UTC** (with hourly incremental syncs at `:05` past the hour for accounts on higher-frequency plans). New rows should appear within ~1 hour of the sync starting. If you don't see recent data:
+- **Data freshness.** Sealmetrics runs an incremental sync **every day at 02:00 UTC** (or every hour at `:05` past the hour if the integration's **Sync Frequency** is set to **Hourly**). New rows should appear within ~1 hour of the sync starting. If you don't see recent data:
   - Query the `v_sync_status` view in your dataset for a per-table freshness readout (see [Monitoring freshness](#monitoring-freshness) below).
   - Check the sync logs in **Settings → Integrations → BigQuery** — a sync in state `partial` means at least one table was skipped this pass (usually because BigQuery's streaming buffer was still holding rows; the next sync picks it up).
 - **Multi-site datasets.** If you have several Sealmetrics sites pointing at the same GCP project + dataset, they share the physical `fact_*` tables. A DELETE + INSERT sync for one site can be delayed by BigQuery's streaming buffer if another site inserted rows in the last 30–90 min. Sealmetrics handles this automatically (see [Multi-site datasets](#multi-site-datasets)), but the effect for you is that a sync may be classified `partial` and finish on the next pass.

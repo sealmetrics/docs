@@ -3,8 +3,8 @@ title: "IP Allowlist API"
 description: "Restrict API and dashboard access to allowed IPs or CIDR ranges, with bulk import/export and audit logging (Enterprise plans)"
 canonical_url: "https://docs.sealmetrics.com/api/ip-allowlist"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "33167c17cfc7aefd13a5273419b8452d2078744d0dfa55ce4e36d3cd1dced7a0"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "955c91d288160310be2682849e0fd30f7d54271ab9ec3a69b60f26f0fe511943"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -34,6 +34,9 @@ IP Allowlist provides:
 
 **Note:**
 IP Allowlist is available on Enterprise plans only.
+
+**Note:**
+Every `/ip-allowlist` endpoint requires the `read` scope, and changes require the `write` scope. Both come only with a dashboard session token (JWT), sent as `Authorization: Bearer <token>`. API keys carry `stats:read`, not `read`, so an API key gets `403 Forbidden` here.
 
 ---
 
@@ -249,34 +252,33 @@ DELETE /ip-allowlist/patterns/{pattern_id}?account_id={account_id}
 POST /ip-allowlist/patterns/bulk?account_id={account_id}
 ```
 
+Up to 100 patterns per request. Each item takes the same fields as [Add Pattern](#add-pattern).
+
 **Request Body:**
 
 ```json
 {
   "patterns": [
-    {"pattern": "203.0.113.0/24", "description": "Office A"},
-    {"pattern": "198.51.100.0/24", "description": "Office B"},
+    {"pattern": "203.0.113.0/24", "pattern_type": "cidr", "description": "Office A"},
+    {"pattern": "198.51.100.0/24", "pattern_type": "cidr", "description": "Office B"},
     {"pattern": "192.0.2.50", "description": "VPN endpoint"}
   ]
 }
 ```
 
-**Response:**
+**Response (201 Created):**
 
 ```json
 {
   "data": {
-    "created": 3,
-    "skipped": 0,
-    "errors": [],
-    "patterns": [
-      {"id": 4, "pattern": "203.0.113.0/24"},
-      {"id": 5, "pattern": "198.51.100.0/24"},
-      {"id": 6, "pattern": "192.0.2.50"}
-    ]
+    "success_count": 3,
+    "error_count": 0,
+    "errors": []
   }
 }
 ```
+
+`errors` lists each pattern that could not be created with its error message. The created patterns are not returned; call [List Patterns](#list-patterns) to get their IDs.
 
 ### Delete Multiple Patterns
 
@@ -297,8 +299,9 @@ POST /ip-allowlist/patterns/bulk-delete?account_id={account_id}
 ```json
 {
   "data": {
-    "deleted": 3,
-    "message": "Patterns deleted successfully"
+    "success_count": 3,
+    "error_count": 0,
+    "errors": []
   }
 }
 ```
@@ -307,27 +310,25 @@ POST /ip-allowlist/patterns/bulk-delete?account_id={account_id}
 
 ## Import/Export
 
+Import and export use plain text, one pattern per line in the format `pattern|type|label`. Lines starting with `#` are comments.
+
 ### Export Patterns
 
 ```http
 GET /ip-allowlist/export?account_id={account_id}
 ```
 
-Export all patterns as JSON for backup or transfer.
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `include_inactive` | boolean | `false` | Include inactive patterns |
 
 **Response:**
 
 ```json
 {
   "data": {
-    "exported_at": "2025-01-10T15:00:00Z",
-    "account_id": "my-site",
-    "active_patterns_count": 5,
-    "patterns": [
-      {"pattern": "203.0.113.0/24", "description": "Office A", "is_active": true},
-      {"pattern": "198.51.100.0/24", "description": "Office B", "is_active": true},
-      {"pattern": "192.0.2.50", "description": "VPN", "is_active": true}
-    ]
+    "text": "# Sealmetrics IP Allowlist Export\n# Account: my-site\n# Exported: 2025-01-10T15:00:00+00:00\n# Format: pattern|type|label\n\n203.0.113.0/24|cidr|Office A\n198.51.100.0/24|cidr|Office B\n192.0.2.50|ip|VPN",
+    "count": 3
   }
 }
 ```
@@ -338,34 +339,34 @@ Export all patterns as JSON for backup or transfer.
 POST /ip-allowlist/import?account_id={account_id}
 ```
 
-Import patterns from a previous export.
+Adds the patterns in `text` to the existing allowlist. Existing patterns are never deleted.
 
 **Request Body:**
 
 ```json
 {
-  "patterns": [
-    {"pattern": "203.0.113.0/24", "description": "Office A", "is_active": true},
-    {"pattern": "198.51.100.0/24", "description": "Office B", "is_active": true}
-  ],
-  "mode": "merge"
+  "text": "203.0.113.0/24|cidr|Office A\n198.51.100.0/24|cidr|Office B\n192.0.2.50",
+  "default_pattern_type": "ip",
+  "label_prefix": "Import",
+  "skip_duplicates": true
 }
 ```
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `patterns` | array | Patterns to import |
-| `mode` | enum | `merge` (add new) or `replace` (delete existing first) |
+| `text` | string | Required. Patterns, one per line (max 50,000 characters) |
+| `default_pattern_type` | enum | Type for lines without one: `ip` (default), `cidr`, `regex` |
+| `label_prefix` | string | Prefix for auto-generated labels on lines without a label |
+| `skip_duplicates` | boolean | Skip patterns that already exist instead of reporting an error (default `true`) |
 
 **Response:**
 
 ```json
 {
   "data": {
-    "imported": 2,
-    "skipped": 0,
-    "errors": [],
-    "mode": "merge"
+    "success_count": 3,
+    "error_count": 0,
+    "errors": []
   }
 }
 ```
@@ -396,12 +397,20 @@ Test if an IP would be allowed.
 {
   "data": {
     "ip_address": "203.0.113.50",
-    "allowed": true,
+    "is_allowed": true,
     "matched_pattern": {
       "id": 1,
+      "account_id": "my-site",
       "pattern": "203.0.113.0/24",
-      "description": "Office network"
-    }
+      "pattern_type": "cidr",
+      "label": "Office network",
+      "description": "Office network",
+      "is_active": true,
+      "created_by": 42,
+      "created_at": "2025-01-01T10:00:00Z",
+      "updated_at": "2025-01-10T14:30:00Z"
+    },
+    "allowlist_enabled": true
   }
 }
 ```
@@ -412,11 +421,14 @@ Test if an IP would be allowed.
 {
   "data": {
     "ip_address": "198.51.100.99",
-    "allowed": false,
-    "matched_pattern": null
+    "is_allowed": false,
+    "matched_pattern": null,
+    "allowlist_enabled": true
   }
 }
 ```
+
+`matched_pattern` is also `null` when the allowlist is disabled.
 
 ### Check Current IP
 
@@ -424,24 +436,7 @@ Test if an IP would be allowed.
 GET /ip-allowlist/check-current?account_id={account_id}
 ```
 
-Check if your current IP is allowed.
-
-**Response:**
-
-```json
-{
-  "data": {
-    "your_ip": "203.0.113.50",
-    "allowed": true,
-    "matched_pattern": {
-      "id": 1,
-      "pattern": "203.0.113.0/24",
-      "description": "Office network"
-    },
-    "warning": null
-  }
-}
-```
+Check if the IP you are calling from is allowed. Same response as [Check IP Address](#check-ip-address), with your IP in `ip_address`.
 
 **Tip:**
 
@@ -455,56 +450,43 @@ Check if your current IP is allowed.
 GET /ip-allowlist/audit?account_id={account_id}
 ```
 
-View access attempts and configuration changes.
+View access attempts checked against the allowlist. Configuration changes are not listed here.
 
 **Query Parameters:**
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `page` | integer | `1` | Page number |
-| `page_size` | integer | `50` | Items per page |
-| `event_type` | enum | - | Filter: `access_denied`, `access_granted`, `config_changed` |
-| `date_from` | date | - | Start date (YYYY-MM-DD) |
-| `date_to` | date | - | End date (YYYY-MM-DD) |
+| `denied_only` | boolean | `false` | Show only denied attempts |
+| `limit` | integer | `100` | Number of results (max 1000) |
+| `offset` | integer | `0` | Offset for pagination |
 
 **Response:**
 
 ```json
 {
   "data": {
-    "events": [
+    "attempts": [
       {
         "id": 1234,
-        "event_type": "access_denied",
+        "account_id": "my-site",
+        "user_id": 42,
+        "user_email": "analyst@company.com",
         "ip_address": "198.51.100.99",
-        "user_agent": "Python/3.9 requests/2.28.0",
-        "endpoint": "/api/v1/stats/overview",
-        "timestamp": "2025-01-10T14:35:00Z"
-      },
-      {
-        "id": 1233,
-        "event_type": "config_changed",
-        "action": "pattern_added",
-        "details": {"pattern": "203.0.113.0/24"},
-        "user_email": "admin@company.com",
-        "ip_address": "203.0.113.50",
-        "timestamp": "2025-01-10T14:30:00Z"
+        "auth_type": "api_key",
+        "access_granted": false,
+        "matched_pattern_id": null,
+        "matched_pattern": null,
+        "user_agent": "python-requests/2.31.0",
+        "created_at": "2025-01-10T14:35:00Z"
       }
     ],
     "total": 156,
-    "page": 1,
-    "page_size": 50
+    "denied_count": 12
   }
 }
 ```
 
-### Event Types
-
-| Type | Description |
-|------|-------------|
-| `access_granted` | Request from allowed IP |
-| `access_denied` | Request from non-allowed IP |
-| `config_changed` | Settings or patterns modified |
+`auth_type` is `jwt` or `api_key`.
 
 ---
 
@@ -515,46 +497,41 @@ View access attempts and configuration changes.
 ```python
 import requests
 
-API_KEY = "sm_your_api_key"
+TOKEN = "<dashboard_jwt>"
 BASE_URL = "https://my.sealmetrics.com/api/v1"
 ACCOUNT_ID = "my-site"
+HEADERS = {"Authorization": f"Bearer {TOKEN}"}
 
-def setup_ip_allowlist(office_ips, vpn_ips):
-    """Configure IP allowlist with office and VPN IPs."""
+def setup_ip_allowlist(office_cidrs, vpn_ips):
+    """Configure IP allowlist with office ranges and VPN IPs."""
 
-    # First, check current IP is in the list
-    current_response = requests.get(
+    # First, check whether the current IP is covered
+    current = requests.get(
         f"{BASE_URL}/ip-allowlist/check-current",
-        headers={"X-API-Key": API_KEY},
+        headers=HEADERS,
         params={"account_id": ACCOUNT_ID}
-    )
-    current_ip = current_response.json()["data"]["your_ip"]
+    ).json()["data"]
 
-    # Build patterns list
-    patterns = []
-
-    for ip in office_ips:
-        patterns.append({"pattern": ip, "description": "Office"})
-
-    for ip in vpn_ips:
-        patterns.append({"pattern": ip, "description": "VPN"})
+    patterns = [{"pattern": c, "pattern_type": "cidr", "description": "Office"} for c in office_cidrs]
+    patterns += [{"pattern": ip, "pattern_type": "ip", "description": "VPN"} for ip in vpn_ips]
 
     # Add current IP if not covered
-    if not current_response.json()["data"]["allowed"]:
-        patterns.append({"pattern": current_ip, "description": "Admin IP"})
+    if not current["is_allowed"]:
+        patterns.append({"pattern": current["ip_address"], "pattern_type": "ip", "description": "Admin IP"})
 
     # Bulk add patterns
-    requests.post(
+    result = requests.post(
         f"{BASE_URL}/ip-allowlist/patterns/bulk",
-        headers={"X-API-Key": API_KEY},
+        headers=HEADERS,
         params={"account_id": ACCOUNT_ID},
         json={"patterns": patterns}
-    )
+    ).json()["data"]
+    print(f"Created {result['success_count']} patterns, {result['error_count']} errors")
 
     # Enable for API only (safer)
     requests.put(
         f"{BASE_URL}/ip-allowlist/settings",
-        headers={"X-API-Key": API_KEY},
+        headers=HEADERS,
         params={"account_id": ACCOUNT_ID},
         json={
             "is_enabled": True,
@@ -563,11 +540,9 @@ def setup_ip_allowlist(office_ips, vpn_ips):
         }
     )
 
-    print(f"IP allowlist configured with {len(patterns)} patterns")
-
 # Usage
 setup_ip_allowlist(
-    office_ips=["203.0.113.0/24", "198.51.100.0/24"],
+    office_cidrs=["203.0.113.0/24", "198.51.100.0/24"],
     vpn_ips=["192.0.2.10", "192.0.2.11"]
 )
 ```
@@ -575,15 +550,11 @@ setup_ip_allowlist(
 ### JavaScript - Monitor Denied Access
 
 ```javascript
-async function getRecentDeniedAccess(hours = 24) {
-  const dateFrom = new Date(Date.now() - hours * 60 * 60 * 1000)
-    .toISOString()
-    .split('T')[0];
-
+async function getDeniedAccess(limit = 500) {
   const response = await fetch(
-    `${BASE_URL}/ip-allowlist/audit?account_id=${ACCOUNT_ID}&event_type=access_denied&date_from=${dateFrom}`,
+    `${BASE_URL}/ip-allowlist/audit?account_id=${ACCOUNT_ID}&denied_only=true&limit=${limit}`,
     {
-      headers: { 'X-API-Key': API_KEY }
+      headers: { Authorization: `Bearer ${TOKEN}` }
     }
   );
 
@@ -591,8 +562,8 @@ async function getRecentDeniedAccess(hours = 24) {
 
   // Group by IP
   const byIp = {};
-  for (const event of data.events) {
-    byIp[event.ip_address] = (byIp[event.ip_address] || 0) + 1;
+  for (const attempt of data.attempts) {
+    byIp[attempt.ip_address] = (byIp[attempt.ip_address] || 0) + 1;
   }
 
   console.log('Denied access attempts by IP:');
@@ -607,51 +578,48 @@ async function getRecentDeniedAccess(hours = 24) {
 ### Backup and Restore
 
 ```python
-import json
-
 def backup_allowlist(output_file):
-    """Export allowlist to file."""
-    response = requests.get(
+    """Export allowlist to a text file."""
+    data = requests.get(
         f"{BASE_URL}/ip-allowlist/export",
-        headers={"X-API-Key": API_KEY},
-        params={"account_id": ACCOUNT_ID}
-    )
+        headers=HEADERS,
+        params={"account_id": ACCOUNT_ID, "include_inactive": True}
+    ).json()["data"]
 
     with open(output_file, "w") as f:
-        json.dump(response.json()["data"], f, indent=2)
+        f.write(data["text"])
 
-    print(f"Exported {response.json()['data']['active_patterns_count']} patterns")
+    print(f"Exported {data['count']} patterns")
 
-def restore_allowlist(input_file, mode="merge"):
-    """Import allowlist from file."""
+def restore_allowlist(input_file):
+    """Import allowlist from a text file (adds to existing patterns)."""
     with open(input_file) as f:
-        data = json.load(f)
+        text = f.read()
 
-    response = requests.post(
+    result = requests.post(
         f"{BASE_URL}/ip-allowlist/import",
-        headers={"X-API-Key": API_KEY},
+        headers=HEADERS,
         params={"account_id": ACCOUNT_ID},
-        json={
-            "patterns": data["patterns"],
-            "mode": mode
-        }
-    )
+        json={"text": text, "skip_duplicates": True}
+    ).json()["data"]
 
-    result = response.json()["data"]
-    print(f"Imported: {result['imported']}, Skipped: {result['skipped']}")
+    print(f"Imported: {result['success_count']}, Errors: {result['error_count']}")
 ```
 
 ---
 
 ## Error Codes
 
-| HTTP Code | Error | Description |
+Errors use the standard [error envelope](/api/errors); the reason is in `error.message`.
+
+| HTTP Code | `error.code` | Description |
 |-----------|-------|-------------|
-| 400 | `invalid_pattern` | IP or CIDR format is invalid |
-| 400 | `duplicate_pattern` | Pattern already exists |
-| 403 | `ip_not_allowed` | Your IP is not in the allowlist |
-| 404 | `pattern_not_found` | Pattern ID not found |
-| 409 | `would_lock_out` | Operation would lock out all users |
+| 403 | `forbidden` | Missing scope (for example an API key) or no access to the account |
+| 404 | `not_found` | Pattern ID not found |
+| 409 | `conflict` | The pattern already exists |
+| 422 | `validation_error` | Invalid IP, CIDR or regex for the declared `pattern_type` |
+
+At login, a user whose IP is blocked by the allowlist of every one of their sites gets `403` with `error.code: "IP_NOT_ALLOWED"`.
 
 ---
 
@@ -667,7 +635,7 @@ Before enabling, verify your current IP is covered:
 
 ```bash
 curl "https://my.sealmetrics.com/api/v1/ip-allowlist/check-current?account_id=my-site" \
-  -H "X-API-Key: sm_your_api_key"
+  -H "Authorization: Bearer <dashboard_jwt>"
 ```
 
 ### 3. Use CIDR for Office Networks

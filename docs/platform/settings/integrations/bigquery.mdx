@@ -199,6 +199,8 @@ Partitioned by `date`; clustered by `account_id`, `utm_source`, `country`.
 | `synced_at` | TIMESTAMP | When the row was synced |
 | `account_id` | STRING | Sealmetrics account (site) ID |
 | `date` | DATE | Day of the conversion |
+| `timestamp_utc` | TIMESTAMP | Exact event time in UTC (NULL for older events) |
+| `hour` | INT64 | Hour of the event in the account timezone (0–23) |
 | `conversion_type` | STRING | Conversion type/label |
 | `utm_source` | STRING | Attributed source |
 | `utm_medium` | STRING | Attributed medium |
@@ -211,7 +213,6 @@ Partitioned by `date`; clustered by `account_id`, `utm_source`, `country`.
 | `browser` | STRING | Browser name |
 | `os` | STRING | Operating system |
 | `landing_page` | STRING | Landing page path |
-| `click_id` | STRING | Ad platform click ID (gclid, fbclid, etc.) |
 | `count` | INT64 | Number of conversions |
 | `amount` | NUMERIC | Per-conversion value |
 | `revenue` | NUMERIC | Total revenue |

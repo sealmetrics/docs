@@ -29,6 +29,10 @@ Segments allow you to:
 
 **Base path:** `/segments`
 
+:::note Authentication
+The `/segments` endpoints require the `read` scope (reads) or the `write` scope (changes). Both come only with a dashboard session token (JWT), sent as `Authorization: Bearer <token>`. API keys carry `stats:read`, not `read`, so an API key gets `403 Forbidden` on `/segments`. An API key can still **apply** a segment to a stats endpoint with the `segment` parameter.
+:::
+
 ---
 
 ## Segment Structure
@@ -191,7 +195,7 @@ Get all segments for an account.
   "success": true,
   "data": [
     {
-      "id": "seg_system_organic",
+      "id": "sys_organic-search",
       "name": "organic-search",
       "display_name": "Organic Search",
       "description": "Visitors from organic search results",
@@ -264,7 +268,7 @@ POST /segments?account_id={account_id}
 
 Create a new segment.
 
-**Required scope:** `editor` or higher
+**Required:** `write` scope and the `editor` role or higher
 
 **Request Body:**
 
@@ -376,11 +380,13 @@ Sealmetrics includes built-in segments for common patterns:
 | `all-traffic` | All Traffic | No filters |
 | `organic-search` | Organic Search | `utm_medium = organic` |
 | `paid-search` | Paid Search | `utm_medium = cpc` |
-| `social` | Social Media | `channel = Social` |
+| `social` | Social Media | `channel in [Organic Social, Paid Social]` |
 | `direct` | Direct Traffic | `channel = Direct` |
 | `referral` | Referral Traffic | `channel = Referral` |
 | `mobile` | Mobile Users | `device_type = mobile` |
 | `desktop` | Desktop Users | `device_type = desktop` |
+
+System segment IDs are `sys_` + the name (for example `sys_organic-search`). Channel values are the [default channel names](/reports/sources#default-channels).
 
 System segments:
 - Cannot be modified or deleted
@@ -391,7 +397,7 @@ System segments:
 
 ## Using Segments in Stats Endpoints
 
-Apply a segment to any stats endpoint with the `segment` parameter:
+Apply a segment with the `segment` parameter. It is accepted by `/stats/pages`, `/stats/landing-pages`, `/stats/sources`, `/stats/mediums`, `/stats/campaigns`, `/stats/terms`, `/stats/contents`, `/stats/referrers`, `/stats/channels`, `/stats/geo/countries`, `/stats/conversions` and `/stats/microconversions`. `/stats/overview` does not take `segment`:
 
 ```http
 GET /stats/pages?site_id=my-site&segment=paid-spain
@@ -399,7 +405,7 @@ GET /stats/pages?site_id=my-site&segment=paid-spain
 
 You can reference segments by:
 - **Name:** `segment=paid-spain`
-- **ID:** `segment=seg_abc123`
+- **ID:** `segment=seg_abc123`, or `segment=sys_organic-search` for a system segment
 
 ### Combining Segment with Explicit Filters
 
@@ -418,7 +424,7 @@ The segment filters are applied first, then explicit parameters are added (AND l
 | HTTP | Error Code | Description |
 |------|------------|-------------|
 | 403 | `forbidden` | Editor permission required |
-| 403 | `cannot_modify_system` | System segments cannot be modified |
+| 403 | `forbidden` | System segments cannot be modified or deleted |
 | 404 | `not_found` | Segment not found |
 | 409 | `conflict` | Segment name already exists |
 
@@ -431,7 +437,8 @@ The segment filters are applied first, then explicit parameters are added (AND l
 ```python
 import requests
 
-API_KEY = "sm_your_api_key"
+TOKEN = "<dashboard_jwt>"      # /segments needs a JWT
+API_KEY = "sm_your_api_key"     # stats endpoints accept an API key
 BASE_URL = "https://my.sealmetrics.com/api/v1"
 ACCOUNT_ID = "my-site"
 
@@ -439,7 +446,7 @@ def create_segment(name, display_name, conditions, color=None):
     """Create a new segment."""
     response = requests.post(
         f"{BASE_URL}/segments",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={"account_id": ACCOUNT_ID},
         json={
             "name": name,
@@ -452,10 +459,10 @@ def create_segment(name, display_name, conditions, color=None):
     return response.json()["data"]
 
 
-def get_stats_with_segment(segment_name, period="30d"):
-    """Get stats using a saved segment."""
+def get_mediums_with_segment(segment_name, period="30d"):
+    """Get traffic by medium using a saved segment."""
     response = requests.get(
-        f"{BASE_URL}/stats/overview",
+        f"{BASE_URL}/stats/mediums",
         headers={"X-API-Key": API_KEY},
         params={
             "site_id": ACCOUNT_ID,
@@ -480,15 +487,15 @@ segment = create_segment(
 print(f"Created segment: {segment['id']}")
 
 # Use the segment
-stats = get_stats_with_segment("eu-converters", "7d")
-print(f"Conversions: {stats['conversions']}")
-print(f"Revenue: €{stats['revenue']}")
+for row in get_mediums_with_segment("eu-converters", "7d"):
+    print(f"{row['utm_medium']}: {row['conversions']} conversions, €{row['revenue']}")
 ```
 
 ### JavaScript - List and Apply Segments
 
 ```javascript
-const API_KEY = 'sm_your_api_key';
+const TOKEN = '<dashboard_jwt>';    // /segments needs a JWT
+const API_KEY = 'sm_your_api_key'; // stats endpoints accept an API key
 const BASE_URL = 'https://my.sealmetrics.com/api/v1';
 const ACCOUNT_ID = 'my-site';
 
@@ -499,7 +506,7 @@ async function listSegments(includeSystem = true) {
   });
 
   const response = await fetch(`${BASE_URL}/segments?${params}`, {
-    headers: { 'X-API-Key': API_KEY }
+    headers: { Authorization: `Bearer ${TOKEN}` }
   });
 
   const { data } = await response.json();
@@ -514,19 +521,24 @@ async function getStatsForAllSegments(period = '30d') {
     const params = new URLSearchParams({
       site_id: ACCOUNT_ID,
       period,
-      segment: segment.name
+      segment: segment.id,
+      page_size: 1000
     });
 
-    const response = await fetch(`${BASE_URL}/stats/overview?${params}`, {
+    // /stats/overview ignores segments, so total the per-medium rows
+    const response = await fetch(`${BASE_URL}/stats/mediums?${params}`, {
       headers: { 'X-API-Key': API_KEY }
     });
 
     const { data } = await response.json();
-    results[segment.display_name] = {
-      entrances: data.entrances,
-      conversions: data.conversions,
-      revenue: data.revenue
-    };
+    results[segment.display_name] = data.reduce(
+      (acc, row) => ({
+        entrances: acc.entrances + row.entrances,
+        conversions: acc.conversions + row.conversions,
+        revenue: acc.revenue + row.revenue
+      }),
+      { entrances: 0, conversions: 0, revenue: 0 }
+    );
   }
 
   return results;

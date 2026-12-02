@@ -3,8 +3,8 @@ title: "Provisioning (headless signup)"
 description: "Create a free-tier Sealmetrics account from code with POST /provision — no card, no dashboard login, no browser. Built for AI agents and installers."
 canonical_url: "https://docs.sealmetrics.com/api/provision"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "055f365d1678477050d8423de80dc30cfa6308a502ce36ffc779db92846231b8"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "a4e23fa8933d84c33b60c7304b2e9e2bdd8ebc868fed2193acca2e40843273be"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -99,9 +99,11 @@ A provisioned account starts on the free tier with **1,000,000 events total** �
 | Status | `error.code` | `error.message` / meaning |
 |---|---|---|
 | `400` | `bad_request` | `accept_terms` was not `true`. |
-| `400` | `invalid_input` | A field failed validation — see `error.message`. |
+| `400` | `corporate_email_required` | The email belongs to a free or disposable mail provider (Gmail, Outlook, Yahoo…). Use a work email. |
+| `400` | `invalid_input` | A field was rejected by the provisioning checks (for example the domain) — see `error.message`. |
 | `401` | `unauthorized` | Message is `provision_key_required` (header missing) or `invalid_provision_key` (unknown or deactivated key). |
 | `409` | `provision_unavailable` | The account could not be created with those details. **Deliberately ambiguous**: it does not confirm whether the email is already registered. If a matching account exists, its owner is notified by email. Tell the user to log in and add a site from the dashboard. |
+| `422` | `validation_error` | The body does not match the schema (missing field, wrong type, malformed email). `error.detail` lists the fields. |
 | `429` | `rate_limit_exceeded` | Rate-limited per IP *and* per provision key. Honour `Retry-After`. |
 | `503` | `service_unavailable` | Message is `provisioning_disabled` — headless provisioning is switched off globally. Not retryable on a short timescale. |
 

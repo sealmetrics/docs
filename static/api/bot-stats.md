@@ -3,8 +3,8 @@ title: "Bot Stats"
 description: "Inspect bot detection signals — suspicion score distribution, top flag reasons, daily trends, and drill-down into suspicious sessions"
 canonical_url: "https://docs.sealmetrics.com/api/bot-stats"
 lang: "en"
-date_generated: "2026-08-10T18:27:20.920Z"
-source_hash: "d13916958f118cf4b094d1eee32618accfde2287589afdb1bd5a20d52f73172e"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "db3945c9e37287787a2c4fe11685db8afbc8b7bfe3b7dafedd35c68d72043593"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Inspect the bot detection signals emitted by the tracker. The scoring engine ass
 
 **Base path:** `/bot-stats`
 
-Required scope: `read`.
+Required scope: `read`. It comes only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` on `/bot-stats`.
 
 **Info:**
 The hits log is retained for 1 day (ClickHouse TTL). The `suspicious-sessions` endpoint additionally limits queries to the last 7 days for performance.
@@ -110,13 +110,14 @@ Drill into sessions whose maximum score exceeds a threshold. Returns up to `limi
     {
       "session_id": "ses_a1b2c3",
       "max_score": 87,
-      "flags": ["headless_user_agent", "missing_accept_language"],
+      "flags": ["known_bot_pattern", "missing_accept_language"],
       "hit_count": 14,
       "first_seen": "2025-01-28T09:32:11.000Z",
       "last_seen": "2025-01-28T09:41:55.000Z",
-      "user_agent": "Mozilla/5.0 (...) HeadlessChrome/...",
       "country": "ES"
     }
   ]
 }
 ```
+
+`flags` uses the values from the flags table above. The response carries no user agent: the raw user agent is not stored.

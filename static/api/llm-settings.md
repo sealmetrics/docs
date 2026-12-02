@@ -3,8 +3,8 @@ title: "LLM Settings (BYOK)"
 description: "Manage per-user Bring-Your-Own-Key LLM configs for LENS AI — store, test, and set default keys for OpenAI, Anthropic, Gemini, or DeepSeek"
 canonical_url: "https://docs.sealmetrics.com/api/llm-settings"
 lang: "en"
-date_generated: "2026-10-08T07:32:59.156Z"
-source_hash: "58564c77185cd6b8dbc5078f6e0d1b2215e9629955e2b80ee2c5d070b45ad269"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "ae193481c49b59a95e8659a1b6d924dfbb277d54c6ed0e68a25193c27f09b370"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Manage the current user's LLM provider configuration for LENS AI. Two kinds of p
 
 **Base path:** `/users/me/llm-settings`
 
-Required scope: `read` for listing, `write` for create/update/delete/test/set-default.
+Required scope: `read` for listing, `write` for create/update/delete/test/set-default. `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 **Info:**
 Stored API keys are never echoed back. Responses include `api_key_configured` (boolean) and `api_key_last_4` (last 4 chars) only.
@@ -47,9 +47,9 @@ No auth scope required beyond a valid session. Returns the BYOK-capable provider
       "requires_api_key": false,
       "requires_plan_upgrade": false,
       "default_models": {
-        "simple": "gpt-oss-120b",
-        "complex": "gpt-oss-120b",
-        "critical": "gpt-oss-120b"
+        "simple": "<model id>",
+        "complex": "<model id>",
+        "critical": "<model id>"
       },
       "documentation_url": null
     },
@@ -60,9 +60,9 @@ No auth scope required beyond a valid session. Returns the BYOK-capable provider
       "requires_api_key": true,
       "requires_plan_upgrade": false,
       "default_models": {
-        "simple": "claude-haiku-5-5",
-        "complex": "claude-sonnet-5-5",
-        "critical": "claude-opus-5-5"
+        "simple": "<model id>",
+        "complex": "<model id>",
+        "critical": "<model id>"
       },
       "documentation_url": "https://docs.anthropic.com/"
     }
@@ -71,7 +71,12 @@ No auth scope required beyond a valid session. Returns the BYOK-capable provider
 }
 ```
 
-`requires_plan_upgrade` is `true` on `seal_ai` when the user's plan does not include Seal AI (it drives the upgrade badge in the settings UI). Each provider exposes **three default models** — one per rule-complexity tier (`simple` / `complex` / `critical`) — which you can override per-config with the fields below.
+`requires_plan_upgrade` is `true` on `seal_ai` when the user's plan does not include Seal AI (it drives the upgrade badge in the settings UI).
+
+The response is the provider catalogue. Each provider lists one model per rule-complexity tier (`simple` / `complex` / `critical`) in `default_models`; read the ids from the response rather than hard-coding them, because they change as providers ship new models. You choose the model per tier with the override fields below.
+
+- **Seal AI:** the live model is `gpt-oss-120b`, an Apache-2.0 open-weights model served on Scaleway in Paris with zero prompt retention; prompts never reach OpenAI (see [model selection](/lens/seal-ai/model-selection)). The id shown in the catalogue's `default_models` may lag behind and is not a reliable indicator of the live model.
+- **Anthropic:** we recommend the Claude 5.5 family per tier (`claude-haiku-5-5` for `simple`, `claude-sonnet-5-5` for `complex`, `claude-opus-5-5` for `critical`). Set them explicitly with `model_simple` / `model_complex` / `model_critical`; the catalogue's defaults may still name older models.
 
 ---
 

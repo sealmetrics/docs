@@ -3,8 +3,8 @@ title: "Getting Started with LENS"
 description: "Set up LENS AI and start receiving intelligent insights about your analytics data."
 canonical_url: "https://docs.sealmetrics.com/lens/getting-started"
 lang: "en"
-date_generated: "2026-10-08T07:32:59.156Z"
-source_hash: "49f15ac73ec6e00bb2ecdcd2611923fef79511d31d19a60845752b47dc6b6e01"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "a77b9d4e307de9013cf7c3431e700781b374e934bced72718002f1947d6b6228"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -50,15 +50,17 @@ flowchart LR
     B --> BP["Anthropic, OpenAI, DeepSeek or Google Gemini, paid to your provider directly"]
 ```
 
-**Supported providers** (LENS picks the model automatically based on task complexity):
+**Supported providers.** Each BYOK provider has three model fields (Simple, Complex, Critical). The chat always uses the **Complex** model:
 
-| Provider | Simple tasks | Complex / critical tasks |
-|----------|--------------|--------------------------|
-| **Seal AI Private** (platform) | Managed for you | Managed for you |
-| Anthropic (BYOK) | `claude-haiku-5-5` | `claude-sonnet-5-5` / `claude-opus-5-5` |
-| OpenAI (BYOK) | `gpt-4o-mini` | `gpt-4o` |
-| DeepSeek (BYOK) | `deepseek-chat` | `deepseek-chat` |
-| Google Gemini (BYOK) | `gemini-2.5-flash` | `gemini-2.5-pro` |
+| Provider | Complex model (used by the chat) |
+|----------|----------------------------------|
+| **Seal AI Private** (platform) | Managed for you |
+| Anthropic (BYOK) | Recommended: `claude-sonnet-5-5` (enter it in the Complex field) |
+| OpenAI (BYOK) | `gpt-4o` (default) |
+| DeepSeek (BYOK) | `deepseek-chat` (default) |
+| Google Gemini (BYOK) | `gemini-2.5-flash` (default) |
+
+For Anthropic, set the model yourself: a blank Complex field falls back to a model Anthropic has retired. See [LLM Providers](/platform/settings/llm#step-4-configure-model-overrides-optional).
 
 Mark one provider as your default and save.
 

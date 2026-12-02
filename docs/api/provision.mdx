@@ -101,9 +101,11 @@ A provisioned account starts on the free tier with **1,000,000 events total** �
 | Status | `error.code` | `error.message` / meaning |
 |---|---|---|
 | `400` | `bad_request` | `accept_terms` was not `true`. |
-| `400` | `invalid_input` | A field failed validation — see `error.message`. |
+| `400` | `corporate_email_required` | The email belongs to a free or disposable mail provider (Gmail, Outlook, Yahoo…). Use a work email. |
+| `400` | `invalid_input` | A field was rejected by the provisioning checks (for example the domain) — see `error.message`. |
 | `401` | `unauthorized` | Message is `provision_key_required` (header missing) or `invalid_provision_key` (unknown or deactivated key). |
 | `409` | `provision_unavailable` | The account could not be created with those details. **Deliberately ambiguous**: it does not confirm whether the email is already registered. If a matching account exists, its owner is notified by email. Tell the user to log in and add a site from the dashboard. |
+| `422` | `validation_error` | The body does not match the schema (missing field, wrong type, malformed email). `error.detail` lists the fields. |
 | `429` | `rate_limit_exceeded` | Rate-limited per IP *and* per provision key. Honour `Retry-After`. |
 | `503` | `service_unavailable` | Message is `provisioning_disabled` — headless provisioning is switched off globally. Not retryable on a short timescale. |
 

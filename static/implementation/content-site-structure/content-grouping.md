@@ -3,8 +3,8 @@ title: "Content Grouping"
 description: "Group pages into categories like blog, product, or checkout with Sealmetrics content grouping, set via a URL parameter or the JavaScript API."
 canonical_url: "https://docs.sealmetrics.com/implementation/content-site-structure/content-grouping"
 lang: "en"
-date_generated: "2026-08-12T08:27:36.924Z"
-source_hash: "a0be5c4813f3a87f3acddfe61b43d391d513706b6fdd306007175b47d47630d0"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "2ff3e1e6e27731e013a2c984e828643cce7aec338b58026f1a3c726421649a69"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -52,7 +52,11 @@ Add the `group` parameter to the tracker script. The group is set automatically 
 
 ### Method 2: JavaScript API
 
-Set the group dynamically when calling pageview:
+Load the tracker with `?auto=0` and send the pageview yourself, with its group:
+
+```html
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&auto=0" defer></script>
+```
 
 ```javascript
 sealmetrics({ group: 'blog' });
@@ -61,9 +65,13 @@ sealmetrics({ group: 'blog' });
 This is useful when:
 - The group depends on page content (not URL structure)
 - You're using a SPA with dynamic sections
-- You want to override the URL parameter
+
+`sealmetrics({ group })` always sends a new pageview; it doesn't relabel the automatic one. Without `?auto=0` the page is counted twice. In an SPA, add `&spa=0` too (see [SPA Support](/implementation/tracker/spa-support#per-route-grouping-advanced)).
 
 ## Setting Up Content Groups in Dashboard
+
+**Info:**
+URL-pattern rules are saved in your browser, not on your account. They only label rows in the **Pages** report in that browser. They don't change stored data, the API or other reports, and other users (or another browser) don't see them. To store a group with each pageview, send it from the tracker (Method 1 or 2 above).
 
 ### Step 1: Navigate to Settings
 
@@ -114,7 +122,7 @@ Use `*` to match any characters:
 
 ### Step 3: Implement the Tracker
 
-After defining rules in the dashboard, you must also send the group from the tracker.
+Dashboard rules don't tag any hit. For the group to be stored with each pageview, the tracker must send it.
 
 #### Option A: Server-Side Rendering
 
@@ -142,7 +150,11 @@ if ($path === '/') {
 
 #### Option B: Client-Side (SPA)
 
-Set the group when the route changes:
+Load the tracker with `?auto=0&spa=0` and send each pageview, with its group, when the route changes. Both flags are required: without them, the automatic pageviews fire as well and every page is counted twice.
+
+```html
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&auto=0&spa=0" defer></script>
+```
 
 ```javascript
 // React with react-router
@@ -253,15 +265,14 @@ function get_content_group() {
 
 - **Over-segment**: 50+ groups makes analysis difficult
 - **Use overlapping patterns**: `/products/*` and `/products/sale/*` may conflict
-- **Forget to implement**: Dashboard rules require tracker implementation
+- **Rely on dashboard rules alone**: they only label the Pages report in your browser; the stored group comes from the tracker
 
 ## Troubleshooting
 
 ### Pages showing wrong content group
 
-1. Check the `group` parameter in the tracker script
-2. Verify URL pattern matches in Settings > Properties
-3. Confirm pattern priority (more specific patterns should have higher priority)
+1. Check the `group` parameter in the tracker script, or the `g` field in the `/event` request. This is the group that is stored.
+2. If the label comes from a dashboard rule, check the URL pattern in **Settings → Properties**. When several rules match, the one with the higher priority wins. These rules only change what the Pages report shows in your browser.
 
 ### Content group not appearing in reports
 
@@ -271,6 +282,6 @@ function get_content_group() {
 
 ### "Other" or empty content group
 
-Pages without a matching rule or `group` parameter will show as ungrouped. Either:
-- Add a rule to match the URL pattern
-- Add a catch-all rule with pattern `/*` and name "Other"
+A pageview sent without a group is stored with no group; as a landing page it shows as `(not set)`. Adding a dashboard rule later doesn't change that data. To fix it:
+- Send a `group` from the tracker for those pages (this applies to new pageviews only)
+- For display only, add a dashboard rule that matches the URL. Pages that no rule matches show as "Other" in the Pages report

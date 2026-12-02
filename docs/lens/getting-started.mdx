@@ -48,15 +48,17 @@ flowchart LR
     B --> BP["Anthropic, OpenAI, DeepSeek or Google Gemini, paid to your provider directly"]
 ```
 
-**Supported providers** (LENS picks the model automatically based on task complexity):
+**Supported providers.** Each BYOK provider has three model fields (Simple, Complex, Critical). The chat always uses the **Complex** model:
 
-| Provider | Simple tasks | Complex / critical tasks |
-|----------|--------------|--------------------------|
-| **Seal AI Private** (platform) | Managed for you | Managed for you |
-| Anthropic (BYOK) | `claude-haiku-5-5` | `claude-sonnet-5-5` / `claude-opus-5-5` |
-| OpenAI (BYOK) | `gpt-4o-mini` | `gpt-4o` |
-| DeepSeek (BYOK) | `deepseek-chat` | `deepseek-chat` |
-| Google Gemini (BYOK) | `gemini-2.5-flash` | `gemini-2.5-pro` |
+| Provider | Complex model (used by the chat) |
+|----------|----------------------------------|
+| **Seal AI Private** (platform) | Managed for you |
+| Anthropic (BYOK) | Recommended: `claude-sonnet-5-5` (enter it in the Complex field) |
+| OpenAI (BYOK) | `gpt-4o` (default) |
+| DeepSeek (BYOK) | `deepseek-chat` (default) |
+| Google Gemini (BYOK) | `gemini-2.5-flash` (default) |
+
+For Anthropic, set the model yourself: a blank Complex field falls back to a model Anthropic has retired. See [LLM Providers](/platform/settings/llm#step-4-configure-model-overrides-optional).
 
 Mark one provider as your default and save.
 

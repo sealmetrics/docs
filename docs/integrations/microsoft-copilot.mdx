@@ -32,7 +32,7 @@ https://mcp.sealmetrics.com/mcp
 | The consumer Copilot app (copilot.microsoft.com, Windows, mobile) | No route today — see [What doesn't work](#what-doesnt-work-yet) | — |
 
 :::info What Copilot gets access to
-The hosted server is **read-only** and scoped to **one site per connection**. It exposes 42 analytics tools (traffic, campaigns, pages, conversions, countries, devices, channels, funnels, custom properties) and no write tools at all, whatever account you connect with. The full list is in [MCP Server for AI Assistants → What each connection can do](/integrations/mcp-server#what-each-connection-can-do).
+The hosted server is **read-only** and scoped to the **sites you choose** on the consent screen (one, several, or all your sites). It exposes 42 analytics tools (traffic, campaigns, pages, conversions, countries, devices, channels, funnels, custom properties) and no write tools at all, whatever account you connect with. The full list is in [MCP Server for AI Assistants → What each connection can do](/integrations/mcp-server#what-each-connection-can-do).
 :::
 
 ## Before you start: how authentication works
@@ -46,7 +46,7 @@ The Sealmetrics hosted server authenticates with **OAuth 2.1**, not with an API 
 | **API key** (header or query) | No | The hosted server does not accept Sealmetrics API keys. API keys are for the [local `npx` server](/integrations/mcp-server#local-mcp-server-npx) and the [REST API](/api). |
 | **OAuth 2.0 → Manual** / **OAuth (with static registration)** | No | These require a **client secret**. Sealmetrics issues public clients only (PKCE, no secret), so there is nothing to paste. |
 
-During the OAuth flow, Sealmetrics shows a consent screen where you log in and choose **which site** the connection may read. Every connection you approve this way appears under **My Account → Connected Apps** in the dashboard, where you can revoke it at any time. See [Connected Apps](/platform/settings/account/connected-apps) and the [OAuth 2.1 reference](/api/oauth) for the details.
+During the OAuth flow, Sealmetrics shows a consent screen where you log in and choose **which sites** the connection may read: one or more sites, or all sites (including ones you add later). Every connection you approve this way appears under **My Account → Connected Apps** in the dashboard, where you can revoke it at any time. See [Connected Apps](/platform/settings/account/connected-apps) and the [OAuth 2.1 reference](/api/oauth) for the details.
 
 :::tip Use the plain URL in Microsoft's tools
 The [MCP Server guide](/integrations/mcp-server#remote-mcp-server-recommended) mentions a `?discovery=progressive` variant of the endpoint that loads tool definitions on demand. Copilot Studio reads the tool list once when you add the server, so give it the plain `https://mcp.sealmetrics.com/mcp` URL to see every tool.
@@ -79,7 +79,7 @@ Copilot Studio currently has two authoring experiences, and the menu labels diff
    - **Server URL**: `https://mcp.sealmetrics.com/mcp`
 4. Under authentication, choose **OAuth 2.0**, then **Dynamic discovery**.
 5. Select **Create**. Copilot Studio reads the Sealmetrics discovery metadata and registers itself; you don't enter any client ID, secret or endpoint URLs.
-6. Select **Next**. On the **Add tool** dialog, select **Create a new connection**. A sign-in step sends you to the Sealmetrics consent screen: log in, pick the site to share, and approve.
+6. Select **Next**. On the **Add tool** dialog, select **Create a new connection**. A sign-in step sends you to the Sealmetrics consent screen: log in, pick the sites to share, and approve.
 7. Select **Add to agent**.
 
 *New experience (agents powered by the GitHub Copilot harness, in preview):*
@@ -103,7 +103,7 @@ If the agent answers without calling a Sealmetrics tool, sharpen the **Server de
 
 **Publish**
 
-Publish the agent to the channels your organisation uses: **Microsoft 365 Copilot** and **Teams** are the usual ones. Each user who talks to the agent completes the Sealmetrics sign-in once, and their connection is scoped to the site they approve. Those connections show up in that user's [Connected Apps](/platform/settings/account/connected-apps).
+Publish the agent to the channels your organisation uses: **Microsoft 365 Copilot** and **Teams** are the usual ones. Each user who talks to the agent completes the Sealmetrics sign-in once, and their connection is scoped to the sites they approve. Those connections show up in that user's [Connected Apps](/platform/settings/account/connected-apps).
 
 :::note Governance
 Copilot Studio reaches MCP servers through Power Platform connectors, so any data-loss-prevention policy your Power Platform admin applies to connectors also governs the Sealmetrics server. If the tool is missing or blocked after you add it, ask your admin whether a DLP policy applies to custom connectors in that environment.
@@ -130,7 +130,7 @@ If you build agents in code, the Microsoft 365 Agents Toolkit for VS Code can wr
 6. Choose a folder and a name for the agent. The toolkit generates the project, including a plugin manifest configured for dynamic tool discovery, so the Sealmetrics tools are resolved at runtime and you don't list them by hand.
 7. In the **Lifecycle** pane, select **Provision** and confirm. Wait for the toolkit to finish.
 8. Go to [m365.cloud.microsoft/chat](https://m365.cloud.microsoft/chat), find your agent in the **Agents** section of the sidebar (its name has `dev` appended while in development) and select it.
-9. Ask *"List my Sealmetrics sites"*. When prompted, select **Sign in**, log in to Sealmetrics in the pop-up and approve the site.
+9. Ask *"List my Sealmetrics sites"*. When prompted, select **Sign in**, log in to Sealmetrics in the pop-up and approve the sites.
 
 From here the agent behaves like any other declarative agent: add instructions, conversation starters, and publish it through your organisation's app catalogue when it's ready.
 
@@ -194,9 +194,9 @@ Check the URL is exactly `https://mcp.sealmetrics.com/mcp` (with the `/mcp` path
 
 The connection belongs to the user who created it. Each person using the agent has to complete the Sealmetrics sign-in once. If a connection was revoked under [Connected Apps](/platform/settings/account/connected-apps), it has to be authorised again.
 
-### "Access denied" to a site, or the agent only sees one site
+### "Access denied" to a site, or the agent does not see a site
 
-Each OAuth connection is scoped to the **one site** you picked on the consent screen. To query a different site, connect again and choose that site; the dashboard lists each connection separately.
+Each OAuth connection is scoped to the sites you picked on the consent screen: a selection of one or more sites, or all sites. To query a site outside that selection, connect again and include it (or choose all sites); the dashboard lists each connection separately.
 
 ### The agent answers from general knowledge instead of calling Sealmetrics
 

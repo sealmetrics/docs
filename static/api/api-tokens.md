@@ -3,8 +3,8 @@ title: "API Tokens"
 description: "Create and manage read-only personal API tokens with scoped permissions, optional account restrictions, and automatic expiration"
 canonical_url: "https://docs.sealmetrics.com/api/api-tokens"
 lang: "en"
-date_generated: "2026-09-17T13:33:23.512Z"
-source_hash: "293c4d376d634363ec24e87423b8afc45e68c54e90ab54d205394312d2852562"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "1e16e91dff6c01ad939d41dbab7ec89135e42116570c15450fcdca1351dc36b6"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -112,7 +112,7 @@ GET /api-tokens
       {
         "id": 1,
         "name": "Production API",
-        "token_prefix": "sm_abc",
+        "token_prefix": "Xk3v9Qp_",
         "scopes": ["stats:read", "sites:read", "accounts:read"],
         "account_ids": ["acme-corp"],
         "is_active": true,
@@ -148,7 +148,7 @@ POST /api-tokens
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `name` | string | Yes | Token name (1-100 chars) |
-| `scopes` | string[] | Yes | Permission scopes |
+| `scopes` | string[] | No | Permission scopes (default: `stats:read`, `sites:read`, `accounts:read`) |
 | `account_ids` | string[] | No | Restrict to specific accounts |
 | `expires_in_days` | int | No | Days until expiration, 1-365 (default: none — never expires) |
 
@@ -159,8 +159,8 @@ POST /api-tokens
   "data": {
     "id": 2,
     "name": "My Integration",
-    "token": "sm_abc123def456ghi789...",
-    "token_prefix": "sm_abc",
+    "token": "sm_Xk3v9Qp_2LwR7tYb-8mZc4NfHs1dEaUo",
+    "token_prefix": "Xk3v9Qp_",
     "scopes": ["stats:read", "sites:read"],
     "account_ids": ["acme-corp", "other-site"],
     "is_active": true,
@@ -170,7 +170,7 @@ POST /api-tokens
 }
 ```
 
-**Important:** The full `token` value is only returned once. Store it securely.
+**Important:** The full `token` value is only returned once. Store it securely. `token_prefix` is the 8 characters right after `sm_`; use it to recognise the key in lists.
 
 ---
 
@@ -187,7 +187,7 @@ GET /api-tokens/{token_id}
   "data": {
     "id": 1,
     "name": "Production API",
-    "token_prefix": "sm_abc",
+    "token_prefix": "Xk3v9Qp_",
     "scopes": ["stats:read", "sites:read", "accounts:read"],
     "account_ids": ["acme-corp"],
     "is_active": true,
@@ -210,13 +210,20 @@ Revokes a token immediately. This action cannot be undone.
 
 **Response:**
 
+Returns the token object with `is_active: false`. There is no revocation timestamp.
+
 ```json
 {
   "data": {
     "id": 1,
     "name": "Production API",
+    "token_prefix": "Xk3v9Qp_",
+    "scopes": ["stats:read", "sites:read", "accounts:read"],
+    "account_ids": ["acme-corp"],
     "is_active": false,
-    "revoked_at": "2025-01-10T14:30:00Z"
+    "expires_at": "2026-01-10T00:00:00Z",
+    "last_used_at": "2025-01-10T14:30:00Z",
+    "created_at": "2025-01-01T10:00:00Z"
   }
 }
 ```

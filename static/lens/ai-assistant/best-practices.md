@@ -3,8 +3,8 @@ title: "Best Practices"
 description: "Write better LENS AI questions: be specific about time ranges, metrics, and segments, and use ready-made templates for traffic and conversion analysis."
 canonical_url: "https://docs.sealmetrics.com/lens/ai-assistant/best-practices"
 lang: "en"
-date_generated: "2026-09-14T13:48:10.438Z"
-source_hash: "174d4ba13147db1706cf7752bf271ab5a6c96c06bb6eaaa4f4875e02c27b873b"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "b4b8de431ce92b992e773aafa1710d63b79ca3b3fa445eb9c73fe5acc2fd5a86"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -54,9 +54,9 @@ Follow these best practices to get more accurate results from LENS AI.
 "Show me [metric] for [time period], broken down by [dimension]"
 
 Examples:
-• "Show me sessions for last 30 days, broken down by source"
+• "Show me entrances for last 30 days, broken down by source"
 • "Show me pageviews for this week, broken down by device"
-• "Show me unique users for January, broken down by country"
+• "Show me entrances for January, broken down by country"
 ```
 
 ### Conversion Analysis
@@ -76,7 +76,7 @@ Examples:
 "Compare [metric] for [segment A] vs [segment B] during [time period]"
 
 Examples:
-• "Compare conversion rate for new vs returning visitors during January"
+• "Compare conversion rate for my 'Paid traffic' segment vs all traffic during January"
 • "Compare revenue from Google vs Facebook campaigns last month"
 • "Compare mobile vs desktop bounce rate this week"
 ```
@@ -143,12 +143,12 @@ Campaigns to reduce:
 
 ```
 You: Give me a table comparing all traffic sources for last month,
-     sorted by conversion rate, including sessions, conversions,
+     sorted by conversion rate, including entrances, conversions,
      and revenue columns
 
 LENS:
-| Source      | Sessions | Conversions | CR    | Revenue  |
-|-------------|----------|-------------|-------|----------|
+| Source      | Entrances | Conversions | CR    | Revenue  |
+|-------------|-----------|-------------|-------|----------|
 | Email       | 12,450   | 498         | 4.0%  | €24,900  |
 | Google Ads  | 45,230   | 1,130       | 2.5%  | €45,200  |
 | Organic     | 34,120   | 682         | 2.0%  | €27,280  |
@@ -208,11 +208,11 @@ LENS: I found a correlation between the traffic drop and your
 ```
 LENS: I don't have enough data to answer this reliably.
 
-      You asked about conversion rate by city, but:
-      • 73% of sessions have no city data
-      • Only 12 cities have >100 sessions
+      You asked about conversion rate by country, but:
+      • Only 12 countries have more than 100 entrances
+      • The rest have too few conversions to compare
 
-      Would you like me to analyze by country instead?
+      Would you like me to analyze the top 12 countries only?
 ```
 
 ### Set the Response Language

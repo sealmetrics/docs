@@ -167,13 +167,13 @@ curl "https://my.sealmetrics.com/api/v1/stats/geo/countries?site_id=YOUR_SITE_ID
 ```json
 {
   "error": {
-    "code": "invalid_api_key",
-    "message": "The provided API key is invalid or has been revoked"
+    "code": "unauthorized",
+    "message": "Invalid API key"
   }
 }
 ```
 
-**Solution:** Check that your API key is correct and hasn't been revoked.
+**Solution:** Check that your API key is correct and hasn't been revoked. An expired key returns `API key has expired`; a request with no key returns `Authentication required`.
 
 ### 403 Forbidden
 

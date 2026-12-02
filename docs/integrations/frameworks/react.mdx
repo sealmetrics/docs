@@ -264,33 +264,25 @@ conv('subscription', 29.99, {
 
 ## React Router Integration
 
+Load the tracker once, at the app root. With React Router, route changes are counted automatically as SPA pageviews:
+
 ```tsx
-import { useEffect } from 'react';
-import { useLocation, Routes } from 'react-router-dom';
+import { Routes } from 'react-router-dom';
 import { SealMetricsScript } from '@sealmetrics/react';
 
 function App() {
-  const location = useLocation();
-
-  // Get content group from path
-  const getGroup = (path: string) => {
-    if (path === '/') return 'home';
-    if (path.startsWith('/products/')) return 'product';
-    if (path.startsWith('/blog/')) return 'blog';
-    return undefined;
-  };
-
   return (
     <>
-      <SealMetricsScript
-        accountId="YOUR_ACCOUNT_ID"
-        group={getGroup(location.pathname)}
-      />
+      <SealMetricsScript accountId="YOUR_ACCOUNT_ID" />
       <Routes>...</Routes>
     </>
   );
 }
 ```
+
+:::caution Do not compute `group` per route
+The `group` prop is added to the tracker URL when the script loads, and it applies to every pageview of that load, including SPA navigations. Changing the prop on a route change removes and re-injects `t.js`. To group pages by route, use [Content Grouping](/platform/settings/tracking/content-grouping) URL rules in the dashboard, or the manual mode in [SPA support → Per-route grouping](/implementation/tracker/spa-support#per-route-grouping-advanced).
+:::
 
 ## Environment Configuration
 

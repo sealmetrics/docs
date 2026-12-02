@@ -486,7 +486,7 @@ Same request body as `/stats/query`, but returns a downloadable CSV file instead
 | Feature | `/stats/query` | `/stats/query/export` |
 |---------|----------------|----------------------|
 | Response format | JSON | CSV file (streaming) |
-| Max rows (`limit`) | 10,000 | 100,000 |
+| Max rows (`limit`) | 10,000 | 10,000 (same request body; a higher `limit` returns `422`) |
 | Comparison data | Separate `comparison_data` array | Rows with `period` column (`current` / `comparison`) |
 
 ### Example
@@ -501,7 +501,7 @@ curl -X POST "https://my.sealmetrics.com/api/v1/stats/query/export?site_id=acme&
     "granularity": "daily",
     "dimensions": ["utm_source", "utm_medium", "country"],
     "metrics": ["entrances", "conversions", "revenue"],
-    "limit": 50000
+    "limit": 10000
   }' \
   -o monthly_report.csv
 ```
@@ -633,7 +633,7 @@ response = requests.post(
         "granularity": "daily",
         "dimensions": ["utm_source", "utm_medium", "country"],
         "metrics": ["entrances", "conversions", "revenue"],
-        "limit": 100000
+        "limit": 10000
     }
 )
 
@@ -716,7 +716,7 @@ if (result.comparison_data) {
 
 2. **Use filters to reduce data volume.** Filtering at query time is much faster than fetching everything and filtering client-side.
 
-3. **Use the CSV export for large extractions.** The `/query/export` endpoint supports up to 100,000 rows and returns a streaming response, avoiding memory issues.
+3. **Use the CSV export for large extractions.** The `/query/export` endpoint returns a streaming CSV response, avoiding memory issues. It takes the same `limit` (max 10,000) and `offset` as `/stats/query`, so page through larger sets.
 
 4. **Paginate when needed.** If `meta.has_more` is `true`, increment `offset` by your `limit` value to fetch the next page.
 

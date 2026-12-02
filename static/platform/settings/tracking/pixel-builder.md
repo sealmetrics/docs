@@ -3,8 +3,8 @@ title: "Pixel Builder"
 description: "Generate and save reusable tracking snippets for conversions and microconversions from the Pixels page."
 canonical_url: "https://docs.sealmetrics.com/platform/settings/tracking/pixel-builder"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "e5f52785d6a9eeada96af35048472e8184441f2ac65f3df794dc6187743df329"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "0d94dad55e5693c9fe3ab945244e405b8bb464f514c465f5825d13675e534bbb"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -119,10 +119,6 @@ Saved pixels are stored per site. In the Pixel Builder list you can:
 The Pixel Builder generates event-tracking code only. The base tracker script must already be installed on your page. Use the **Installation Guide** on the same Pixels page (tabs for WordPress, Shopify, Wix, Next.js, GTM, and Manual HTML) to get the install snippet.
 
 See the [Installation Guide](/implementation/tracker/installation) for setup instructions.
-
-### Conversions Count as Pageviews
-
-Every conversion and microconversion event also counts as a pageview. Do not call `sealmetrics()` separately on the same page where you fire a conversion.
 
 ### Privacy Note
 

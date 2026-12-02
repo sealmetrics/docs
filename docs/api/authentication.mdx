@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Authentication
-description: How to authenticate with the Sealmetrics API using read-only API keys (X-API-Key header) or JWT bearer tokens from login
+description: How to authenticate with the Sealmetrics API using API keys (X-API-Key header, read-only by default) or JWT bearer tokens from login
 tags: [api, authentication, api-keys, jwt, tokens]
 keywords:
   - sealmetrics api authentication
@@ -14,7 +14,7 @@ keywords:
 
 # Authentication
 
-The Sealmetrics API supports two authentication methods. **API keys** (prefixed `sm_`, sent in the `X-API-Key` header) are read-only and intended for server-to-server integrations; **JWT bearer tokens** (obtained by logging in, sent in the `Authorization: Bearer` header) carry a user's role-based scopes and are used for authenticated sessions like the dashboard and mobile apps.
+The Sealmetrics API supports two authentication methods. **API keys** (prefixed `sm_`, sent in the `X-API-Key` header) are read-only by default and intended for server-to-server integrations; **JWT bearer tokens** (obtained by logging in, sent in the `Authorization: Bearer` header) carry a user's role-based scopes and are used for authenticated sessions like the dashboard and mobile apps.
 
 :::note Session cookies are not measurement
 Sealmetrics measures **cookieless**: the tracking script writes nothing to your
@@ -52,10 +52,10 @@ curl -X GET "https://my.sealmetrics.com/api/v1/stats/overview?site_id=YOUR_SITE_
 All API keys use the `sm_` prefix:
 
 ```
-sm_abc123def456ghi789...
+sm_Xk3v9Qp_2LwR7tYb-8mZc4NfHs1dEaUo
 ```
 
-Keys are 64 characters long and contain only alphanumeric characters after the prefix.
+A key is `sm_` followed by 32 URL-safe characters (`A–Z`, `a–z`, `0–9`, `-` and `_`), 35 characters in total.
 
 ### API Key Security
 
@@ -63,7 +63,7 @@ Keys are 64 characters long and contain only alphanumeric characters after the p
 - Keys can be revoked at any time from the dashboard
 - Set expiration dates for temporary access
 - Each key is scoped to specific sites
-- API keys are **read-only**: they can only hold the `stats:read`, `sites:read`, and `accounts:read` scopes. Write operations require a JWT session. See [API Tokens](/api/api-tokens) for details.
+- API keys hold the `stats:read`, `sites:read`, and `accounts:read` scopes by default. The only write scopes a key can carry are the opt-in `channel_rules:write` (channel-rule drafts) and `channel_rules:publish` (live channel rules). Every other write, and every endpoint that requires the `read` scope (organizations, segments, alerts, webhooks, BigQuery and other settings), needs a JWT session: `stats:read` does not imply `read`. See [API Tokens](/api/api-tokens) for details.
 
 ## Registration
 
@@ -246,9 +246,9 @@ Full request/response details: [Advanced Authentication — Session Management](
 
 ## Two-Factor Authentication (2FA)
 
-If a user has 2FA enabled, `POST /auth/token` returns a **two-step response**: the first call succeeds only up to the point of requiring the second factor, and the client must exchange the returned challenge token via the 2FA endpoints to obtain a full session.
+If a user has 2FA enabled, `POST /auth/token` returns a **two-step response**: `requires_2fa: true` and a short-lived `two_factor_token` (5 minutes) instead of a session. The client sends that token and the TOTP or backup code to `POST /2fa/verify-login` to obtain a full session.
 
-See the dedicated [Two-Factor Authentication](/api/2fa) page for the full endpoint list (`/2fa/setup`, `/2fa/verify`, `/2fa/verify-login`, `/2fa/disable`, `/2fa/backup-codes`, `/2fa/status`).
+See the dedicated [Two-Factor Authentication](/api/2fa) page for the full endpoint list (`/2fa/status`, `/2fa/setup`, `/2fa/setup/verify`, `/2fa/setup/cancel`, `/2fa/disable`, `/2fa/backup-codes/regenerate`, `/2fa/verify-login`).
 
 ## Impersonation status
 
@@ -261,23 +261,28 @@ curl -X GET "https://my.sealmetrics.com/api/v1/auth/impersonation-status" \
   --cookie "sm_access_token=<jwt>"
 ```
 
+The response is a bare object, not wrapped in the `success`/`data` envelope.
+
 Response (regular session):
 
 ```json
-{ "success": true, "data": { "is_impersonating": false } }
+{ "active": false }
 ```
 
 Response (superadmin impersonating):
 
 ```json
 {
-  "success": true,
-  "data": {
-    "is_impersonating": true,
-    "impersonated_user_id": 123,
-    "impersonated_email": "target@customer.com",
-    "started_at": "2026-07-20T09:00:00Z"
-  }
+  "active": true,
+  "impersonated_user": {
+    "user_id": 123,
+    "email": "target@customer.com",
+    "name": "Target User",
+    "org_count": 1,
+    "site_count": 3
+  },
+  "superadmin_user_id": 7,
+  "expires_at": "2026-07-20T10:00:00+00:00"
 }
 ```
 

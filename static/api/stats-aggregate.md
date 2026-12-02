@@ -3,8 +3,8 @@ title: "Multi-Site Aggregate Stats"
 description: "Portfolio-level analytics — aggregate traffic, conversions, pages, sources, geo, and devices across multiple sites in a single query"
 canonical_url: "https://docs.sealmetrics.com/api/stats-aggregate"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "e9335b00c8007849519b7cf559d84c3d689e398fd7148529c4906c05990f9161"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "755af59c10bd94d7e1f50e032a5e7f289c1f0723c5700311d92fa699a8fcd1b5"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -29,7 +29,7 @@ Typical use case: an internal or agency dashboard that shows "all my properties"
 These endpoints are more restricted than the regular stats endpoints:
 
 - **Superadmin role required.** Only users with the global `superadmin` role can call multi-site aggregation. Any other role receives `403`.
-- **`read` scope required** on the token (same as other stats endpoints).
+- **`read` scope required** on the token. Unlike the regular stats endpoints (which take `stats:read`), this means a dashboard session token (JWT); an API key gets `403`.
 - The caller must have access to **all** requested `account_ids` — if any is denied, the whole request fails with `403` listing the denied accounts.
 
 ```bash

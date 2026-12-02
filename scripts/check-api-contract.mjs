@@ -149,6 +149,15 @@ const inPublished = (key) => {
   return publishedEntries.some((e) => e.methods[method] && (e.normPath === p || e.re.test(p)));
 };
 
+// Operations the published spec still advertises but the API no longer has.
+const phantom = [];
+for (const [p, item] of Object.entries(published.paths)) {
+  for (const m of Object.keys(item)) {
+    if (!/^(get|post|put|patch|delete)$/.test(m)) continue;
+    if (!specSet.has(`${m.toUpperCase()} ${normalizePath(p)}`)) phantom.push(`${m.toUpperCase()} ${p}`);
+  }
+}
+
 const missing = [];
 const unpublished = [];
 for (const [key, locs] of documented) {
@@ -227,6 +236,12 @@ if (missing.length) {
   console.error('\nFix the docs or refresh scripts/openapi-snapshot.json (see header).');
 }
 
+if (phantom.length) {
+  console.error(`\n✖ ${phantom.length} operation(s) in static/openapi.json no longer exist in the API:\n`);
+  for (const k of phantom.sort()) console.error(`  ${k}`);
+  console.error('\nAdd them to PHANTOM_PATHS or REMOVED_OPS in scripts/fix-openapi.mjs and re-run it.');
+}
+
 if (unpublished.length) {
   console.error(`\n✖ ${unpublished.length} documented endpoint(s) exist in the API but are missing from static/openapi.json:\n`);
   for (const {key, locs} of unpublished.sort((a, b) => a.key.localeCompare(b.key))) {
@@ -247,4 +262,4 @@ console.log(`${undocumented.length} API endpoints not documented under docs/api 
 for (const k of undocumented.slice(0, 15)) console.log(`  - ${k}`);
 if (undocumented.length > 15) console.log(`  … and ${undocumented.length - 15} more`);
 
-process.exit(missing.length || unpublished.length || paramErrors.length ? 1 : 0);
+process.exit(missing.length || unpublished.length || phantom.length || paramErrors.length ? 1 : 0);

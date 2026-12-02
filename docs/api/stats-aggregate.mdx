@@ -27,7 +27,7 @@ Typical use case: an internal or agency dashboard that shows "all my properties"
 These endpoints are more restricted than the regular stats endpoints:
 
 - **Superadmin role required.** Only users with the global `superadmin` role can call multi-site aggregation. Any other role receives `403`.
-- **`read` scope required** on the token (same as other stats endpoints).
+- **`read` scope required** on the token. Unlike the regular stats endpoints (which take `stats:read`), this means a dashboard session token (JWT); an API key gets `403`.
 - The caller must have access to **all** requested `account_ids` — if any is denied, the whole request fails with `403` listing the denied accounts.
 
 ```bash

@@ -3,8 +3,8 @@ title: "Alerts"
 description: "Create alert rules for traffic anomaly detection with email, Slack, or webhook notifications, plus alert history and statistics"
 canonical_url: "https://docs.sealmetrics.com/api/alerts"
 lang: "en"
-date_generated: "2026-12-01T09:45:30.402Z"
-source_hash: "a949d4c2d63e1006d684302c5c4f63c71c5ec4f4ea791998850b54f4f8135e43"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "419ecd5546bcc5c84b06547e640e81a8bd0a7ae4a7d624ac2f16fb3a73df4919"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -31,9 +31,10 @@ The Alerts API allows you to:
 **Note:**
 Read endpoints (`GET /alerts/rules`, `/alerts/history`, `/alerts/stats`)
 require the `read` scope. Endpoints that create, update, delete, test, or
-acknowledge alerts require the `write` scope. API keys are **read-only**, so
-those write operations must be performed with a user session that holds the
-`write` scope — an API key alone cannot create or modify alert rules.
+acknowledge alerts require the `write` scope. Both scopes come only with a
+dashboard session token (JWT), sent as `Authorization: Bearer <token>`.
+API keys carry `stats:read`, not `read`, so an API key gets `403 Forbidden` on
+every endpoint of this page, including the read ones.
 
 ---
 
@@ -282,17 +283,19 @@ Returns `204 No Content` on success.
 POST /alerts/rules/{rule_id}/test?account_id={account_id}
 ```
 
-Test a rule without triggering actual notifications.
+Test a rule without recording a triggered alert.
 
 **Request Body (optional):**
 
 ```json
 {
-  "send_notification": true
+  "send_notification": false
 }
 ```
 
-Set `send_notification: true` to send a real test notification.
+With no body, no notification is sent. If you send a body, `send_notification`
+defaults to `true`: if the rule would trigger, a real notification goes out
+to the rule's channels unless you set it to `false`.
 
 **Response:**
 
@@ -449,7 +452,7 @@ GET /alerts/stats?account_id={account_id}
 ```python
 import requests
 
-API_KEY = "sm_your_api_key"
+TOKEN = "<dashboard_jwt>"  # alerts need a JWT; API keys get 403
 BASE_URL = "https://my.sealmetrics.com/api/v1"
 ACCOUNT_ID = "my-account"
 
@@ -457,7 +460,7 @@ def create_alert_rule(name: str, metric: str, threshold: int) -> dict:
     """Create a new alert rule."""
     response = requests.post(
         f"{BASE_URL}/alerts/rules",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={"account_id": ACCOUNT_ID},
         json={
             "name": name,
@@ -478,7 +481,7 @@ def get_active_alerts() -> list:
     """Get all active (unacknowledged) alerts."""
     response = requests.get(
         f"{BASE_URL}/alerts/history",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={
             "account_id": ACCOUNT_ID,
             "status": "active"
@@ -491,7 +494,7 @@ def acknowledge_alert(alert_id: int, notes: str):
     """Acknowledge an alert."""
     response = requests.patch(
         f"{BASE_URL}/alerts/history/{alert_id}",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={"account_id": ACCOUNT_ID},
         json={
             "status": "acknowledged",
@@ -522,7 +525,7 @@ function useAlerts(accountId) {
     async function fetchAlerts() {
       const response = await fetch(
         `${BASE_URL}/alerts/history?account_id=${accountId}&status=active`,
-        { headers: { 'X-API-Key': API_KEY } }
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
       );
       const data = await response.json();
       setAlerts(data.alerts);
@@ -541,7 +544,7 @@ function useAlerts(accountId) {
       {
         method: 'PATCH',
         headers: {
-          'X-API-Key': API_KEY,
+          Authorization: `Bearer ${TOKEN}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({ status: 'acknowledged', notes })

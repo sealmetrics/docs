@@ -17,7 +17,7 @@ The v1 surface exposed 9 endpoints under `/api/auth/*` and `/api/report/*` with 
 | Login | `POST /api/auth/login` with `multipart/form-data` (`email`, `password`) | `POST /api/v1/auth/token` with JSON body |
 | Access token | Long-lived JWT (≈1 year) | Short-lived JWT (15 min) + rotating refresh token in `sm_refresh_token` HttpOnly cookie |
 | Refresh | Not available | `POST /api/v1/auth/refresh` |
-| Alternative auth | Bearer JWT only | **New**: read-only API Keys via `X-API-Key` header (scopes `stats:read`, `sites:read`, `accounts:read`); CRUD under `/api/v1/api-tokens` |
+| Alternative auth | Bearer JWT only | **New**: API Keys via `X-API-Key` header (default scopes `stats:read`, `sites:read`, `accounts:read`; optional `channel_rules:write` / `channel_rules:publish`); CRUD under `/api/v1/api-tokens`. Endpoints behind the `read`/`write` scopes (organizations, segments, alerts, webhooks…) need a JWT |
 | Rate limit | 1 request/minute per user or IP | 240–480 req/min per plan, custom on Enterprise; `/stats/*` at 50% of quota for API keys |
 | Pagination | `skip` + `limit` | `page` (1-indexed) + `page_size` (max varies per endpoint, 100–1,000) |
 | Date filter | `date_range=20230601,20230630` or aliases (`this_month`) | `date_from` + `date_to` (ISO `YYYY-MM-DD`) **and** aliases (`today`, `7d`, `30d`, `this_month`, `mtd`, `ytd`, `12m`, `last_quarter`, …) |
@@ -36,7 +36,7 @@ Every v1 endpoint and its current replacement. All require code changes:
 | `GET /api/report/pages` | `GET /api/v1/stats/pages` (paginated 1–1,000), plus `GET /api/v1/stats/pages/top` (ranking) and `GET /api/v1/stats/pages/content-groups` | v1 was traffic-only. Three views now: full list, top-N, and grouped by content group. |
 | `GET /api/report/conversions` | `GET /api/v1/stats/conversions` (aggregated) **+ new** `GET /api/v1/stats/conversions/raw` (event-level, ≤31 days, 10,000 rows/page) | Raw is the biggest analytics upgrade: one row per conversion with timestamp, UTMs, country, device, channel group and custom `properties`. |
 | `GET /api/report/microconversions` | `GET /api/v1/stats/microconversions` (+ detail `/microconversions/{type}`) **+ new** `GET /api/v1/stats/microconversions/raw` + `GET /api/v1/stats/microconversions-types` | Same aggregated + raw pattern. `microconversions-types` replaces the implicit filter. |
-| `GET /api/report/roas-evolution?time_unit=daily` | **No dedicated endpoint.** Reproduce with `POST /api/v1/stats/query` requesting dimensions `date` + `utm_source`/`campaign` and metrics `revenue`, `cost`, `roas` with `time_unit=daily\|weekly\|monthly` | Most disruptive change. Consumers plotting ROAS curves must rewrite as a multi-dim query. |
+| `GET /api/report/roas-evolution?time_unit=daily` | **No equivalent.** The current API has no ad-spend data, no `cost` or `roas` metric and no `time_unit`. Revenue by campaign is available: `POST /api/v1/stats/query` with dimensions `date` + `utm_campaign` and metric `revenue` (one row per day) | Most disruptive change. To plot ROAS, join that revenue with your own spend data per campaign and day. |
 | `GET /api/report/funnel?exclude_countries=pt,es` | `GET /api/v1/stats/funnel` (predefined UTM funnel) **and new** `POST /api/v1/stats/funnel` (custom funnel with 2–10 steps: page paths, microconversion types, or conversion types) | The new `POST` is far more powerful. `exclude_countries` becomes the standard filter `filters=country:not_in:pt,es`. |
 | `POST /api/auth/v1.0/set-click` (offline ingestion, `offline-leads` scope) | **No public REST equivalent.** Event ingestion (offline and online) now goes through the tracking pixel (`GET /api/v1/sites/{site_id}/pixel` to fetch the snippet) or dedicated pipelines. | **Blocking** for clients pushing offline conversions via API. Open a ticket with product before deprecating; see [Bot & event ingestion](/api/bot-stats). |
 
@@ -48,9 +48,10 @@ curl "https://app.sealmetrics.com/api/report/conversions?\
 account_id=000000000000000000001234&date_range=this_month&skip=0&limit=1000" \
   -H "Authorization: Bearer <long-lived-jwt>"
 
-# Current — same question, aggregated
+# Current — same question, aggregated (account_id is your current site ID,
+# not the v1 ObjectId — see "Resolve your v1 account_id" below)
 curl "https://my.sealmetrics.com/api/v1/stats/conversions?\
-account_id=000000000000000000001234&date_from=2026-07-01&date_to=2026-07-31&\
+account_id=acme-corp&date_from=2026-07-01&date_to=2026-07-31&\
 page=1&page_size=100&compare=previous" \
   -H "X-API-Key: sm_live_..."
 
@@ -72,7 +73,7 @@ HEADERS = {"X-API-Key": "sm_live_..."}
 r = requests.get(
     f"{BASE}/stats/sources",
     params={
-        "account_id": "000000000000000000001234",
+        "account_id": "acme-corp",  # current site ID, not the v1 ObjectId
         "date_from": "2026-07-01",
         "date_to": "2026-07-31",
         "page": 1,
@@ -90,7 +91,7 @@ r.raise_for_status()
 Endpoints without any v1 equivalent — the upside of switching:
 
 - **`POST /api/v1/stats/query`** — multi-dim engine (up to 10 dimensions, `field:op:value` filters, comparison, pagination). The "SQL" of the new API. See [Query](/api/stats-query).
-- **`POST /api/v1/stats/query/export`** — streaming CSV export up to 100,000 rows.
+- **`POST /api/v1/stats/query/export`** — streaming CSV export, up to 10,000 rows per request (page with `offset`).
 - **`POST /api/v1/batch`** — up to 50 queries per call with dependencies and `parallel_limit`. Ideal for dashboards. See [Batch](/api/batch).
 - **Event-level raw**: `/stats/conversions/raw`, `/stats/microconversions/raw`, `/stats/conversion-items/raw` (line items of a purchase).
 - **Custom properties**: `/stats/properties/keys`, `/values`, `/breakdown` (UTM × property pivot).
@@ -115,7 +116,7 @@ Endpoints without any v1 equivalent — the upside of switching:
 3. **Replace pagination**: `skip` / `limit` → `page` / `page_size` (per-endpoint max varies).
 4. **Replace date filters**: `date_range=YYYYMMDD,YYYYMMDD` → `date_from` + `date_to` in ISO (`YYYY-MM-DD`). Aliases (`this_month`, `7d`, …) still work.
 5. **Rewrite `acquisition?report_type=X`** → dedicated endpoint per dimension, or `/stats/query`.
-6. **Rewrite `roas-evolution`** → `/stats/query` with `time_unit` + `revenue`/`cost`/`roas` metrics.
+6. **Rewrite `roas-evolution`** → `/stats/query` with dimensions `date` + `utm_campaign` and metric `revenue`, then compute ROAS against your own spend data. There is no `cost`/`roas` metric.
 7. **Consolidate multiple reports** → a single `POST /batch`.
 8. **Adopt `*/raw` endpoints** for event-level analytics (retire in-house CSV exports).
 9. **Blocker to raise with product**: if you use `set-click` for offline ingestion, open a ticket before shutting down v1 — there is no public REST equivalent today.
@@ -177,16 +178,17 @@ Before deploying the port, capture one v1 response and the equivalent current re
 Legacy `account_id` values (24-char ObjectId like `000000000000000000001234`) are not accepted as `site_id` in the current API. Map them once per integration:
 
 ```bash
+# /organizations needs a dashboard session token (JWT); API keys get 403 here.
 # 1. List your organizations
 curl "https://my.sealmetrics.com/api/v1/organizations" \
-  -H "X-API-Key: sm_live_..."
+  -H "Authorization: Bearer <jwt>"
 
 # 2. List sites in the org and match by domain
 curl "https://my.sealmetrics.com/api/v1/organizations/my-org/sites" \
-  -H "X-API-Key: sm_live_..."
+  -H "Authorization: Bearer <jwt>"
 ```
 
-Save the `site_id` (short slug like `acme-corp`) as a constant next to your legacy `account_id`. Some `/stats/*` endpoints still accept `account_id` as a query parameter for backward compatibility — check the per-endpoint reference.
+Save the `site_id` (short slug like `acme-corp`) as a constant next to your legacy `account_id`, and pass it as `account_id` on `/stats/*` endpoints. With an API key only, `GET /api/v1/sites` lists the sites the key can read.
 
 ### `report_type` enum → dedicated endpoints
 
@@ -219,7 +221,7 @@ Examples:
 | `skip=100&limit=100` | `page=2&page_size=100` |
 | `skip=1000&limit=1000` | `page=2&page_size=1000` |
 
-Per-endpoint max: **1000** for `/stats/pages`, `/stats/geo/countries`, `/stats/landing-pages`, `/stats/properties/values`; **100** for `/stats/sources`, `/stats/mediums`, `/stats/campaigns`, `/stats/terms`, `/stats/contents`, `/stats/referrers`, `/stats/channels`, `/stats/conversions`, `/stats/microconversions`. Exceeding the max returns `422`. Full rules in [Pagination & Filtering](/api/pagination-sorting).
+Per-endpoint max: **1000** for `/stats/pages`, `/stats/landing-pages`, `/stats/sources`, `/stats/mediums`, `/stats/campaigns`, `/stats/terms`, `/stats/contents`, `/stats/referrers`, `/stats/channels`, `/stats/geo/countries`, `/stats/properties/values`; **100** for `/stats/conversions`, `/stats/microconversions`, `/stats/browsers`, `/stats/operating-systems`, `/stats/devices/types`; **10,000** for the `*/raw` endpoints. Exceeding the max returns `422`. Full rules in [Pagination & Filtering](/api/pagination-sorting).
 
 ### `exclude_countries` → advanced filter
 

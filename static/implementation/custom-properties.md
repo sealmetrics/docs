@@ -3,8 +3,8 @@ title: "Custom Properties Overview"
 description: "Capture business-specific data with custom event properties in Sealmetrics."
 canonical_url: "https://docs.sealmetrics.com/implementation/custom-properties"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "45b10486f756e3e24005d6e83004541218f69d4c7584a90c744443dde071725d"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "f53ef4b8f94ff000579b985fbf1aabb0e0e0e5b7d16df01c8ee5a81697feaa1f"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -115,12 +115,13 @@ The JavaScript tracker does not truncate individual property names or values. Th
 | Total request body (all fields + properties) | 15 KB |
 | Property name length | No tracker-side limit (keep names short and stable) |
 | Property value length | No tracker-side limit (must fit within the 15 KB body) |
+| `items` in a conversion | Up to 100 items stored; each field inside an item is cut to 500 characters |
 
 **Note:**
 
 ## Reserved Properties
 
-Don't use property names starting with underscore (`_`). These are reserved for internal use.
+No property name is reserved. One name is handled specially: in a conversion, `items` is read as the list of products (one entry per product) and shown in the Properties report's **Conv. Items** mode. Use `items` only for that.
 
 ## Best Practices
 

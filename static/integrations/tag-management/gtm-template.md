@@ -3,8 +3,8 @@ title: "GTM Container Template"
 description: "Ready-to-import Google Tag Manager container template with pre-configured Sealmetrics tags, triggers, and variables for pageviews and conversions."
 canonical_url: "https://docs.sealmetrics.com/integrations/tag-management/gtm-template"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "a7adb484cb93707ba5b2237d1dc0a929be939a31e16875e658de9f7550498edf"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "fcce5b18392e0d40ba5c6856ffdfbe6594bb1f47e389ceda7eb33940a506ed6d"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -36,7 +36,10 @@ This template includes all the tags, triggers, and variables you need. Just impo
 - **Trigger**: All Pages
 - **Purpose**: Loads the Sealmetrics tracker on every page
 
-This tag loads automatically on all pages and initializes the tracker with your Account ID.
+This tag loads on every page and initializes the tracker with your Account ID.
+
+**Note:**
+The container ships with the **All Pages** trigger. The [Google Tag Manager guide](/integrations/google-tag-manager) recommends **Initialization - All Pages**, which fires earlier, before other tags. To switch, open the **Sealmetrics - Base Tracker** tag, remove the **All Pages** trigger under **Triggering**, add **Initialization - All Pages**, save and publish.
 
 ### 2. Sealmetrics - Conversion
 
@@ -76,10 +79,10 @@ dataLayer.push({
 ### 4. Sealmetrics - E-commerce Purchase
 
 - **Trigger**: Custom Event `purchase`
-- **Purpose**: Track purchases from standard e-commerce dataLayer
-- **Compatible with**: GA4 e-commerce, UA Enhanced Ecommerce
+- **Purpose**: Track purchases from an e-commerce dataLayer
+- **Reads**: the Universal Analytics Enhanced Ecommerce format only (`ecommerce.purchase.actionField` and `ecommerce.purchase.products`)
 
-This tag automatically converts your existing e-commerce dataLayer events to Sealmetrics format.
+This tag converts a UA Enhanced Ecommerce `purchase` push to a Sealmetrics `purchase` conversion. It does not read the GA4 format: see [GA4 purchase events](#ga4-purchase-events).
 
 ## Variables
 
@@ -96,7 +99,7 @@ This tag automatically converts your existing e-commerce dataLayer events to Sea
 
 ## E-commerce DataLayer Format
 
-The template is compatible with standard e-commerce dataLayer format:
+The purchase tag reads this format (Universal Analytics Enhanced Ecommerce). Revenue comes from `actionField.revenue`; currency from `actionField.currency` (default `EUR` if missing):
 
 ```javascript
 dataLayer.push({
@@ -180,12 +183,12 @@ dataLayer.push({
 });
 ```
 
-## Using with Existing GA4 Setup
+## GA4 purchase events
 
-If you already have GA4 e-commerce tracking configured, the template will automatically capture purchase events. Your existing dataLayer pushes will work without modification:
+The purchase tag does **not** read the GA4 e-commerce format. A GA4 `purchase` push like the one below has no `actionField`, so the tag still fires but records the purchase with revenue `0` and no items:
 
 ```javascript
-// This existing GA4 purchase event will be captured
+// GA4 format: NOT read by the template's purchase tag (revenue would be 0)
 dataLayer.push({
   event: 'purchase',
   ecommerce: {
@@ -202,6 +205,21 @@ dataLayer.push({
 });
 ```
 
+If your site pushes GA4 events, either push the UA format shown in [E-commerce DataLayer Format](#e-commerce-datalayer-format) as well, or send the purchase through the **Sealmetrics - Conversion** tag:
+
+```javascript
+dataLayer.push({
+  event: 'sealmetrics_conversion',
+  conversionType: 'purchase',
+  conversionValue: 99.99,
+  conversionProperties: {
+    currency: 'EUR'
+  }
+});
+```
+
+If you send purchases through the Conversion tag, pause the **Sealmetrics - E-commerce Purchase** tag. Otherwise each GA4 `purchase` push also records a second purchase with revenue `0`.
+
 ## Privacy
 
 Sealmetrics does not use cookies, stores nothing on the device and stores no data that identifies anyone; reports are aggregated. On that basis no consent banner is needed for Sealmetrics' own analytics — our self-assessment; in Germany it is an open question (see [Germany](/compliance/germany-ttdsg-self-assessment)).
@@ -216,7 +234,7 @@ Sealmetrics does not use cookies, stores nothing on the device and stores no dat
 
 ### Purchases not tracking
 
-1. Verify your e-commerce dataLayer format matches the expected structure
+1. Verify your e-commerce dataLayer uses the UA Enhanced Ecommerce format (`ecommerce.purchase.actionField`). A GA4 push records revenue `0`
 2. Check the `purchase` event fires on the confirmation page
 3. Review variables in GTM Preview mode
 

@@ -3,8 +3,8 @@ title: "E-commerce Setup Guide"
 description: "Complete guide to tracking e-commerce conversions, revenue, and customer journey with Sealmetrics. Includes examples for WooCommerce, Shopify, and custom platforms."
 canonical_url: "https://docs.sealmetrics.com/implementation/ecommerce-conversion-tracking/ecommerce-setup-guide"
 lang: "en"
-date_generated: "2026-09-21T07:18:17.820Z"
-source_hash: "39451968dd2bfcdc59468c2d2759450a57fbd187e7ed74244522c669aad05003"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "d1445c0e630c221b8765a4e4f636f5bb096dbc636beae3b998db1b0732723c95"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -201,49 +201,7 @@ jQuery(document.body).on('added_to_cart', function(e, fragments, cart_hash, butt
 
 ### Shopify
 
-In your **checkout.liquid** or via **Additional Scripts** (Settings → Checkout):
-
-```html
-{% if first_time_accessed %}
-<script>
-  window.addEventListener('load', function() {
-    if (typeof sealmetrics !== 'undefined') {
-      sealmetrics.conv('purchase', {{ checkout.total_price | money_without_currency | remove: ',' }}, {
-        currency: '{{ checkout.currency }}',
-        items: [
-          {% for item in checkout.line_items %}
-          {
-            product_name: '{{ item.title | escape }}',
-            product_id: '{{ item.product_id }}',
-            sku: '{{ item.sku | escape }}',
-            price: {{ item.final_price | money_without_currency | remove: ',' }},
-            quantity: {{ item.quantity }},
-            category: '{{ item.product.type | escape }}'
-          }{% unless forloop.last %},{% endunless %}
-          {% endfor %}
-        ]
-      });
-    }
-  });
-</script>
-{% endif %}
-```
-
-For add-to-cart, use theme JavaScript:
-
-```javascript
-// In theme.js or via Shopify ScriptTag API
-document.addEventListener('click', function(e) {
-  if (e.target.matches('[data-add-to-cart]') || e.target.closest('[data-add-to-cart]')) {
-    var form = e.target.closest('form[action*="/cart/add"]');
-    if (form && typeof sealmetrics !== 'undefined') {
-      sealmetrics.micro('add_to_cart', {
-        product_id: form.querySelector('[name="id"]').value
-      });
-    }
-  }
-});
-```
+Use the [Shopify integration](/integrations/ecommerce/shopify) instead of manual snippets. It records `purchase` server-side from the `orders/create` webhook, with revenue, currency and line items, and its Web Pixel sends `view_product`, `add_to_cart` and `initiate_checkout`. Don't fire `conv('purchase')` in the browser on Shopify: each order would be counted twice. Shopify has also retired `checkout.liquid` and Additional Scripts for the checkout.
 
 ### Magento 2
 

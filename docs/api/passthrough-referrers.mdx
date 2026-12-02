@@ -18,7 +18,7 @@ Register external domains (booking engines, payment processors, sandboxed iframe
 
 **Base path:** `/passthrough-referrers`
 
-Default scope: `read`. Mutations require `write` (editor or higher).
+Default scope: `read`. Mutations require `write` (editor or higher). `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 

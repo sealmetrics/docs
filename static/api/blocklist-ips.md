@@ -3,8 +3,8 @@ title: "IP Blocklist"
 description: "Block individual IPs or CIDR ranges from tracking to exclude internal traffic, known bots, competitors, or test infrastructure"
 canonical_url: "https://docs.sealmetrics.com/api/blocklist-ips"
 lang: "en"
-date_generated: "2026-12-01T11:00:49.843Z"
-source_hash: "3b8bfb7d0c0a9c1d736cfae33a8f18d15413a5a2b126fa1742ae7c35cadeec53"
+date_generated: "2026-12-02T14:44:30.174Z"
+source_hash: "8b8b8e889504d2002f754e6cb4335fba5757def8f02fe463e8a72c8af46ad293"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Block individual IPs or CIDR ranges from tracking. Useful for excluding internal
 
 **Base path:** `/blocklist-ips`
 
-Default scope: `read`. Mutations require `write` (editor or higher).
+Default scope: `read`. Mutations require `write` (editor or higher). `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 **Tip:**
 This endpoint **blocks** traffic. To **restrict dashboard access** by IP, see the [IP Allowlist API](./ip-allowlist).
@@ -86,7 +86,7 @@ POST /blocklist-ips?account_id={account_id}
 | `reason` | string | No | Why this is blocked (max 255, default `""`) |
 | `is_active` | boolean | No | Default `true` |
 
-**Response (201 Created):** full entry object. Returns `400` if the IP/CIDR is malformed, `409` if the entry already exists.
+**Response (201 Created):** full entry object. Returns `422` (`validation_error`) if the IP/CIDR is malformed, `409` (`conflict`) if the entry already exists.
 
 ---
 
@@ -124,7 +124,7 @@ DELETE /blocklist-ips/{entry_id}?account_id={account_id}
 
 ## Limits and behavior
 
-- **Maximum 100 entries per site.** Enforced by the API: creating the 101st entry returns `422 max_entries_reached`. If you need more, prefer CIDR ranges over individual IPs (a `/24` covers a full office subnet in one entry).
+- **Maximum 100 entries per site.** Enforced by the API: creating the 101st entry returns `422` with `error.code: "validation_error"` and the message `Maximum of 100 blocklist entries per account reached`. If you need more, prefer CIDR ranges over individual IPs (a `/24` covers a full office subnet in one entry).
 - **IPv4 and IPv6 both supported**, including CIDR ranges. The pixel matches on exact IP and on CIDR containment.
 - **Propagation delay: ~5 minutes.** The pixel refreshes its per-site cache every ~5 min, so a new entry or an `is_active` toggle takes effect on future traffic within that window.
 - **Discarded, not tagged.** Traffic from a blocked IP is dropped at the pixel with `204 No Content` — nothing is stored, and blocked hits are not visible anywhere in reports. There is no "internal traffic" segment; the traffic simply doesn't exist as far as your analytics are concerned.
