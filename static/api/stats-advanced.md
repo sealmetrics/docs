@@ -3,8 +3,8 @@ title: "Stats Advanced"
 description: "Advanced analytics endpoints for the UTM hierarchy — mediums, sources, campaigns, terms — plus landing pages, channels, and microconversions"
 canonical_url: "https://docs.sealmetrics.com/api/stats-advanced"
 lang: "en"
-date_generated: "2026-09-22T07:11:17.704Z"
-source_hash: "34d5652a6fab079f4e5558f427e07006917b5f8cadddd5de766633ca5b58d80c"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "31b3d53e3afcb35564ac0947c8f05a604fd45092793491a9764baa9f0e1d0e7d"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -59,7 +59,7 @@ Get traffic metrics grouped by UTM medium.
 | `sort_by` | string | `entrances` | Sort field (see [Sort Fields](#sort-fields)) |
 | `sort_order` | string | `desc` | Sort order (`asc`/`desc`) |
 | `page` | integer | `1` | Page number |
-| `page_size` | integer | `50` | Items per page (1-100) |
+| `page_size` | integer | `50` | Items per page (1-1000) |
 | `compare` | string | - | Comparison mode (`previous`/`yoy`) — adds top-level `comparison` totals |
 | `include_totals` | boolean | `false` | Add aggregated `totals` for the current period to the response |
 
@@ -246,13 +246,16 @@ Get traffic from external referrer domains.
 {
   "data": [
     {
-      "referrer": "facebook.com",
+      "domain": "facebook.com",
       "entrances": 5420,
       "engaged_entrances": 3254,
+      "bounces": 2166,
+      "bounce_rate": 40.0,
       "page_views": 12500,
+      "microconversions": 310,
       "conversions": 45,
-      "revenue": 3200.00,
-      "bounce_rate": 40.0
+      "conversion_rate": 0.83,
+      "revenue": 3200.00
     }
   ],
   "total": 150,
@@ -416,18 +419,7 @@ GET /stats/channels
 
 Get traffic by GA4-style channel grouping.
 
-Sealmetrics automatically classifies traffic into channels based on UTM parameters:
-
-| Channel | Classification |
-|---------|---------------|
-| Direct | No referrer, no UTM |
-| Organic Search | `medium=organic`, source is search engine |
-| Paid Search | `medium=cpc\|ppc\|paid` |
-| Display | `medium=display\|banner` |
-| Email | `medium=email` |
-| Social | Source is social network |
-| Referral | Has referrer, no UTM |
-| Affiliate | `medium=affiliate` |
+Sealmetrics classifies each visit into a channel from its `utm_source`, `utm_medium` and `utm_campaign` when the visit is received. The default channels, in priority order, are: **Paid Search**, **Paid Social**, **Paid Video**, **Display**, **Paid Shopping**, **Organic Search**, **Organic Social**, **Organic Video**, **Organic Shopping**, **AI**, **Email**, **Affiliates**, **SMS**, **Push**, **Audio**, **Referral**, **Direct** and **Unassigned** (catch-all). There is no plain "Social" channel. See [Default channels](/reports/sources#default-channels) for what each one matches, and [Channel Groups](/api/channel-groups) to add custom rules.
 
 **Query Parameters:**
 
@@ -442,7 +434,7 @@ Sealmetrics automatically classifies traffic into channels based on UTM paramete
 | `sort_by` | string | `entrances` | `entrances`, `engaged_entrances`, `page_views`, `conversions`, `revenue` |
 | `sort_order` | string | `desc` | `asc` or `desc` |
 | `page` | integer | `1` | Page number |
-| `page_size` | integer | `50` | Items per page (1-100) |
+| `page_size` | integer | `50` | Items per page (1-1000) |
 | `compare` | string | - | `previous` or `yoy` — adds row-level `_prev` fields and top-level `comparison` |
 | `include_totals` | boolean | `false` | Include aggregated totals for the current period |
 
@@ -525,16 +517,32 @@ GET /stats/microconversions
     {
       "conversion_type": "add_to_cart",
       "count": 4520,
-      "utm_source": "google",
-      "utm_medium": "cpc",
-      "utm_campaign": "spring_sale"
+      "by_source": [
+        {
+          "utm_source": "google",
+          "utm_medium": "cpc",
+          "utm_campaign": "spring_sale",
+          "utm_term": "",
+          "utm_content": "",
+          "count": 2500,
+          "percentage": 55.31
+        }
+      ]
     },
     {
       "conversion_type": "newsletter_signup",
       "count": 890,
-      "utm_source": "facebook",
-      "utm_medium": "social",
-      "utm_campaign": null
+      "by_source": [
+        {
+          "utm_source": "facebook",
+          "utm_medium": "social",
+          "utm_campaign": "",
+          "utm_term": "",
+          "utm_content": "",
+          "count": 890,
+          "percentage": 100.0
+        }
+      ]
     }
   ],
   "total": 125,
@@ -542,6 +550,8 @@ GET /stats/microconversions
   "page_size": 20
 }
 ```
+
+Each row is one microconversion type. Its UTM attribution is nested in `by_source[]`: the top 10 `utm_source` / `utm_medium` / `utm_campaign` / `utm_term` / `utm_content` combinations, with `count` and `percentage`.
 
 ---
 
@@ -566,22 +576,26 @@ Get detailed breakdown for a specific microconversion type.
   "success": true,
   "data": {
     "conversion_type": "add_to_cart",
-    "total_count": 4520,
+    "date_from": "2025-01-01",
+    "date_to": "2025-01-31",
+    "totals": {
+      "count": 4520
+    },
     "by_source": [
-      {"utm_source": "google", "count": 2500},
-      {"utm_source": "facebook", "count": 1200}
+      {"utm_source": "google", "utm_medium": "cpc", "count": 2500, "percentage": 55.31},
+      {"utm_source": "facebook", "utm_medium": "social", "count": 1200, "percentage": 26.55}
     ],
     "by_country": [
-      {"country": "ES", "count": 2800},
-      {"country": "FR", "count": 950}
+      {"country": "ES", "count": 2800, "percentage": 61.95},
+      {"country": "FR", "count": 950, "percentage": 21.02}
     ],
     "by_device": [
-      {"device_type": "mobile", "count": 2700},
-      {"device_type": "desktop", "count": 1820}
+      {"device_type": "mobile", "count": 2700, "percentage": 59.73},
+      {"device_type": "desktop", "count": 1820, "percentage": 40.27}
     ],
     "by_landing_page": [
-      {"path": "/products/shoes", "count": 1500},
-      {"path": "/sale", "count": 980}
+      {"landing_page": "/products/shoes", "count": 1500, "percentage": 33.19},
+      {"landing_page": "/sale", "count": 980, "percentage": 21.68}
     ]
   }
 }
@@ -758,5 +772,6 @@ carts = requests.get(
 ).json()
 
 for item in carts["data"]:
-    print(f"{item['utm_source']}: {item['count']} carts")
+    for src in item["by_source"]:
+        print(f"{src['utm_source']} / {src['utm_medium']}: {src['count']} carts")
 ```

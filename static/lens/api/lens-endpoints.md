@@ -3,8 +3,8 @@ title: "LENS API Endpoints"
 description: "REST API reference for LENS: insights, settings and usage, weekly and monthly reports, and AI assistant chat endpoints with Bearer authentication."
 canonical_url: "https://docs.sealmetrics.com/lens/api/lens-endpoints"
 lang: "en"
-date_generated: "2026-08-11T17:34:37.681Z"
-source_hash: "29bf26f0defb2781ecf5ec738868a6b0c75b0757ba6474b35f0180aaaf00d501"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "180cbff971bef870b7d3bfb24395e73cbe23ba02ba64d3fabb7b2c42f3c5c6c4"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -18,7 +18,7 @@ Canonical page: https://docs.sealmetrics.com/lens/api/lens-endpoints
 
 Access LENS features programmatically via the REST API.
 
-LENS exposes three groups of endpoints:
+LENS exposes four groups of endpoints:
 
 - **Insights** (`/lens/insights/*`) — AI-generated insights (anomalies, opportunities, trends, alerts, health), plus per-insight actions.
 - **Settings & usage** (`/lens/settings`, `/lens/chat/usage`) — notification configuration and chat usage.
@@ -150,13 +150,13 @@ GET /lens/insights
       "account_id": "acc_123456",
       "insight_type": "anomaly",
       "severity": "red",
-      "category": "conversions",
+      "category": "business_monitoring",
       "title": "Conversion rate dropped sharply",
       "description": "Conversion rate fell 35% versus the prior period.",
       "recommendation": "Review mobile checkout performance.",
       "economic_impact": 1240.50,
-      "source_tool": "stats",
-      "source_rule": "conversion_rate_drop",
+      "source_tool": "get_overview",
+      "source_rule": "conversion_drop",
       "related_entity": "mobile",
       "deep_link": "/lens/report/3f8b9c2e-1a4d-4c7e-9f2a-1b2c3d4e5f6a",
       "metadata": {},
@@ -237,8 +237,8 @@ GET /lens/insights/grouped
 {
   "groups": [
     {
-      "group_key": "conversion_rate_drop",
-      "group_title": "Conversion Rate Drop",
+      "group_key": "conversion_drop",
+      "group_title": "Conversion Issues",
       "insight_type": "anomaly",
       "max_severity": "red",
       "insight_count": 4,
@@ -442,7 +442,7 @@ bring-your-own-key (BYOK) there is no Sealmetrics-imposed limit, so they return 
 sentinel high value — you pay your provider directly. They are not the way to
 track **Seal AI Private** consumption: that quota is measured in tokens (5M per
 month per organization, plus any packs) and exhausting it makes
-`/lens/assistant/chat` return `seal_ai_quota_exceeded`. See
+`/assistant/chat` return `seal_ai_quota_exceeded`. See
 [Seal AI Private](/billing/seal-ai-private) for the token quota.
 
 ### Get chat question usage
@@ -536,7 +536,7 @@ can render.
     "response": "Conversions dropped 23% last week, driven mainly by a decline in Google Ads traffic and a lower mobile conversion rate.",
     "conversation_id": "conv_abc123",
     "tools_used": [
-      { "tool_name": "get_stats", "success": true, "duration_ms": 412 }
+      { "tool_name": "get_overview", "success": true, "duration_ms": 412 }
     ],
     "charts": [
       {
@@ -701,8 +701,8 @@ GET /assistant/tools
   "data": {
     "tools": [
       {
-        "name": "get_stats",
-        "description": "Retrieve aggregated analytics metrics.",
+        "name": "get_overview",
+        "description": "Dashboard KPIs: pageviews, entrances, bounce_rate, conversions, revenue. Use compare=true for period comparison.",
         "category": "analytics"
       }
     ],

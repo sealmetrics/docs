@@ -57,14 +57,14 @@ GET /subscription/status?org_id={org_id}
 
 | Field | Description |
 |-------|-------------|
-| `billing_enabled` | `true` when the billing feature is enabled for this org. `false` for self-hosted / grandfathered installs |
-| `has_subscription` | Whether the org currently has an active paid subscription |
-| `status` | Raw status (e.g. `active`, `trialing`, `past_due`, `canceled`, `free`) |
+| `billing_enabled` | `true` when billing is enabled on the platform. When `false`, the response is fixed: `status: active`, `plan_tier: free`, `source: grandfathered` |
+| `has_subscription` | `true` whenever `status` is not `none`. A free-tier org has `has_subscription: true`, so check `source` / `plan_tier` to tell a paid plan apart |
+| `status` | Raw status (e.g. `active`, `trialing`, `past_due`, `canceled`, `unpaid`, `frozen`, `declined`, `none`). A free-tier org reports `active` |
 | `plan_tier` | Plan tier name (`free`, `growth`, `scale`, `enterprise`) or `null` |
 | `trial_ends_at` | Trial end timestamp or `null` |
 | `current_period_end` | When the current paid period ends, or `null` |
 | `cancel_at_period_end` | `true` if cancellation is scheduled |
 | `is_blocked` | `true` when the dashboard should show a hard paywall |
-| `block_reason` | Human-readable block reason (e.g. `"trial_expired"`) or `null` |
-| `source` | Where the entitlement comes from: `stripe`, `free`, `grandfathered`, or `none` |
-| `usage` | For free orgs: `{ events_used, event_limit, percentage }`. Otherwise `null` |
+| `block_reason` | Machine-readable block reason or `null`: `free_quota_exceeded`, `no_subscription`, a blocked Stripe status (`canceled`, `unpaid`, `incomplete`, `incomplete_expired`), or a Shopify reason (`shopify_no_plan`, `shopify_cancelled`, `shopify_frozen`, `shopify_declined`, `shopify_upgrade_required`) |
+| `source` | Where the entitlement comes from: `stripe`, `shopify`, `free`, `grandfathered`, or `none` |
+| `usage` | For free-tier orgs (`plan_tier: free`, including Shopify stores on the free tier): `{ events_used, event_limit, percentage }`. Otherwise `null` |

@@ -456,6 +456,15 @@ The four write tools exist **only on the local server** and need an API key with
 |------|-------------|
 | `get_tracking_code` | Tracking pixel `<script>` tag plus the full JS API reference and implementation examples |
 
+### Guides & documentation
+
+| Tool | Description |
+|------|-------------|
+| `get_marketing_playbook` | The Sealmetrics marketing analysis method: steps, checks and benchmarks for weekly, monthly or quarterly reports and for diagnosing a channel or campaign. Contains no site data |
+| `get_troubleshooting_guide` | The Sealmetrics troubleshooting guide. Contains no site data |
+| `search_docs` | Search the Sealmetrics documentation (docs.sealmetrics.com), fetched live |
+| `get_doc` | Read one page of the Sealmetrics documentation as plain text, fetched live |
+
 ### Common parameters
 
 | Parameter | Values | Default | Description |
@@ -595,7 +604,7 @@ Your machine                             Sealmetrics cloud
 └──────────────────────────┘
 ```
 
-- Authenticated via `X-API-Key` header (your key never leaves your machine)
+- Authenticated via `X-API-Key` header. The key is sent only to the Sealmetrics API
 - Automatic retries with exponential backoff on rate limits
 - 30-second timeout per request
 - No data stored locally

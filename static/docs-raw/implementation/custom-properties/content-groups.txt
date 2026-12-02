@@ -22,7 +22,11 @@ Set the group directly in the tracker script URL:
 
 ### 2. JavaScript API (This Page)
 
-Set the group dynamically when tracking a pageview:
+Turn off the automatic pageview with `?auto=0` and send the pageview yourself, with its group:
+
+```html
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&auto=0" defer></script>
+```
 
 ```javascript
 sealmetrics({ group: 'products' });
@@ -31,9 +35,13 @@ sealmetrics({ group: 'products' });
 **Best for:** SPAs, dynamic content, logic that depends on page state
 
 **Caution:**
-When using the JavaScript API, the tracker script must have finished loading before you call `sealmetrics()`. Use the `group` URL parameter instead if you want to avoid timing issues with `defer`.
+`sealmetrics({ group })` always sends a pageview. It does not add a group to the automatic pageview. Without `?auto=0` you get two pageviews for the same page: one with no group and one with yours. In an SPA, add `&spa=0` as well, so route changes don't fire automatic pageviews either (see [SPA Support](/implementation/tracker/spa-support#per-route-grouping-advanced)).
+
+The tracker loads with `defer`, so `sealmetrics` may not exist yet when your code runs. Call it after the `load` event, or add the [pre-load stub](/implementation/tracker/api-reference#pre-load-queue-stub) before the script tag.
 
 ## Dynamic Content Grouping
+
+All the examples in this section assume the tracker is loaded with `?auto=0` (plus `&spa=0` in an SPA), as shown above.
 
 ### Basic Implementation
 
@@ -115,7 +123,11 @@ Use Liquid template logic:
 
 ### React / Next.js (SPA)
 
-For SPAs, use the JavaScript API to set the group on each route change:
+For SPAs, load the tracker with `?auto=0&spa=0` and send the pageview, with its group, on each route change:
+
+```html
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&auto=0&spa=0" defer></script>
+```
 
 ```jsx
 import { usePathname } from 'next/navigation';
@@ -246,4 +258,4 @@ function getContentGroup() {
 
 ### URL Parameter vs JavaScript
 
-If you set both, the JavaScript call takes priority. Be consistent to avoid confusion - pick one method per page.
+They don't combine. The `group` URL parameter labels the automatic pageviews. `sealmetrics({ group })` sends a separate pageview with its own group. If the automatic pageview is still on, the page is counted twice, once per group. Pick one method per page: the URL parameter, or `?auto=0` with the JavaScript call.

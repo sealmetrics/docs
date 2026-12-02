@@ -1,10 +1,10 @@
 ---
 title: "Use Cases"
-description: "Sealmetrics implementation guides by business type, with ready-to-use code for tracking the full customer journey — e-commerce, SaaS, and more."
+description: "Sealmetrics implementation guides by business type, with ready-to-use code for tracking each visit from landing page to conversion — e-commerce, SaaS, and more."
 canonical_url: "https://docs.sealmetrics.com/use-cases"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "3fff4436b23b2ea67c0378666dadcf47838f77bf1ecc3318debfe2f60b483c3c"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "53f4bc11b0b25801cfb0a851b201f96d53da537b0aa7a86c182e18487dc517e3"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -16,7 +16,7 @@ publisher: "Sealmetrics"
 
 Canonical page: https://docs.sealmetrics.com/use-cases
 
-Complete implementation guides tailored to your business type. Each guide includes ready-to-use code examples for tracking the full customer journey.
+Complete implementation guides tailored to your business type. Each guide includes ready-to-use code examples for tracking a visit from its landing page to its conversions. Sealmetrics measures visits, not people: the session identifier is ephemeral and rotates daily, so there are no user profiles across visits.
 
 ## Choose Your Business Type
 
@@ -79,4 +79,4 @@ These guides cover the most common scenarios. For custom implementations:
 - [Understanding Event Properties in Sealmetrics](/implementation/custom-properties/event-properties) — the event and property model shared by every guide
 - [E-commerce Conversion Tracking](/implementation/ecommerce-conversion-tracking) — reference for the purchase and revenue events
 - [Conversions Report](/reports/conversions) — where your tracked conversions appear
-- [Funnel Report](/reports/funnel) — build the funnels described in each guide
+- [Funnel Report](/reports/funnel) — a fixed e-commerce funnel. For other step sequences, use the [Conversions report](/reports/conversions) or the [Stats API funnel endpoint](/api/stats#funnel-report)

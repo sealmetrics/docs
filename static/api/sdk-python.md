@@ -3,8 +3,8 @@ title: "Python SDK (unreleased)"
 description: "Design reference for the Sealmetrics Python SDK — not yet published to PyPI. Use the OpenAPI spec, the REST API or the MCP server today."
 canonical_url: "https://docs.sealmetrics.com/api/sdk-python"
 lang: "en"
-date_generated: "2026-08-27T14:18:06.639Z"
-source_hash: "51cbc1e7722aec1a068d3d2ffd46ba15ac303d0ba5817b7c17396b3e7a9e02cb"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "d4c7a30113aef25167dd15212a92b490530508bbf5092eb56e597fa01003392d"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -72,7 +72,7 @@ pip install sealmetrics[all]
 
 The SDK authenticates with a Sealmetrics **API key**. Generate one in **Settings → API Keys** (it starts with the `sm_` prefix and is shown only once).
 
-API keys are **read-only**: they hold the `stats:read`, `sites:read`, and `accounts:read` scopes, which is exactly what the analytics methods below require. Write operations (such as creating or updating segments) need a JWT session instead. See [Authentication](/api/authentication) and [API Tokens](/api/api-tokens) for details.
+API keys hold the `stats:read`, `sites:read`, and `accounts:read` scopes by default, which is exactly what the analytics methods below require. The only write scopes a key can carry are the opt-in `channel_rules:write` and `channel_rules:publish`. Everything behind the `read`/`write` scopes, such as the `/segments` endpoints, needs a dashboard session token (JWT) instead: `stats:read` does not imply `read`. See [Authentication](/api/authentication) and [API Tokens](/api/api-tokens) for details.
 
 ```python
 from sealmetrics import Sealmetrics
@@ -256,7 +256,7 @@ for page in result:
 
 ## Segments
 
-Segments are saved filter configurations exposed via `client.segments`. Reading segments works with a read-only API key; creating or modifying them requires a write-capable session (see [Authentication](/api/authentication)).
+Segments are saved filter configurations exposed via `client.segments`. The `/segments` endpoints require the `read` scope (and `write` to change them), which only a dashboard session token (JWT) carries, so `client.segments` calls made with an API key get `403 Forbidden`. Applying a segment to a stats query with `segment=` works with an API key (see [Authentication](/api/authentication)).
 
 ```python
 # List all available segments (including built-in system segments)

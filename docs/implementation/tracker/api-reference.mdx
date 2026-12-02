@@ -19,20 +19,16 @@ Complete reference for the Sealmetrics JavaScript tracker API.
 
 ## Global Variables
 
-The tracker exposes three identical global variables:
+The tracker always sets `sealmetrics`. `sm` and `_sm` are aliases it claims only when free: if `window.sm` or `window._sm` already exists (for example the v1 tracker's `sm`), the tracker does not overwrite it.
 
-| Variable | Description |
-|----------|-------------|
-| `sealmetrics` | Recommended (unique, no conflicts) |
-| `sm` | Short form |
-| `_sm` | Backup if others conflict |
-
-All three work identically:
+| Variable | Set when | Recommendation |
+|----------|----------|----------------|
+| `sealmetrics` | Always | Use this one |
+| `sm` | Only if `window.sm` is not already defined | Avoid in new code |
+| `_sm` | Only if `window._sm` is not already defined | Avoid in new code |
 
 ```javascript
 sealmetrics.conv('purchase', 99.99);
-sm.conv('purchase', 99.99);
-_sm.conv('purchase', 99.99);
 ```
 
 ---
@@ -67,7 +63,7 @@ sealmetrics({ group: 'checkout' });
 
 **When to call manually:**
 - Rarely needed — pageviews are automatic
-- Use when you need to override the content group
+- Use with `?auto=0` (plus `&spa=0` in an SPA) when the group is set from JavaScript. Each call is a new pageview; it never changes the group of one already sent
 - Use for hash-based routing where automatic detection doesn't work
 
 ---
@@ -184,10 +180,9 @@ sealmetrics.conv('purchase', 99, { quantity: '3' });
 
 ### Property Limits
 
-- Maximum properties per event: No hard limit, but keep reasonable
-- Property name max length: 100 characters
-- Property value max length: 500 characters
-- Total request body max: **15 KB**. The server reads at most 15 KB of the POST body; anything beyond that is silently ignored (the request still returns 204).
+- Properties per event, property name length, property value length: no per-property limit. Keep names short and stable.
+- `items` (conversions only): up to 100 items are stored per conversion, and each field inside an item is cut to 500 characters. This applies to every conversion with `items`, whatever sends it.
+- Total request body max: **15 KB**. The server reads at most 15 KB of the POST body. A longer body is cut, fails to decode, and the **whole event is dropped**. The request still returns 204, so nothing in the browser shows the loss.
 
 ---
 
@@ -202,15 +197,17 @@ Content grouping categorizes pages into sections for analysis.
 ```
 
 :::warning Group name format
-When set via the `group` URL parameter, the value is validated against the regular expression `^[a-zA-Z0-9_-]{0,64}$` (letters, digits, `_` and `-`, up to 64 characters). An invalid `group` value makes the `/t.js` request return **HTTP 400** and the script is not served. The same constraint applies to the value passed to `sealmetrics({ group })`.
+When set via the `group` URL parameter, the value is validated against the regular expression `^[a-zA-Z0-9_-]{0,64}$` (letters, digits, `_` and `-`, up to 64 characters). An invalid `group` value makes the `/t.js` request return **HTTP 400** and the script is not served. This check applies only to the `t.js` query string: a value passed to `sealmetrics({ group })` is not validated, so keep it to the same format yourself.
 :::
 
 ### Setting via JavaScript
 
 ```javascript
-// Override default grouping
+// Sends a new pageview with this group (load the tracker with ?auto=0)
 sealmetrics({ group: 'product' });
 ```
+
+This sends a pageview; it does not relabel the automatic one. Load the tracker with `?auto=0` (and `&spa=0` in an SPA) or the page is counted twice. See [SPA Support](/implementation/tracker/spa-support#per-route-grouping-advanced).
 
 ### Common Groups
 
@@ -485,8 +482,8 @@ export {};
 
 | Specification | Value |
 |--------------|-------|
-| Size (minified) | ~2,228 bytes |
-| Size (gzipped) | **~1,227 bytes** |
+| Size (minified) | ~1.96 KB |
+| Size (gzipped) | **~1.1 KB** |
 | Dependencies | None (vanilla JavaScript) |
 | Browser Support | Chrome 60+, Firefox 55+, Safari 11.1+, Edge 79+ |
 | ES Version | ES5 compatible |

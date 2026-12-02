@@ -3,8 +3,8 @@ title: "MCP Server for AI Assistants"
 description: "Connect Claude, ChatGPT, Cursor, Codex, and other AI assistants to your Sealmetrics analytics using the Model Context Protocol (MCP) — either the hosted remote server (one URL, no install) or the local npx server."
 canonical_url: "https://docs.sealmetrics.com/integrations/mcp-server"
 lang: "en"
-date_generated: "2026-10-13T15:28:32.163Z"
-source_hash: "fb8a8c305140e348c91f62513e8f5cf8ce91a8c0e709ccb48ebbc3f76e40b6e6"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "f143783360c1bd696ac3104263f4b60bb83e9c7065f6d28da02fc3b864ed356b"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -468,6 +468,15 @@ The four write tools exist **only on the local server** and need an API key with
 |------|-------------|
 | `get_tracking_code` | Tracking pixel `<script>` tag plus the full JS API reference and implementation examples |
 
+### Guides & documentation
+
+| Tool | Description |
+|------|-------------|
+| `get_marketing_playbook` | The Sealmetrics marketing analysis method: steps, checks and benchmarks for weekly, monthly or quarterly reports and for diagnosing a channel or campaign. Contains no site data |
+| `get_troubleshooting_guide` | The Sealmetrics troubleshooting guide. Contains no site data |
+| `search_docs` | Search the Sealmetrics documentation (docs.sealmetrics.com), fetched live |
+| `get_doc` | Read one page of the Sealmetrics documentation as plain text, fetched live |
+
 ### Common parameters
 
 | Parameter | Values | Default | Description |
@@ -607,7 +616,7 @@ Your machine                             Sealmetrics cloud
 └──────────────────────────┘
 ```
 
-- Authenticated via `X-API-Key` header (your key never leaves your machine)
+- Authenticated via `X-API-Key` header. The key is sent only to the Sealmetrics API
 - Automatic retries with exponential backoff on rate limits
 - 30-second timeout per request
 - No data stored locally

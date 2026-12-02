@@ -3,8 +3,8 @@ title: "Conversions"
 description: "Track purchases, leads, and signups with sealmetrics.conv(): syntax, monetary values, custom properties, and item arrays for e-commerce, cookie-free."
 canonical_url: "https://docs.sealmetrics.com/implementation/tracker/conversions"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "6204e678b760a7208edd5dd6d452fce81907cceae3bd5b18e07e1ee3ce20e254"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "6bbf2de4d3f3601cf1fcb339de994102c7a2dd96fb99c013af3bc16c40d4edd8"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -154,28 +154,7 @@ add_action('woocommerce_thankyou', function($order_id) {
 
 ### Shopify
 
-In your `checkout.liquid` or via Shopify Additional Scripts:
-
-```html
-<script>
-  window.addEventListener('load', function() {
-    sealmetrics.conv('purchase', {{ checkout.total_price | money_without_currency | remove: ',' }}, {
-      currency: '{{ checkout.currency }}',
-      items: [
-        {% for item in checkout.line_items %}
-        {
-          product_name: '{{ item.title | escape }}',
-          product_id: '{{ item.product_id }}',
-          sku: '{{ item.sku | escape }}',
-          price: {{ item.final_price | money_without_currency | remove: ',' }},
-          quantity: {{ item.quantity }}
-        }{% unless forloop.last %},{% endunless %}
-        {% endfor %}
-      ]
-    });
-  });
-</script>
-```
+Don't add a `purchase` snippet on Shopify. The [Shopify integration](/integrations/ecommerce/shopify) records purchases server-side from the `orders/create` webhook, with revenue, currency and line items. A browser `sealmetrics.conv('purchase', ...)` on top of it counts every order twice. Shopify has also retired `checkout.liquid` and Additional Scripts for the checkout.
 
 ## SaaS Implementation
 

@@ -62,7 +62,7 @@ Creates a new user account, joins the org, and auto-logs the user in (sets auth 
 |-------|------|----------|-------------|
 | `token` | string | Yes | Invitation token |
 | `name` | string | Yes | Full name for the new account (1-255 chars) |
-| `password` | string | Yes | At least 8 chars (must satisfy the platform password policy) |
+| `password` | string | Yes | At least 12 chars (must satisfy the platform password policy) |
 
 **Response (201 Created):**
 
@@ -73,7 +73,7 @@ Creates a new user account, joins the org, and auto-logs the user in (sets auth 
     "message": "Invitation accepted.",
     "org_name": "Acme Corp",
     "access_token": "eyJhbGciOi...",
-    "expires_in": 3600
+    "expires_in": 900
   }
 }
 ```

@@ -3,8 +3,8 @@ title: "Google Tag Manager Template"
 description: "Install Sealmetrics tracking on your website using the official Google Tag Manager template. Track pageviews, conversions, and microconversions without writing code."
 canonical_url: "https://docs.sealmetrics.com/integrations/google-tag-manager"
 lang: "en"
-date_generated: "2026-12-01T11:00:49.843Z"
-source_hash: "f38dd676e0528874553a5956ab36c0226df5aa67f5834efda3fac8c878f63209"
+date_generated: "2026-12-02T14:44:30.174Z"
+source_hash: "3e390e11105dfd5d330a579c9712621680d054993de3a63e4329b0eb47d3536a"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -36,7 +36,7 @@ For the pageview tag, configure the **Initialization** trigger (event ID `gtm.in
 
 ### Why this matters
 
-The Sealmetrics tracker is under 1 KB, cookieless, and does not block rendering. Because of that, the best place to load it is **as early as possible** in the page lifecycle, so it can capture users who bounce in under a second.
+The Sealmetrics tracker is about 1.1 KB gzipped, cookieless, and does not block rendering. Because of that, the best place to load it is **as early as possible** in the page lifecycle, so it can capture users who bounce in under a second.
 
 GTM's event hierarchy fires in this order during page load:
 
@@ -204,12 +204,12 @@ Add key-value pairs to attach additional data to events:
 
 | Property Name | Property Value | Use Case |
 |--------------|----------------|----------|
-| `product-id` | `SKU12345` | Track which product was purchased |
-| `product-name` | `Blue Widget` | Human-readable product name |
-| `payment-method` | `credit_card` | Payment analytics |
-| `coupon-code` | `SAVE20` | Track promo code usage |
+| `product_id` | `SKU12345` | Track which product was purchased |
+| `product_name` | `Blue Widget` | Human-readable product name |
+| `payment_method` | `credit_card` | Payment analytics |
+| `coupon_code` | `SAVE20` | Track promo code usage |
 
-Use kebab-case for property names (e.g., `product-id`, not `productId`).
+Use snake_case for property names (e.g., `product_id`, not `productId` or `product-id`).
 
 ## Complete Setup Examples
 
@@ -238,7 +238,7 @@ Track completed purchases with order value:
 - **Event Label:** `purchase`
 - **Conversion Value:** `{{Order Total}}` (Data Layer variable)
 - **Custom Properties:**
-  - `payment-method` → `{{Payment Method}}`
+  - `payment_method` → `{{Payment Method}}`
 
 **Trigger:** Custom Event — `purchase` or Thank You Page view
 
@@ -251,8 +251,8 @@ Track when users add products to their cart:
 - **Account ID:** Your account ID
 - **Event Label:** `add_to_cart`
 - **Custom Properties:**
-  - `product-id` → `{{Product ID}}`
-  - `product-name` → `{{Product Name}}`
+  - `product_id` → `{{Product ID}}`
+  - `product_name` → `{{Product Name}}`
 
 **Trigger:** Custom Event — `add_to_cart` click
 
@@ -298,7 +298,7 @@ Add this code when an event occurs (e.g., on your thank-you page):
 
 Reference variables in your tag configuration:
 - **Conversion Value:** `{{Order Total}}`
-- **Custom Properties:** `payment-method` → `{{Payment Method}}`
+- **Custom Properties:** `payment_method` → `{{Payment Method}}`
 
 ## Testing Your Setup
 

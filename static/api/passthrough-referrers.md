@@ -3,8 +3,8 @@ title: "Passthrough Referrers API"
 description: "Register booking engines, payment gateways, and other domains that preserve session attribution instead of creating a new referral"
 canonical_url: "https://docs.sealmetrics.com/api/passthrough-referrers"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "830714d1bc716f38fc24f9119e9161837064a3af85d354391e3e3b62acd29d5f"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "74ec871a1496a5e73f1c769e8879b1c5e976aad655911fb8a402c6a1979404b3"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Register external domains (booking engines, payment processors, sandboxed iframe
 
 **Base path:** `/passthrough-referrers`
 
-Default scope: `read`. Mutations require `write` (editor or higher).
+Default scope: `read`. Mutations require `write` (editor or higher). `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 

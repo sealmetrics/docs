@@ -3,8 +3,8 @@ title: "Audit Logs API"
 description: "Query the audit trail of mutating actions across your organization, filterable by action type, resource, author, and date range"
 canonical_url: "https://docs.sealmetrics.com/api/audit"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "b1c29184fc9286748481ade2a092e4d4458501c0e9bee3a151d42189fa788be2"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "8d7b4dc7d1fbaeb510bea15ed0f705da45a2649e23264e59d1d29497a955a243"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -16,11 +16,11 @@ publisher: "Sealmetrics"
 
 Canonical page: https://docs.sealmetrics.com/api/audit
 
-Query the audit trail of mutating actions across your organization. Superadmins see every entry; regular users see only entries authored by members of organizations they belong to.
+Query the audit trail of security-relevant and mutating actions. Superadmins see every entry. Any other user sees their own actions, plus the actions on the sites of organizations where they are `owner` or `admin`.
 
 **Base path:** `/audit`
 
-Required scope: `read`.
+Required scope: `read`. `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 
@@ -34,8 +34,8 @@ GET /audit/logs
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `action` | string | - | Filter by action type (e.g. `segment.create`, `user.deactivate`) |
-| `resource_type` | string | - | Filter by resource type (e.g. `segment`, `user`, `site`) |
+| `action` | string | - | Filter by action type (e.g. `user.deactivated`, `channel_rule.created`) |
+| `resource_type` | string | - | Filter by resource type (e.g. `user`, `account`, `channel_rule`) |
 | `user_id` | integer | - | Filter by author |
 | `from_date` | datetime | - | Lower bound (ISO 8601) |
 | `to_date` | datetime | - | Upper bound (ISO 8601) |
@@ -54,13 +54,13 @@ GET /audit/logs
         "user_id": 7,
         "user_email": "alice@acme.com",
         "user_name": "Alice",
-        "action": "segment.create",
-        "resource_type": "segment",
-        "resource_id": "seg_abc123",
+        "action": "channel_rule.created",
+        "resource_type": "channel_rule",
+        "resource_id": "412",
         "account_id": "acme",
         "details": {
-          "segment_name": "paid-spain",
-          "filter_count": 2
+          "channel_name": "Partners",
+          "is_active": false
         },
         "ip_address": "203.0.113.42",
         "created_at": "2025-01-08T14:23:00Z"
@@ -75,3 +75,5 @@ GET /audit/logs
 ```
 
 `details` is a free-form object whose shape depends on the action type — treat it as opaque JSON when consuming.
+
+Action names are past tense (`<resource>.<verb>ed`). Recorded families include `user.*` (`user.created`, `user.updated`, `user.deactivated`, `user.reactivated`, `user.login`, `user.logout`, `user.password_changed`, `user.email_verified`, `user.2fa_enabled`, `user.2fa_disabled`, `user.2fa_backup_codes_regenerated`), `invitation.*` (`sent`, `resent`, `revoked`, `accepted`), `account.*` (`created`, `updated`, `deactivated`), `conversion.*`, `content_group.*`, `channel_rule.*` (`created`, `updated`, `activated`, `deleted`, `imported`), `webhook.*` (`created`, `updated`, `deleted`, `tested`), `api_token.*` (`created`, `revoked`) and `billing.*`. Resource types are `user`, `invitation`, `account`, `conversion`, `content_group`, `channel_rule`, `webhook`, `api_token` and `billing`. Segment changes are not audited.

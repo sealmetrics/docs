@@ -3,7 +3,7 @@ title: "Sealmetrics vs Google Analytics 4: consent-based vs consentless measurem
 description: "GA4 needs cookies and consent, so it loses the visitors who reject or ignore the cookie banner. Sealmetrics measures without cookies or IP storage, hosted in Dublin; no banner, by our self-assessment."
 canonical_url: "https://docs.sealmetrics.com/compare/google-analytics-4"
 lang: "en"
-date_generated: "2026-12-01T11:00:49.843Z"
+date_generated: "2026-12-02T14:44:30.174Z"
 source_hash: "795f94fb8516c986a60d7b13b39c9019307c400754849e50f3cb5eedb28a8d04"
 content_type: "documentation"
 owner: "docs"

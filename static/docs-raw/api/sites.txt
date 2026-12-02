@@ -483,13 +483,16 @@ Returns the tracking pixel installation code.
 {
   "success": true,
   "data": {
+    "account_id": "acme-corp",
     "site_id": "acme-corp",
-    "script_tag": "<script src=\"https://t.sealmetrics.com/t.js?id=acme-corp\" defer></script>",
+    "script_tag": "<!-- Sealmetrics Analytics -->\n<script async src=\"https://t.sealmetrics.com/t.js?id=acme-corp\"></script>\n<!-- End Sealmetrics Analytics -->",
     "tracker_url": "https://t.sealmetrics.com/t.js?id=acme-corp",
-    "instructions": "Add this script tag to your website's <head> section."
+    "instructions": "Installation Instructions:\n\n1. Copy the script tag above\n2. Paste it in the <head> section of your website..."
   }
 }
 ```
+
+`script_tag` loads the tracker with `async`. The [installation guides](/getting-started/quick-start) recommend `defer` instead: ``. If you paste the snippet from this endpoint, you can swap `async` for `defer`. `instructions` is plain text, including notes for single-page applications.
 
 ---
 

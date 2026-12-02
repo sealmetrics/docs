@@ -3,8 +3,8 @@ title: "Users"
 description: "Manage the current user's profile and password via /users/me — most other user CRUD endpoints are superadmin-only"
 canonical_url: "https://docs.sealmetrics.com/api/users"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "674ab290acfb4e20fcbc6aea64888e12cafa23db2364512fb23c9e736e2e747c"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "59cbe2f65704b602d2ce8dbb5e3a0d415ac139e44f939280c7a996c1c8874fc6"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Manage the current user's profile and password. Most CRUD endpoints under `/user
 
 **Base path:** `/users`
 
-Required scope: `read` for GETs, `write` for mutations.
+Required scope: `read` for GETs, `write` for mutations. `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 

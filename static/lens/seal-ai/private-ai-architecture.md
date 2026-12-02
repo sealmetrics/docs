@@ -3,8 +3,8 @@ title: "How Seal AI Works: Private AI on European Infrastructure"
 description: "The architecture behind Seal AI: EU-only inference on Scaleway Paris, zero retention, no training on your data, and why no data is ever transferred to the United States."
 canonical_url: "https://docs.sealmetrics.com/lens/seal-ai/private-ai-architecture"
 lang: "en"
-date_generated: "2026-12-01T11:00:49.843Z"
-source_hash: "0c8365e9c56a922667cd186a6f795164a344d88325319e580feec26ab011b25f"
+date_generated: "2026-12-02T14:44:30.174Z"
+source_hash: "1f997f82d9e090531bfa22b82584ca6fe00dd47524c6f6f2cf71492b0f842a0a"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -102,7 +102,7 @@ Using an **open-weight, Apache 2.0 model strengthens auditability** beyond what 
 
 ## Portability: the exit strategy is part of the privacy story
 
-Because the model is open-weight (Apache 2.0) with native MXFP4 quantization, it runs on a single 80 GB GPU under vLLM, and the same weights are served by several EU-sovereign providers besides Scaleway (OVHcloud, IONOS, Nebius). If our current host ever changed terms, we could move — same model, same behavior, zero migration for customers. Self-hosting on our own EU infrastructure is a designed-in path. A privacy guarantee you cannot walk away from is a hostage situation; ours is portable by construction.
+Because the model is open-weight (Apache 2.0) with native MXFP4 quantization, it runs on a single 80 GB GPU under vLLM, and the same weights are served by the other EU-sovereign clouds we verified besides Scaleway (OVHcloud and IONOS; see [model selection](/lens/seal-ai/model-selection)). If our current host ever changed terms, we could move — same model, same behavior, zero migration for customers. Self-hosting on our own EU infrastructure is a designed-in path. A privacy guarantee you cannot walk away from is a hostage situation; ours is portable by construction.
 
 ## Bring-your-own-key is different, by design
 

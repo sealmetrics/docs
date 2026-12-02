@@ -3,8 +3,8 @@ title: "Content & Media Sites"
 description: "Implementation guide for blogs, news sites, and content publishers - track engagement, subscriptions, and ad performance."
 canonical_url: "https://docs.sealmetrics.com/use-cases/content-media"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "dfce4acf59fac18e99b4a0d850bd40ca858fc110fe03da1ebcd32847fec0e402"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "2f93ff47e109de40ea67be06d1c51e0c2c79f45587ee449f022d2e82a33edf00"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -590,11 +590,9 @@ After implementing, analyze in your dashboard:
 ### Conversion
 - Newsletter signup sources
 - Best converting content
-- Subscription paths
 
 ### Content ROI
 - Revenue per article (if subscriptions)
-- Lifetime value by acquisition content
 - Author performance
 
 **Note:**
@@ -607,5 +605,5 @@ After implementing, analyze in your dashboard:
 - [Understanding Event Properties in Sealmetrics](/implementation/custom-properties/event-properties) — tag engagement events with article, author, and category properties
 - [Installation](/implementation/tracker/installation) — add the tracking script to your publishing platform
 - [Content Grouping](/implementation/content-site-structure/content-grouping) — organize articles, categories, and video into groups for reporting
-- [Funnel Report](/reports/funnel) — measure the path from article read to newsletter or paid subscription
 - [Conversions Report](/reports/conversions) — track newsletter signups and subscription revenue by source
+- [Stats API funnel endpoint](/api/stats#funnel-report) — build a funnel from article read to newsletter or paid subscription (the dashboard [Funnel Report](/reports/funnel) is a fixed e-commerce funnel)

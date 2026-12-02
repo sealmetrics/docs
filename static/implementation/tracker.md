@@ -1,10 +1,10 @@
 ---
 title: "Tracker Overview"
-description: "Sealmetrics' 1.2 KB gzipped JavaScript tracker: one-line install, no cookies or localStorage, automatic SPA detection, and size comparisons vs GA4."
+description: "Sealmetrics' ~1.1 KB gzipped JavaScript tracker: one-line install, no cookies or localStorage, automatic SPA detection, and the global variables it exposes."
 canonical_url: "https://docs.sealmetrics.com/implementation/tracker"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "c32e1a06bfa07eac26764e282071a3e606c16d164eb6ffd2d70c7cb8a40d9876"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "c1e3810658cbb762a8bdb0508c484603f67bb8aa813dafc8dad5d9640b76e83b"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,8 +20,8 @@ Ultra-lightweight JavaScript tracker for collecting analytics data.
 
 | Specification | Value |
 |---------------|-------|
-| Size (minified) | ~2,228 bytes |
-| Size (gzipped) | **~1,227 bytes** |
+| Size (minified) | ~1.96 KB |
+| Size (gzipped) | **~1.1 KB** |
 | Dependencies | None (vanilla JavaScript) |
 | Cookies | None |
 | localStorage | None |
@@ -31,28 +31,7 @@ Ultra-lightweight JavaScript tracker for collecting analytics data.
 
 ## Size Comparison
 
-### Privacy-First Analytics
-
-| Platform | Minified | Gzipped | vs Sealmetrics |
-|----------|----------|---------|----------------|
-| **Sealmetrics** | 2.2 KB | **1.1 KB** | — |
-| Plausible | 3.0 KB | 1.3 KB | ~same |
-| Fathom | 6.2 KB | 1.9 KB | 1.5x heavier |
-| Simple Analytics | 7.5 KB | 3.8 KB | 3.1x heavier |
-
-### Enterprise Analytics
-
-| Platform | Minified | Gzipped | vs Sealmetrics |
-|----------|----------|---------|----------------|
-| **Sealmetrics** | 2.2 KB | **1.1 KB** | — |
-| Mixpanel | 91 KB | 29.8 KB | **23x** heavier |
-| PostHog | 176 KB | 56.4 KB | **43x** heavier |
-| Matomo | 224 KB | 65.2 KB | **50x** heavier |
-| Google Analytics 4 | 365 KB | 129.6 KB | **99x** heavier |
-| Adobe Analytics | 695 KB | 150.7 KB | **117x** heavier |
-
-**Info:**
-All sizes measured in February 2026 by downloading production scripts directly from each vendor's CDN. Gzipped sizes calculated using standard gzip compression. Adobe Analytics measured from a real-world implementation (includes Adobe Launch + extensions).
+For how the tracker's size and load cost compare with other analytics tools, with sources and methodology, see [Compare](/compare) and the [Tracker Performance Report](/guides/tracker-performance-report).
 
 ## Quick Start
 
@@ -80,19 +59,16 @@ This script:
 
 ## Global Variables
 
-The tracker exposes three identical global variables:
+The tracker always sets `sealmetrics`. It also sets `sm` and `_sm` as aliases, but only when those names are free: if another script (for example the v1 tracker) already owns `window.sm`, the tracker leaves it alone.
 
-| Variable | Recommendation |
-|----------|----------------|
-| `sealmetrics` | Recommended (unique, no conflicts) |
-| `sm` | Short form |
-| `_sm` | Backup if others conflict |
+| Variable | Set when | Recommendation |
+|----------|----------|----------------|
+| `sealmetrics` | Always | Use this one |
+| `sm` | Only if `window.sm` is not already defined | Avoid in new code |
+| `_sm` | Only if `window._sm` is not already defined | Avoid in new code |
 
 ```javascript
-// All three work identically:
 sealmetrics.conv('purchase', 99.99);
-sm.conv('purchase', 99.99);
-_sm.conv('purchase', 99.99);
 ```
 
 ## Privacy

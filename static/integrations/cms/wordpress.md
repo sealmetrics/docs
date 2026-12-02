@@ -3,8 +3,8 @@ title: "WordPress"
 description: "Install the Sealmetrics WordPress plugin for cookieless analytics with search, 404, and Contact Form 7 lead tracking — no consent banner for its own analytics (self-assessed)."
 canonical_url: "https://docs.sealmetrics.com/integrations/cms/wordpress"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "5d8d537aeafe4e35a229c06006510eedddf74f6c596eb748b5db72c6371f73a0"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "dd1171c1513b696936942d744153f7988409243039ade30d305064dc89bcb399"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -75,9 +75,9 @@ These events are tracked automatically without any additional configuration:
 
 | Event | Type | Description |
 |-------|------|-------------|
-| `form_submit` | Microconversion | Contact form submissions |
+| `form_submit` | Microconversion | Contact form submissions when "Contact Forms as Lead" is off |
 | `newsletter_signup` | Microconversion | Newsletter form submissions |
-| `lead` | Conversion | Contact forms (if "Track as Leads" is enabled) |
+| `lead` | Conversion | Contact forms ("Contact Forms as Lead", on by default) |
 
 ## Content Groups
 
@@ -121,14 +121,14 @@ sealmetrics.micro('newsletter_signup', {
   form_type: 'cf7'
 });
 
-// Contact form with "Track as Leads" enabled
+// Contact form (default: "Contact Forms as Lead" is on)
 sealmetrics.conv('lead', 0, {
   source: 'contact_form',
   form_name: 'contact_page_form',
   form_type: 'gravity'
 });
 
-// Contact form (default behavior)
+// Contact form with "Contact Forms as Lead" turned off
 sealmetrics.micro('form_submit', {
   form_name: 'contact_page_form',
   form_type: 'gravity'

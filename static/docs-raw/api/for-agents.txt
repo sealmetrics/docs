@@ -58,9 +58,9 @@ Three options, in increasing order of setup cost:
 |---|---|---|
 | **API key** | `X-API-Key: sm_…` | The agent runs on behalf of one account you control. Read-only, scoped, revocable — see [API Tokens](/api/api-tokens). |
 | **JWT bearer** | `Authorization: Bearer …` | You already hold a dashboard session and need write access. See [Authentication](/api/authentication). |
-| **OAuth 2.1** | `Authorization: Bearer …` | Your product connects to *other people's* Sealmetrics accounts. PKCE, dynamic client registration, refresh tokens. See [OAuth 2.1](/api/oauth). |
+| **OAuth 2.1** | `Authorization: Bearer smoat_…` | An MCP client connects to *other people's* Sealmetrics accounts through the [hosted MCP server](/integrations/mcp-server). PKCE, dynamic client registration, refresh tokens. The tokens work only with the hosted MCP server, not with the REST endpoints. See [OAuth 2.1](/api/oauth). |
 
-API keys are read-only by design (`stats:read`, `sites:read`, `accounts:read`). That is the right default for an analytics agent: it cannot mutate anything.
+API keys are read-only by default (`stats:read`, `sites:read`, `accounts:read`). That is the right default for an analytics agent: it cannot mutate anything. The only write scopes a key can opt into are `channel_rules:write` (channel-rule drafts) and `channel_rules:publish` (live channel rules); see [API Tokens](/api/api-tokens).
 
 ### 3. Ask for a lot in one request
 

@@ -3,7 +3,7 @@ title: "Do Temporary Session Identifiers (Session IDs) Require Consent Under GDP
 description: "When a session ID triggers the ePrivacy consent requirement and when it does not, and how Sealmetrics builds its session identifier: an in-browser device-characteristics hash, never stored on the device, re-keyed daily on the server."
 canonical_url: "https://docs.sealmetrics.com/legal/gdpr-and-eprivacy/do-session-ids-require-consent"
 lang: "en"
-date_generated: "2026-12-01T11:00:49.843Z"
+date_generated: "2026-12-02T14:44:30.174Z"
 source_hash: "a28b35ce31b5fabde0200f2bf845b6aa1775e7708502dbf61b73fdfec668f474"
 content_type: "trust-and-legal"
 owner: "legal"

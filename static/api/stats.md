@@ -3,8 +3,8 @@ title: "Stats Endpoints"
 description: "Analytics data endpoints for retrieving traffic, conversion, and engagement metrics."
 canonical_url: "https://docs.sealmetrics.com/api/stats"
 lang: "en"
-date_generated: "2026-12-01T09:45:30.402Z"
-source_hash: "758418a21235b9ca12ffd3aeb44105d31951259c8c9d2b00f7d94236e2144b6a"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "6f2f4da67c81afb6bfae28af9ad61af3809e8474183e757fa214901bff3d379e"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Analytics endpoints for retrieving traffic, conversions, and engagement metrics.
 
 ## Common Parameters
 
-All stats endpoints accept these parameters:
+Most stats endpoints accept these parameters. Exceptions: `/stats/overview` takes no `segment` and no `utm_*` filters (use `filters` instead), and `/stats/geo/countries` takes no `country` filter. Check each endpoint below.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -41,7 +41,7 @@ All stats endpoints accept these parameters:
 
 ### GET /stats/overview
 
-Dashboard summary with all key metrics. Accepts `country` (repeat it for several countries, e.g. `?country=ES&country=PT`) as well as the advanced `filters` syntax.
+Dashboard summary with all key metrics. Accepts `country` (repeat it for several countries, e.g. `?country=ES&country=PT`) and the advanced `filters` syntax (`country`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`). It does not accept `segment` or the `utm_*` query parameters.
 
 ```bash
 curl "https://my.sealmetrics.com/api/v1/stats/overview?site_id=acme&period=7d" \
@@ -90,7 +90,7 @@ The `traffic` object carries the core traffic metrics; `conversions` carries the
 curl "https://my.sealmetrics.com/api/v1/stats/overview?site_id=acme&period=7d&compare=previous"
 ```
 
-When `compare` is set, the response adds `traffic_change` and `conversions_change` (same shape as `traffic` and `conversions`, holding the previous period's values), plus time series objects (`entrances_series`, `page_views_series`, `conversions_series`, etc.) and their comparison overlays (`entrances_series_compare`, `page_views_series_compare`, `conversions_series_compare`):
+On `/stats/overview`, `compare` defaults to `previous`, so the comparison is included even if you don't send it; pass `compare=false` to drop it. The time series objects (`entrances_series`, `page_views_series`, `conversions_series`, etc.) are always included. With a comparison, the response also carries `traffic_change` and `conversions_change` (same shape as `traffic` and `conversions`, holding the previous period's values) and the series overlays (`entrances_series_compare`, `page_views_series_compare`, `conversions_series_compare`). The short example above omits these fields:
 
 ```json
 {
@@ -390,7 +390,7 @@ curl "https://my.sealmetrics.com/api/v1/stats/referrers?site_id=acme&period=30d"
 {
   "data": [
     {
-      "referrer_domain": "reddit.com",
+      "domain": "reddit.com",
       "entrances": 2341,
       "page_views": 4567,
       "engaged_entrances": 1890,
@@ -466,9 +466,9 @@ curl "https://my.sealmetrics.com/api/v1/stats/devices?site_id=acme&period=30d" \
 {
   "data": {
     "by_device": [
-      {"device": "desktop", "entrances": 6543, "percentage": 58.2},
-      {"device": "mobile", "entrances": 3890, "percentage": 34.6},
-      {"device": "tablet", "entrances": 812, "percentage": 7.2}
+      {"device_type": "desktop", "entrances": 6543, "percentage": 58.2},
+      {"device_type": "mobile", "entrances": 3890, "percentage": 34.6},
+      {"device_type": "tablet", "entrances": 812, "percentage": 7.2}
     ],
     "by_browser": [
       {"browser": "Chrome", "entrances": 5432, "percentage": 48.3},
@@ -611,21 +611,28 @@ curl "https://my.sealmetrics.com/api/v1/stats/conversions/raw?site_id=acme&start
 {
   "data": [
     {
-      "timestamp": "2026-04-15T14:32:11Z",
+      "date": "2026-04-15",
+      "hour": 16,
+      "timestamp_utc": "2026-04-15T14:32:11.482Z",
+      "timestamp_local": "2026-04-15T16:32:11.482+02:00",
       "conversion_type": "purchase",
-      "amount": 89.50,
-      "country": "ES",
-      "device_type": "mobile",
-      "channel_group": "Paid Search",
+      "amount": "89.50",
+      "properties": {
+        "product_category": "footwear",
+        "order_id": "ORD-10245"
+      },
       "utm_source": "google",
       "utm_medium": "cpc",
       "utm_campaign": "spring-sale",
       "utm_term": "running shoes",
       "utm_content": "banner_a",
-      "properties": {
-        "product_category": "footwear",
-        "order_id": "ORD-10245"
-      }
+      "channel_group": "Paid Search",
+      "country": "ES",
+      "country_name": "Spain",
+      "device_type": "mobile",
+      "browser": "Safari",
+      "os": "iOS",
+      "landing_page": "/products/running-shoes"
     }
   ],
   "total": 12453,
@@ -636,6 +643,8 @@ curl "https://my.sealmetrics.com/api/v1/stats/conversions/raw?site_id=acme&start
 }
 ```
 
+`date` and `hour` are in the account timezone, like `timestamp_local`. `amount` is a decimal **string** (for example `"89.50"`), not a number: parse it before doing arithmetic.
+
 **Warning:**
 `utm_source`, `utm_medium`, `utm_campaign`, `utm_term` and `utm_content` at the **root of the row** are the attribution Sealmetrics resolved for that conversion. Those are the values to analyse.
 
@@ -645,13 +654,13 @@ The two can disagree, and the disagreement is usually meaningful rather than a b
 
 ```json
 {
-  "utm_source": "Direct",
-  "utm_medium": "Direct",
+  "utm_source": "(direct)",
+  "utm_medium": "(none)",
   "properties": { "utm_source": "", "utm_medium": "" }
 }
 ```
 
-Here the page passed empty UTMs and Sealmetrics resolved the visit as Direct. Reading `properties.utm_source` would give you a blank where the answer is "Direct".
+Here the page passed empty UTMs and Sealmetrics resolved the visit as direct traffic (`(direct)` / `(none)`). Reading `properties.utm_source` would give you a blank where the answer is `(direct)`.
 
 **Rule:** for attribution, always read the root-level fields. Treat UTM keys inside `properties` as your own raw input, useful only for debugging your tagging. If you don't want them duplicated, stop sending them in the conversion call — the attribution is captured independently.
 
@@ -783,51 +792,57 @@ curl "https://my.sealmetrics.com/api/v1/stats/funnel?site_id=acme&period=30d" \
   -H "X-API-Key: sm_your_key"
 ```
 
-**Response:**
+**Response:** returned bare, without the `success`/`data` envelope.
 
 ```json
 {
-  "data": {
-    "rows": [
-      {
-        "utm_source": "google",
-        "utm_medium": "cpc",
-        "utm_campaign": "brand-2025",
-        "entrances": 5234,
-        "page_views": 12456,
-        "microconversions": {
-          "view_product": 2341,
-          "add_to_cart": 823,
-          "checkout_start": 512
-        },
-        "conversions": {
-          "purchase": 156
-        },
-        "revenue": {
-          "purchase": 15600.50
-        }
-      }
-    ],
-    "totals": {
-      "entrances": 15234,
-      "page_views": 34567,
+  "account_id": "acme",
+  "date_from": "2025-01-01",
+  "date_to": "2025-01-30",
+  "microconversion_types": ["view_product", "add_to_cart", "checkout_start"],
+  "conversion_types": ["purchase", "lead"],
+  "rows": [
+    {
+      "utm_source": "google",
+      "utm_medium": "cpc",
+      "utm_campaign": "brand-2025",
+      "utm_term": "",
+      "entrances": 5234,
+      "page_views": 12456,
       "microconversions": {
-        "view_product": 8234,
-        "add_to_cart": 2345
+        "view_product": 2341,
+        "add_to_cart": 823,
+        "checkout_start": 512
       },
       "conversions": {
-        "purchase": 456
+        "purchase": 156
       },
       "revenue": {
-        "purchase": 45600.50
+        "purchase": 15600.50
       }
+    }
+  ],
+  "totals": {
+    "utm_source": "Total",
+    "utm_medium": "",
+    "utm_campaign": "",
+    "utm_term": "",
+    "entrances": 15234,
+    "page_views": 34567,
+    "microconversions": {
+      "view_product": 8234,
+      "add_to_cart": 2345
     },
-    "microconversion_types": ["view_product", "add_to_cart", "checkout_start"],
-    "conversion_types": ["purchase", "lead"],
-    "page": 1,
-    "limit": 100,
-    "truncated": false
-  }
+    "conversions": {
+      "purchase": 456
+    },
+    "revenue": {
+      "purchase": 45600.50
+    }
+  },
+  "truncated": false,
+  "page": 1,
+  "limit": 100
 }
 ```
 
@@ -856,7 +871,7 @@ while True:
         time.sleep(int(r.headers["Retry-After"]))
         continue
     r.raise_for_status()
-    body = r.json()["data"]
+    body = r.json()  # GET /stats/funnel has no "data" wrapper
     rows += body["rows"]
     if not body["truncated"]:
         break

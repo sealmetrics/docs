@@ -3,8 +3,8 @@ title: "Tracker v1 to v2: Breaking Changes"
 description: "Breaking changes and migration steps from Sealmetrics tracker v1 to v2: one-line install, new conv() and micro() syntax, and no cookies or localStorage."
 canonical_url: "https://docs.sealmetrics.com/implementation/tracker/migration-from-v1"
 lang: "en"
-date_generated: "2026-08-27T14:18:06.639Z"
-source_hash: "bb227c63a496446d775259e0a01bd8244c50dd0bfd5b35e8c2cdb0f843ea141d"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "eb39460518c1b3fed478edab0a9be6817f6ff6347f1e37f95ca72db83bd96a8f"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -31,7 +31,7 @@ This guide covers breaking changes and migration steps from Sealmetrics Tracker 
 | `adin` parameter | Supported | Removed |
 | Cookies | Used | None |
 | localStorage | Used | None |
-| Size | ~15 KB | ~1,227 bytes (gzipped) |
+| Size | ~15 KB | ~1.1 KB (gzipped) |
 
 ## Breaking Changes
 
@@ -44,7 +44,7 @@ This guide covers breaking changes and migration steps from Sealmetrics Tracker 
 /* Sealmetrics Tracker Code */
 (function() {
   var options = {
-    account: '68a4a04603963e02af56487f',
+    account: 'YOUR_ACCOUNT_ID',
     event: 'pageview',
     use_session: 1,
     content_grouping: 'blog'
@@ -74,7 +74,7 @@ This guide covers breaking changes and migration steps from Sealmetrics Tracker 
 **v2 (Replace with):**
 
 ```html
-<script src="https://t.sealmetrics.com/t.js?id=68a4a04603963e02af56487f&group=blog" defer></script>
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&group=blog" defer></script>
 ```
 
 ### 2. Event Tracking Syntax Changed
@@ -159,15 +159,13 @@ Explicit UTM parameters in the URL always take precedence over the source/medium
 sm('event', 'purchase', {...});
 ```
 
-**v2 (all three are equivalent):**
+**v2:**
 
 ```javascript
 sealmetrics.conv('purchase', 99.99);
-sm.conv('purchase', 99.99);
-_sm.conv('purchase', 99.99);
 ```
 
-The `sm` variable still works but now refers to the same function as `sealmetrics`.
+Use `sealmetrics` in migrated code. v2 sets `sm` and `_sm` as aliases only when those names are free. While the v1 script is still on the page, `window.sm` belongs to v1 and v2 leaves it alone, so `sm.conv(...)` would not reach v2.
 
 ## Migration Steps
 
@@ -281,7 +279,7 @@ sealmetrics({ group: getPageType() });
 <script>
 (function() {
   var options = {
-    account: '68a4a04603963e02af56487f',
+    account: 'YOUR_ACCOUNT_ID',
     event: 'pageview',
     use_session: 1,
     content_grouping: 'product'
@@ -329,7 +327,7 @@ sm('event', 'purchase', {
 
 ```html
 <!-- Header -->
-<script src="https://t.sealmetrics.com/t.js?id=68a4a04603963e02af56487f&group=product" defer></script>
+<script src="https://t.sealmetrics.com/t.js?id=YOUR_ACCOUNT_ID&group=product" defer></script>
 
 <!-- Add to cart button -->
 <script>
@@ -338,11 +336,13 @@ document.querySelector('.add-to-cart').addEventListener('click', function() {
 });
 </script>
 
-<!-- Thank you page -->
+<!-- Thank you page: wait for the deferred tracker before calling it -->
 <script>
-sealmetrics.conv('purchase', 149.99, {
-  currency: 'EUR',
-  coupon: 'SUMMER10'
+window.addEventListener('load', function() {
+  sealmetrics.conv('purchase', 149.99, {
+    currency: 'EUR',
+    coupon: 'SUMMER10'
+  });
 });
 </script>
 ```

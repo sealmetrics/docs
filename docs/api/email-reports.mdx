@@ -18,7 +18,7 @@ Schedule recurring email reports (daily, weekly, monthly) that summarize key ana
 
 **Base path:** `/email-reports`
 
-Required scope: `read` to list/get; `write` to create, update, send, or delete.
+Required scope: `read` to list/get; `write` to create, update, send, or delete. `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 

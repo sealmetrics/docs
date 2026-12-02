@@ -3,8 +3,8 @@ title: "Batch API"
 description: "Execute multiple analytics queries in one HTTP request with dependency ordering, parallel limits, and per-query timing options"
 canonical_url: "https://docs.sealmetrics.com/api/batch"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "e528106ee7bd71315c8d4d580dd428e5721989bec906c172bc100b822eec8c58"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "3ef3ffb782eeebdbd7534503cd99db3969d1391fddb7707320edfe5f4c1d9cfa"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -89,24 +89,32 @@ This is important when you're building a multi-site dashboard: the `today` / `th
 
 ## Supported endpoints
 
-All `/stats/` endpoints are available:
+Batch does not proxy every `/stats/` route. It accepts only the paths below; any other path, even a valid REST endpoint such as `/stats/geo/countries`, is rejected as `Unknown endpoint`. Some names differ from the REST paths:
 
-- `/stats/overview` — Traffic overview
-- `/stats/pages` — Pages report
-- `/stats/sources` — Traffic sources
-- `/stats/mediums` — UTM mediums
-- `/stats/campaigns` — UTM campaigns
-- `/stats/terms` — UTM terms
-- `/stats/referrers` — Referrers
-- `/stats/geo/countries` — Geographic data
-- `/stats/devices` — Device types
-- `/stats/browsers` — Browsers
-- `/stats/operating-systems` — Operating systems
-- `/stats/conversions` — Conversions
-- `/stats/microconversions` — Microconversions
-- `/stats/funnel` — Funnel analysis
-- `/stats/landing-pages` — Landing pages
-- `/stats/channels` — Channel groups
+| Batch `endpoint` | Equivalent REST endpoint |
+|---|---|
+| `/stats/overview` | `/stats/overview` |
+| `/stats/pages` | `/stats/pages` |
+| `/stats/sources` | `/stats/sources` |
+| `/stats/mediums` | `/stats/mediums` |
+| `/stats/campaigns` | `/stats/campaigns` |
+| `/stats/terms` | `/stats/terms` |
+| `/stats/referrers` | `/stats/referrers` |
+| `/stats/countries` | `/stats/geo/countries` |
+| `/stats/devices` | `/stats/devices` |
+| `/stats/browsers` | `/stats/browsers` |
+| `/stats/os` | `/stats/operating-systems` |
+| `/stats/conversions` | `/stats/conversions` |
+| `/stats/conversions/types` | — (conversion types in the period) |
+| `/stats/microconversions` | `/stats/microconversions` |
+| `/stats/microconversions/types` | `/stats/microconversions-types` |
+| `/stats/funnel` | `GET /stats/funnel` |
+| `/stats/landing-pages` | `/stats/landing-pages` |
+| `/stats/channels` | `/stats/channels` |
+| `/stats/properties/keys` | `/stats/properties/keys` |
+| `/stats/properties/values` | `/stats/properties/values` |
+
+Every query's `params` must include `account_id`.
 
 ## Response format
 

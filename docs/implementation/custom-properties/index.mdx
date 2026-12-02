@@ -114,14 +114,15 @@ The JavaScript tracker does not truncate individual property names or values. Th
 | Total request body (all fields + properties) | 15 KB |
 | Property name length | No tracker-side limit (keep names short and stable) |
 | Property value length | No tracker-side limit (must fit within the 15 KB body) |
+| `items` in a conversion | Up to 100 items stored; each field inside an item is cut to 500 characters |
 
 :::note
-A 500-character truncation applies to product fields (`product_name`, `sku`, `product_id`) on **server-side Shopify conversions** sent via the Shopify webhook integration — it does **not** apply to properties sent by the JavaScript tracker.
+The `items` limits apply to **every conversion** that sends an `items` array, from the JavaScript tracker, a plugin or the Shopify webhook. Other properties are not cut.
 :::
 
 ## Reserved Properties
 
-Don't use property names starting with underscore (`_`). These are reserved for internal use.
+No property name is reserved. One name is handled specially: in a conversion, `items` is read as the list of products (one entry per product) and shown in the Properties report's **Conv. Items** mode. Use `items` only for that.
 
 ## Best Practices
 

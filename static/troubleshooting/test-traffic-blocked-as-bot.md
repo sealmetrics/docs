@@ -3,8 +3,8 @@ title: "Test Visits Not Appearing (Filtered as Bot Traffic)"
 description: "Why visits generated with curl, Selenium, Playwright, headless Chrome, or load-testing tools never appear in Sealmetrics, how to diagnose it, and how to test without tripping the filters."
 canonical_url: "https://docs.sealmetrics.com/troubleshooting/test-traffic-blocked-as-bot"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "797a70c32b2a8be8d9bcdd90bf96100d62fb21d0e9a51641bc645ef097799096"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "521d438ec903730ddcc38da7f8f9dbdebb161df7885c350879094883b684296d"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -35,7 +35,7 @@ This is why a Playwright or Selenium run with the default User-Agent, a `curl` s
 
 ### 2. The burst detector
 
-Independently of the User-Agent, a session that fires a burst of pageviews — more than a handful within a couple of seconds — is treated as a bot and blocked for a period. Scripted click-through tests that load pages as fast as possible trip this even with a legitimate browser User-Agent.
+Independently of the User-Agent, a session that fires a burst of pageviews (a handful within a few seconds) is treated as a bot and blocked for a period. The burst detector only applies when the browser's timezone maps to no country (`Unknown`). Sessions from a timezone with a known country are never blocked by it. Headless browsers and CI machines often report `UTC`, which maps to no country, so scripted click-through tests that load pages as fast as possible can trip it even with a legitimate browser User-Agent. Setting a real timezone in the test browser (for example `Europe/Madrid`) avoids it.
 
 Both filters reject silently: the browser (or script) still gets a normal `204` response, so nothing on the client side reveals the hit was discarded.
 

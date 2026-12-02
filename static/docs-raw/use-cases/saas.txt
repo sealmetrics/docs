@@ -231,23 +231,21 @@ Track which features users engage with to understand product-market fit.
 
 ### Feature Activation
 
+Decide "first use" on your server, not in the browser. Your app already knows whether the account has used a feature; expose that flag to the page and fire the microconversion only when it is the first time. Don't keep the flag in `localStorage` or cookies: that would store data on the visitor's device.
+
 ```javascript
-// First time using a feature
-function trackFeatureActivation(featureName) {
-  if (!localStorage.getItem('activated_' + featureName)) {
+// isFirstUse comes from your backend (e.g. rendered into the page
+// or returned by your API), which records the first activation.
+function trackFeatureActivation(featureName, isFirstUse) {
+  if (isFirstUse) {
     sealmetrics.micro('feature_activated', {
       feature: featureName
     });
-    localStorage.setItem('activated_' + featureName, 'true');
   }
 }
 
-// Examples
-trackFeatureActivation('dashboard');
-trackFeatureActivation('reports');
-trackFeatureActivation('exports');
-trackFeatureActivation('api');
-trackFeatureActivation('integrations');
+// Example: the server marked 'reports' as used for the first time
+trackFeatureActivation('reports', appState.firstUse.reports);
 ```
 
 ### Key Actions
@@ -491,9 +489,9 @@ export function UpgradeButton({ toPlan, price }) {
 | **Visitor → Trial** | signup / entrances | pageview, signup |
 | **Trial → Paid** | subscription / signup | signup, subscription |
 | **Onboarding Completion** | onboarding_completed / signup | signup, onboarding_* |
-| **Feature Adoption** | feature_activated / active users | feature_activated |
+| **Feature Activations** | feature_activated count, by `feature` | feature_activated |
 | **Expansion Revenue** | upgrade + annual_upgrade value | upgrade, annual_upgrade |
-| **Churn Rate** | cancel_confirmed / active subscriptions | cancel_confirmed |
+| **Cancellations** | cancel_confirmed count (churn rate needs active subscriptions from your billing system) | cancel_confirmed |
 
 ---
 
@@ -508,28 +506,27 @@ After implementing, analyze:
 
 ### Activation
 - Onboarding completion rate
-- Time to first value
-- Feature activation patterns
+- Feature activation counts by feature
 
 ### Revenue
 - Trial to paid conversion by plan
-- MRR by acquisition source
+- Subscription and upgrade revenue by the channel of the converting visit
 - Upgrade patterns
 
 ### Retention
-- Churn reasons
-- Feature usage before churn
-- Reactivation success
+- Cancellation reasons (from the cancel flow's properties)
+- Reactivation counts
+
+Sealmetrics measures visits, not users: the session identifier rotates daily, so it can't follow an account over time. Per-user metrics such as time to first value, MRR by original acquisition source or usage before churn belong in your product database or billing system.
 
 **Note:**
 - Conversions: `signup` (trial, amount 0), `subscription`, `upgrade`, `annual_upgrade` and `reactivation` with the plan price; everything in between (plan selection, onboarding steps, feature activation, cancel flow) is a microconversion.
-- Key ratios: Visitor → Trial (signup / entrances), Trial → Paid (subscription / signup), onboarding completion and churn (cancel_confirmed / active subscriptions).
+- Key ratios: Visitor → Trial (signup / entrances), Trial → Paid (subscription / signup) and onboarding completion. For churn rate, divide cancel_confirmed by the active subscriptions in your billing system.
 - Use content groups (marketing, pricing, blog, docs, app, onboarding) so acquisition and activation can be analyzed separately.
 
 ## Related documentation
 
 - [Understanding Event Properties in Sealmetrics](/implementation/custom-properties/event-properties) — enrich signup, onboarding, and upgrade events with custom properties
 - [Installation](/implementation/tracker/installation) — add the tracking script to your marketing site and app
-- [Funnel Report](/reports/funnel) — visualize the trial-to-paid and onboarding funnels
-- [Conversions Report](/reports/conversions) — analyze subscriptions, upgrades, and MRR by channel
+- [Conversions Report](/reports/conversions) — analyze signups, subscriptions and upgrades by channel. The [Funnel Report](/reports/funnel) is a fixed e-commerce funnel; for trial or onboarding step sequences, use the [Stats API funnel endpoint](/api/stats#funnel-report)
 - [Lead Generation](/use-cases/lead-generation) — a sibling guide for tracking demo requests and B2B forms

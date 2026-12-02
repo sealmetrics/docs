@@ -18,7 +18,7 @@ Manage the current user's profile and password. Most CRUD endpoints under `/user
 
 **Base path:** `/users`
 
-Required scope: `read` for GETs, `write` for mutations.
+Required scope: `read` for GETs, `write` for mutations. `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 

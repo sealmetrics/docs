@@ -130,7 +130,7 @@ For substantial discrepancies between Sealmetrics and your ERP / CRM / internal 
    ```javascript
    var orderId = 'ORD-123';
    if (!localStorage.getItem('tracked_' + orderId)) {
-     sealmetrics.conv('purchase', 99.99, { order_id: orderId });
+     sealmetrics.conv('purchase', 99.99);
      localStorage.setItem('tracked_' + orderId, 'true');
    }
    ```
@@ -164,7 +164,7 @@ This is expected. Sealmetrics differs because:
 1. **No cookies** — Sealmetrics uses cookieless session identification, GA uses cookies
 2. **Bot filtering** — Sealmetrics has different bot detection
 3. **Session definition** — Different session timeout rules
-4. **Ad blocker immunity** — Sealmetrics tracks users blocked by ad blockers
+4. **Ad blockers** — Sealmetrics is more resistant to ad blockers with the [first-party tracker](/implementation/tracker/first-party), so it may see visits another tool loses
 
 See [Numbers lower than another tool](/troubleshooting/lower-numbers-than-other-tools) for the diagnosis guide and [GA4 vs Sealmetrics](/faq/ga4-vs-sealmetrics) for the detailed comparison.
 

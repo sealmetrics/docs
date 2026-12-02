@@ -3,8 +3,8 @@ title: "Email Alerts"
 description: "Configure email notifications for LENS insights and the weekly digest."
 canonical_url: "https://docs.sealmetrics.com/lens/reports/email-alerts"
 lang: "en"
-date_generated: "2026-08-27T14:18:06.639Z"
-source_hash: "6c608841b3625ba6a121cdfd268ec745d270ad6a0b4e9e0512af3eb117931a23"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "7d740b8b7be28af6fb7f464c6e1d9dd82e1fd98ff0953b1b3736b1ecd8e961c7"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -17,7 +17,7 @@ publisher: "Sealmetrics"
 Canonical page: https://docs.sealmetrics.com/lens/reports/email-alerts
 
 **Caution:**
-Automated detection is **built but not active**, so no insight alert is generated on customer accounts today. Scheduled **report** emails (weekly and monthly digests) do work — see [LENS Reports](/lens/reports). The insight-alert behaviour described below applies once detection ships.
+Automated detection is **built but not active**, so no insight alert is generated on customer accounts today. The **weekly digest** email does work. It is the only scheduled report sent by email: there is no monthly email — see [LENS Reports](/lens/reports). The insight-alert behaviour described below applies once detection ships.
 
 LENS notifies you by email when it detects important insights, and can send a weekly digest summarizing the week. Email is the only notification channel for LENS.
 

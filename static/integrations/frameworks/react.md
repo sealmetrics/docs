@@ -3,8 +3,8 @@ title: "React"
 description: "Add privacy-first analytics to React with the @sealmetrics/react NPM package — provider or script component, no cookies, and no consent banner for its own analytics (self-assessed)."
 canonical_url: "https://docs.sealmetrics.com/integrations/frameworks/react"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "fccb903b39288159bb7ab3ebb8899224b59bd6c78774decf24287be3542e568d"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "1a39f659184fe5bc907e89715d9d5439daf23a1d0e90ec5a94cf511c547d8306"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -266,33 +266,24 @@ conv('subscription', 29.99, {
 
 ## React Router Integration
 
+Load the tracker once, at the app root. With React Router, route changes are counted automatically as SPA pageviews:
+
 ```tsx
-import { useEffect } from 'react';
-import { useLocation, Routes } from 'react-router-dom';
+import { Routes } from 'react-router-dom';
 import { SealMetricsScript } from '@sealmetrics/react';
 
 function App() {
-  const location = useLocation();
-
-  // Get content group from path
-  const getGroup = (path: string) => {
-    if (path === '/') return 'home';
-    if (path.startsWith('/products/')) return 'product';
-    if (path.startsWith('/blog/')) return 'blog';
-    return undefined;
-  };
-
   return (
     <>
-      <SealMetricsScript
-        accountId="YOUR_ACCOUNT_ID"
-        group={getGroup(location.pathname)}
-      />
+      <SealMetricsScript accountId="YOUR_ACCOUNT_ID" />
       <Routes>...</Routes>
     </>
   );
 }
 ```
+
+**Caution:**
+The `group` prop is added to the tracker URL when the script loads, and it applies to every pageview of that load, including SPA navigations. Changing the prop on a route change removes and re-injects `t.js`. To group pages by route, use [Content Grouping](/platform/settings/tracking/content-grouping) URL rules in the dashboard, or the manual mode in [SPA support → Per-route grouping](/implementation/tracker/spa-support#per-route-grouping-advanced).
 
 ## Environment Configuration
 

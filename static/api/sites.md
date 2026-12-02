@@ -3,8 +3,8 @@ title: "Sites"
 description: "Create and manage analytics sites, configure authorized domains and UTM mappings, and generate and verify pixel installation"
 canonical_url: "https://docs.sealmetrics.com/api/sites"
 lang: "en"
-date_generated: "2026-09-21T08:22:59.074Z"
-source_hash: "3dd6c5eec8553aa788de6064ce3e86d286e2e5f76a6f3669482d6bd21158f3a9"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "49b03309b317e0ab0e19b6d64216e3c4bb5a987364a86e50824d31e32fb66cbc"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -495,13 +495,16 @@ Returns the tracking pixel installation code.
 {
   "success": true,
   "data": {
+    "account_id": "acme-corp",
     "site_id": "acme-corp",
-    "script_tag": "<script src=\"https://t.sealmetrics.com/t.js?id=acme-corp\" defer></script>",
+    "script_tag": "<!-- Sealmetrics Analytics -->\n<script async src=\"https://t.sealmetrics.com/t.js?id=acme-corp\"></script>\n<!-- End Sealmetrics Analytics -->",
     "tracker_url": "https://t.sealmetrics.com/t.js?id=acme-corp",
-    "instructions": "Add this script tag to your website's <head> section."
+    "instructions": "Installation Instructions:\n\n1. Copy the script tag above\n2. Paste it in the <head> section of your website..."
   }
 }
 ```
+
+`script_tag` loads the tracker with `async`. The [installation guides](/getting-started/quick-start) recommend `defer` instead: ``. If you paste the snippet from this endpoint, you can swap `async` for `defer`. `instructions` is plain text, including notes for single-page applications.
 
 ---
 

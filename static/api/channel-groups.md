@@ -3,8 +3,8 @@ title: "Channel Groups"
 description: "Manage GA4-style channel classification rules that match utm_source, medium, and campaign via regex with priority ordering"
 canonical_url: "https://docs.sealmetrics.com/api/channel-groups"
 lang: "en"
-date_generated: "2026-09-17T13:33:23.512Z"
-source_hash: "10a3b24f89db44cd76f1a022b8e39b09921b60230e548af808ff21227b584aee"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "402c618487616be0b8f9b10d4b386fc98ed507e7ef3889095b56bf5a6aa9ae52"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -141,7 +141,7 @@ DELETE /channel-groups/{rule_id}?account_id={account_id}
 
 ### Draft-only guard (for MCP / automation)
 
-Both `PATCH` and `DELETE` accept `only_if_inactive=true` as a query parameter. When set, the mutation is applied **atomically** only if the rule is a draft (`is_active = false`). If the rule has gone live between your read and your write, the endpoint returns `409 Conflict` with `error.code = "rule_is_live"`. This is what the MCP `update_channel_rule` / `delete_channel_rule` tools use to guarantee they never touch a live rule.
+Both `PATCH` and `DELETE` accept `only_if_inactive=true` as a query parameter. When set, the mutation is applied **atomically** only if the rule is a draft (`is_active = false`). If the rule has gone live between your read and your write, the endpoint returns `409 Conflict` with `error.code = "conflict"` (the message says the rule is live). An API key without `channel_rules:publish` gets `403 forbidden` instead (`Required scope: channel_rules:publish (rule is live)`). This is what the MCP `update_channel_rule` / `delete_channel_rule` tools use to guarantee they never touch a live rule.
 
 The dashboard omits this flag so live rules remain editable there.
 
@@ -193,42 +193,47 @@ Atomic replace-all import of custom rules. Body carries the same envelope as the
 
 | Query parameter | Type | Default | Description |
 |-----------------|------|---------|-------------|
-| `dry_run` | boolean | `false` | Validate and report per-rule errors without writing |
+| `dry_run` | boolean | `true` | Validate and report per-rule errors without writing. Pass `dry_run=false` to actually import |
 | `scope` | string | `all` | `all` = replace every custom rule; `drafts` = replace only drafts (live rules kept intact) and force incoming rules to `is_active=false` (MCP draft-only invariant) |
 
 Rules:
 
-- **All-or-nothing.** Any invalid row → `422` with a per-row report; no partial writes.
+- **All-or-nothing.** On a real import, any invalid row → `422` with the number of errors in `error.message`; no partial writes. Run with `dry_run=true` first to get the per-rule report.
 - **Replace-all semantics.** A successful `scope=all` import **removes** any custom rule not present in the payload. Passing `rules: []` returns the site to defaults-only.
 - Limits: **100 custom rules per account** (drafts included), body **≤ 256 KB**.
 - Regex validated in **RE2** (`google-re2`) — the same engine the pixel uses. Lookaheads / lookbehinds / backrefs are rejected at import time, so a rule that passes here matches identically in production.
 
-**Response (dry-run):**
+**Response:** the same shape for a dry run and a real import.
 
 ```json
 {
   "success": true,
   "data": {
     "dry_run": true,
-    "would_insert": 5,
-    "would_delete": 2,
-    "errors": []
+    "scope": "all",
+    "valid": false,
+    "imported": false,
+    "n_rules": 2,
+    "n_errors": 1,
+    "replaced_count": 3,
+    "forced_inactive": false,
+    "draft_forced_reason": null,
+    "results": [
+      {"index": 0, "channel_name": "Paid Social — Meta", "valid": true, "errors": []},
+      {"index": 1, "channel_name": "Partners", "valid": false, "errors": ["<why source_pattern was rejected>"]}
+    ]
   }
 }
 ```
 
-**Response (real import):**
-
-```json
-{
-  "success": true,
-  "data": {
-    "inserted": 5,
-    "deleted": 2,
-    "total_after": 5
-  }
-}
-```
+| Field | Description |
+|-------|-------------|
+| `scope` | Scope actually used. An API key without `channel_rules:publish` that asks for `scope=all` is downgraded to `drafts`, and `draft_forced_reason` says so |
+| `valid` | Every rule passed validation |
+| `imported` | The replace was executed (`false` on a dry run) |
+| `replaced_count` | Existing custom rules that were (or would be) replaced |
+| `forced_inactive` | `scope=drafts` set `is_active=false` on incoming rules that had `true` |
+| `results` | Per-rule validation report |
 
 ---
 

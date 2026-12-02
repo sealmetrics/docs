@@ -3,8 +3,8 @@ title: "Organization Invitations"
 description: "Public endpoints for accepting organization invitations — the token is the credential, with auto-login for newly created users"
 canonical_url: "https://docs.sealmetrics.com/api/invitations"
 lang: "en"
-date_generated: "2026-08-27T14:18:06.639Z"
-source_hash: "a2614445147c042f16b47780a387faf79a717b6ad66339008a8e125ff7ef5d99"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "e3bd64c25f1c69b5a331b5326a35726530726e4dc472fd5460bbf000f494259b"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -65,7 +65,7 @@ Creates a new user account, joins the org, and auto-logs the user in (sets auth 
 |-------|------|----------|-------------|
 | `token` | string | Yes | Invitation token |
 | `name` | string | Yes | Full name for the new account (1-255 chars) |
-| `password` | string | Yes | At least 8 chars (must satisfy the platform password policy) |
+| `password` | string | Yes | At least 12 chars (must satisfy the platform password policy) |
 
 **Response (201 Created):**
 
@@ -76,7 +76,7 @@ Creates a new user account, joins the org, and auto-logs the user in (sets auth 
     "message": "Invitation accepted.",
     "org_name": "Acme Corp",
     "access_token": "eyJhbGciOi...",
-    "expires_in": 3600
+    "expires_in": 900
   }
 }
 ```

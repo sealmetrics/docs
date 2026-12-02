@@ -3,8 +3,8 @@ title: "Conversions Don't Match Your ERP, CRM, or Database"
 description: "How to diagnose and fix substantial discrepancies between Sealmetrics conversions and your source of truth (ERP, CRM, internal database)."
 canonical_url: "https://docs.sealmetrics.com/troubleshooting/erp-crm-database-discrepancy"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "d4312bb2cf9af6176e8b05ee8b056d6408487872b259d82ca7f023a24dac156d"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "9688a555f23f788547b1aaf7e4c7eca6ffd9c5b92933fd4ff02178dcc8520bf9"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -26,7 +26,7 @@ If the gap you are seeing is **substantial** — for example, your ERP shows 1,0
 This page assumes conversions are recorded by the **pixel** in the browser. On a **Shopify** store they are not: purchases are confirmed server-side by the `orders/create` webhook, so Causes 1 and 2 below cannot be the explanation. Go to [Shopify → Orders or revenue don't match Shopify](/integrations/ecommerce/shopify#orders-or-revenue-dont-match-shopify) instead.
 
 **Warning:**
-The **base pixel (`t.js`) must finish loading and register the pageview *before* `sealmetrics.conv(...)` is called** for any conversion or microconversion. The conversion call is not standalone — it attaches to the session created by the base pixel. If the order is wrong, or the base pixel is missing on the confirmation page, the conversion is sent without a session and the platform cannot count or attribute it correctly. This is the first thing to verify on any reconciliation issue.
+**`sealmetrics.conv(...)` only works once the tracker (`t.js`) has loaded**, or if the call is queued with the [pre-load stub](/implementation/tracker/api-reference#pre-load-queue-stub). A call that runs before that throws `ReferenceError: sealmetrics is not defined` and the conversion is never sent. The conversion's attribution comes from the visit's session, which the earlier pageviews of that visit started. This is the first thing to verify on any reconciliation issue.
 
 ---
 
@@ -71,58 +71,55 @@ If you do **not** see that request, the conversion pixel is not being called.
 
 ---
 
-## Cause 2: The Base Pixel Is Not Firing Before the Conversion Pixel
+## Cause 2: The Conversion Call Runs Before the Tracker Exists
 
-The base pixel (the `t.js` tracker that registers the pageview) is what gives Sealmetrics the **session context** needed to attribute a conversion. The conversion pixel does not work in isolation — it relies on the base pixel having loaded and registered the pageview **first**.
+`sealmetrics.conv(...)` is a function defined by the base pixel (the `t.js` tracker). Until `t.js` has downloaded and run, `sealmetrics` does not exist, and a direct call throws instead of sending anything. The conversion is then lost.
 
-If the conversion pixel is called **before** the base pixel has finished loading and registering the pageview, the conversion request will be sent without the session it belongs to, and the platform may not be able to count or attribute it correctly.
+Attribution does not depend on the order of requests on the confirmation page. A conversion takes its source from the visit's session, which the pageviews earlier in the visit started (a session lasts until 2 hours of inactivity). What matters is that the call actually runs, and that the tracker is installed on the pages of the visit, so the session exists.
 
-### Required firing order
+### Required order
 
-Every conversion and microconversion must follow this sequence on the confirmation page:
+Every conversion and microconversion call must run after the tracker has loaded, or be queued with the stub:
 
 ```text
 Correct order (conversion is counted)
 ────────────────────────────────────────────────────────────────
 1. Browser parses <script src=".../t.js" defer> on the page
 2. t.js downloads and executes
-3. The base pixel sends a beacon → pageview registered server-side
+3. `sealmetrics` is now defined (t.js also sends its pageview)
 4. The browser runs sealmetrics.conv('purchase', 99.99)
-5. Conversion beacon leaves the browser, attached to the session
+5. Conversion beacon leaves the browser and is attributed
+   to the visit's session
 
-Wrong order (conversion is dropped or unattributed)
+Wrong order (conversion is lost)
 ────────────────────────────────────────────────────────────────
 1. Browser runs sealmetrics.conv('purchase', 99.99) inline
-2. `sealmetrics` is undefined → TypeError in the console
-   OR the call leaves before t.js has finished loading
+2. `sealmetrics` is not defined yet → ReferenceError in the console
 3. t.js downloads and executes (too late)
-4. The pageview is registered but the conversion never made it,
-   or made it without session context and cannot be attributed
+4. The pageview is registered but the conversion was never sent
 ```
 
-The same rule applies to **microconversions** (`sealmetrics.conv('lead', 0, …)`, form submissions, scroll milestones, button clicks, etc.): the base pixel must always fire first on whatever page the microconversion lives on.
+The same rule applies to **microconversions** (`sealmetrics.micro('form_submit', …)`, scroll milestones, button clicks, etc.): the call must run after the tracker has loaded on whatever page the microconversion lives on.
 
 ### How to verify it
 
 1. Open the **Network tab** on the confirmation page.
-2. Look at the **order in which the requests fire**:
-   - The base pixel request (the pageview, from `t.js`) must appear **before** the conversion beacon.
-   - If you see the conversion request leaving the browser before the pageview request, or you only see the conversion request, the order is wrong.
-3. Check the **Console tab** for errors related to `sealmetrics` being `undefined` — that is the classic symptom of the conversion call running before the base script has loaded.
+2. Check that `t.js` loads on the page and that a conversion request to `/event` leaves the browser. If there is no conversion request, the call did not run.
+3. Check the **Console tab** for `ReferenceError: sealmetrics is not defined` — that is the classic symptom of the conversion call running before the base script has loaded.
 
-### Typical reasons the base pixel fires after the conversion pixel
+### Typical reasons the conversion call runs before the tracker
 
 - The conversion code is placed **above** the tracker `<script>` tag in the HTML.
 - The tracker is loaded with `defer` or `async`, but the conversion call is executed **inline** (it runs immediately, while the deferred tracker is still downloading).
 - The conversion is called from an **event listener that fires too early** (for example, on `DOMContentLoaded` while the tracker still has not initialized).
 - The base pixel is **blocked, removed, or commented out** on the confirmation page only — the developer left it on the rest of the site but accidentally stripped it from the thank-you template.
-- A **tag manager misconfiguration** fires the conversion tag without a dependency on the base tag, so both race and the conversion sometimes wins.
+- A **tag manager misconfiguration** fires the conversion tag without a dependency on the base tag, so both race and the conversion call sometimes runs first.
 
 ### How to fix it
 
-- Install the **base pixel on every page of your site**, including the confirmation page. It is not optional on the thank-you page — it is a precondition.
+- Install the **base pixel on every page of your site**, including the confirmation page. On the thank-you page it is what defines `sealmetrics.conv()`.
 - Make sure the `<script>` tag that loads `t.js` appears **before** any `sealmetrics.conv(...)` call in the document.
-- If you use `defer`, wrap the conversion call in a safety check so it waits for the tracker:
+- If you use `defer`, wrap the conversion call so it waits for the tracker (or use the [pre-load stub](/implementation/tracker/api-reference#pre-load-queue-stub)):
 
   ```javascript
   if (typeof sealmetrics !== 'undefined') {
@@ -167,7 +164,7 @@ Once the two primary causes above are confirmed clean, the remaining gap usually
 
 13. **IP blocklist.** Datacenter ranges, internal corporate IPs, or known abusive IPs configured at the site level. A real customer behind one of those — for example, on a corporate VPN — will not be registered.
 14. **Pipeline loss under load.** Spikes that exceed buffer capacity, transient network errors between the browser and the pixel ingest endpoint, or temporary back-end issues. Rare, but possible.
-15. **Session-level deduplication.** A user who double-submits the checkout form in the same session counts as one conversion in Sealmetrics; the ERP may register two orders (one of which is usually voided afterwards).
+15. **No conversion deduplication.** Sealmetrics does not deduplicate conversions. If the confirmation page reloads or the checkout is submitted twice and `conv()` fires twice, Sealmetrics counts two conversions while the ERP may hold one order. This makes Sealmetrics *higher*, not lower. Guard the call on your side (see the WooCommerce example in the [e-commerce guide](/use-cases/ecommerce)).
 
 ---
 
@@ -177,7 +174,7 @@ Before contacting support about a large discrepancy, run through this list:
 
 - [ ] The base pixel is installed on **every page**, including confirmation pages.
 - [ ] The conversion pixel fires for **every payment method and checkout variant**.
-- [ ] In the Network tab, the **base pixel request precedes** the conversion request.
+- [ ] `t.js` loads before `sealmetrics.conv()` runs (no `ReferenceError` in the Console), or the call is queued with the stub.
 - [ ] The conversion amount in the beacon matches the order total in the ERP.
 - [ ] Manual / phone / back-office orders are accounted for separately when you compare totals.
 - [ ] You are comparing **the same window of time and the same timezone** in both systems.

@@ -3,8 +3,8 @@ title: "Organizations API"
 description: "Manage organizations, team members, roles, invitations, and site-level access in the Sealmetrics multi-tenancy model"
 canonical_url: "https://docs.sealmetrics.com/api/organizations"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "d3e24640517cceb2a47780636756d4d7ad848fe84e8fecf6dca50fec17c57a57"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "3d4b9e2cc579503246ad381c9e4bbb52720f69c6fb7b0bd07dc7f3822077c526"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -29,6 +29,9 @@ The Organizations API allows you to:
 
 **Base path:** `/organizations`
 
+**Note:**
+Every `/organizations` endpoint requires the `read` scope, and changes require the `write` scope. Both come only with a dashboard session token (JWT), sent as `Authorization: Bearer <token>`. API keys carry `stats:read`, not `read`, so an API key gets `403 Forbidden` here.
+
 ---
 
 ## Understanding Multi-Tenancy
@@ -48,7 +51,7 @@ Users <--M:N--> Organizations <--1:N--> Sites
 | Role | Sites Access | Member Management | Billing | Org Settings |
 |------|--------------|-------------------|---------|--------------|
 | `owner` | All org sites | Full (add/remove/role change) | Yes | Full (rename, delete) |
-| `admin` | All org sites | Add/remove members (except owners) | No | View only |
+| `admin` | All org sites | Invite as `member`; change or remove `member`s only (not admins or owners) | No | View only |
 | `member` | Only assigned sites | View only | No | No |
 
 ---
@@ -296,45 +299,6 @@ Returns all members of the organization.
 
 ---
 
-### Add Member
-
-```http
-POST /organizations/{slug}/members
-```
-
-Adds an existing user as a member of the organization.
-
-**Required role:** `admin` or `owner`
-
-**Request Body:**
-
-```json
-{
-  "user_id": 5,
-  "role": "member"
-}
-```
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `user_id` | integer | Yes | User ID to add |
-| `role` | enum | No | `owner`, `admin`, or `member` (default: `member`) |
-
-**Response (201 Created):**
-
-```json
-{
-  "success": true,
-  "data": {
-    "message": "Member added successfully"
-  }
-}
-```
-
-**Note:** To invite users who don't have an account yet, use the [Invitations API](#invitation-endpoints).
-
----
-
 ### Update Member Role
 
 ```http
@@ -366,7 +330,7 @@ Changes a member's role in the organization.
 
 **Restrictions:**
 
-- Admins cannot change owner roles
+- Admins can only change the role of a `member`, and only to `member`. Changing an admin or owner, or assigning `admin`/`owner`, needs the `owner` role
 - Cannot demote the last owner
 
 ---
@@ -395,7 +359,7 @@ Removes a member from the organization.
 **Restrictions:**
 
 - Cannot remove the last owner
-- Admins cannot remove owners
+- Admins can only remove `member`s, not admins or owners
 
 ---
 
@@ -450,7 +414,7 @@ Control which sites a member can access. Only applies to members with the `membe
 GET /organizations/{slug}/members/{user_id}/sites
 ```
 
-Returns sites assigned to a specific member.
+Returns only the sites assigned to a specific member. Sites the member cannot access are not listed.
 
 **Required role:** `admin` or `owner`
 
@@ -462,17 +426,11 @@ Returns sites assigned to a specific member.
   "data": {
     "sites": [
       {
-        "id": "acme-main",
-        "name": "ACME Main Website",
-        "has_access": true
-      },
-      {
-        "id": "acme-shop",
-        "name": "ACME E-commerce",
-        "has_access": false
+        "account_id": "acme-main",
+        "name": "ACME Main Website"
       }
     ],
-    "total": 2
+    "total": 1
   }
 }
 ```
@@ -604,7 +562,7 @@ Sends an email invitation to join the organization.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `email` | string | Yes | Email address to invite |
-| `role` | enum | No | `owner`, `admin`, or `member` (default: `member`) |
+| `role` | enum | No | `owner`, `admin`, or `member` (default: `member`). Admins can only invite as `member`; inviting an `admin` or `owner` needs the `owner` role |
 | `site_ids` | string[] | No | Pre-assign sites for `member` role (ignored for owner/admin) |
 
 **Response (201 Created):**
@@ -614,7 +572,7 @@ Sends an email invitation to join the organization.
   "success": true,
   "data": {
     "invitation_id": 1,
-    "invitation_link": "https://my.sealmetrics.com/accept-invitation?token=abc123...",
+    "invitation_link": "https://my.sealmetrics.com/invite/abc123...",
     "expires_at": "2025-01-17T14:30:00Z"
   }
 }
@@ -700,22 +658,25 @@ Creates a new account and joins the organization.
 |-------|------|----------|-------------|
 | `token` | string | Yes | Invitation token from the link |
 | `name` | string | Yes | User's full name (1-255 chars) |
-| `password` | string | Yes | Password (min 8 chars) |
+| `password` | string | Yes | Password, at least 12 characters and meeting the strength rules (`422` otherwise) |
 
-**Response:**
+The account is created with the invited email address, which counts as verified. The user is logged in straight away.
+
+**Response (201 Created):**
 
 ```json
 {
   "success": true,
   "data": {
-    "message": "Invitation accepted",
-    "organization": {
-      "name": "ACME Corporation",
-      "slug": "acme-corporation"
-    }
+    "message": "Invitation accepted.",
+    "org_name": "ACME Corporation",
+    "access_token": "eyJhbGciOi...",
+    "expires_in": 900
   }
 }
 ```
+
+The response also sets the `sm_access_token` and `sm_refresh_token` cookies. If an account with that email already exists, the call returns `409`: log in and use [Accept Invitation (Existing User)](#accept-invitation-existing-user) instead. An expired or already accepted invitation returns `410`.
 
 ---
 
@@ -727,7 +688,7 @@ POST /invitations/accept-existing
 
 Joins the organization with an existing logged-in account.
 
-**Requires:** Authentication (JWT or API Key)
+**Requires:** A logged-in session whose email matches the invited address (`403` otherwise)
 
 **Request Body:**
 
@@ -743,11 +704,9 @@ Joins the organization with an existing logged-in account.
 {
   "success": true,
   "data": {
-    "message": "Invitation accepted",
-    "organization": {
-      "name": "ACME Corporation",
-      "slug": "acme-corporation"
-    }
+    "message": "Invitation accepted.",
+    "org_name": "ACME Corporation",
+    "org_slug": "acme-corporation"
   }
 }
 ```
@@ -838,17 +797,15 @@ Special values you may see:
 
 ## Error Codes
 
-| HTTP Code | Error Code | Description |
+Errors use the standard [error envelope](/api/errors): `error.code` follows the HTTP status, and the reason is in `error.message`.
+
+| HTTP Code | `error.code` | When |
 |-----------|------------|-------------|
-| 400 | `last_owner` | Cannot remove or demote the last owner |
-| 400 | `confirmation_failed` | Organization name doesn't match for deletion |
-| 403 | `org_creation_not_allowed` | User cannot create more organizations |
-| 403 | `insufficient_permissions` | User's role doesn't allow this action |
-| 404 | `org_not_found` | Organization doesn't exist or user has no access |
-| 404 | `member_not_found` | User is not a member of this organization |
-| 404 | `invitation_not_found` | Invitation doesn't exist or is expired |
-| 409 | `member_already_exists` | User is already a member of this organization |
-| 409 | `user_already_member` | Invited user is already a member |
+| 400 | `bad_request` | Removing or demoting the last owner; organization name doesn't match on deletion; invalid invitation |
+| 403 | `forbidden` | Missing scope (for example an API key), the user can't create more organizations, or the role doesn't allow the action |
+| 404 | `not_found` | Organization, member or invitation not found, or the user has no access |
+| 409 | `conflict` | The invited user is already a member |
+| 410 | `http_410` | Invitation expired or already accepted (accept endpoints) |
 
 ---
 
@@ -859,9 +816,9 @@ Special values you may see:
 ```python
 import requests
 
-API_KEY = "sm_your_api_key"
+TOKEN = "<dashboard_jwt>"  # /organizations needs a JWT; API keys get 403
 BASE_URL = "https://my.sealmetrics.com/api/v1"
-headers = {"X-API-Key": API_KEY}
+headers = {"Authorization": f"Bearer {TOKEN}"}
 
 # List my organizations
 orgs = requests.get(
@@ -906,11 +863,11 @@ for member in members:
 ### JavaScript
 
 ```javascript
-const API_KEY = 'sm_your_api_key';
+const TOKEN = '<dashboard_jwt>'; // /organizations needs a JWT; API keys get 403
 const BASE_URL = 'https://my.sealmetrics.com/api/v1';
 
 const headers = {
-  'X-API-Key': API_KEY,
+  Authorization: `Bearer ${TOKEN}`,
   'Content-Type': 'application/json'
 };
 
@@ -959,11 +916,11 @@ await fetch(
 
 ```php
 <?php
-$apiKey = 'sm_your_api_key';
+$token = '<dashboard_jwt>'; // /organizations needs a JWT; API keys get 403
 $baseUrl = 'https://my.sealmetrics.com/api/v1';
 
 $headers = [
-    'X-API-Key: ' . $apiKey,
+    'Authorization: Bearer ' . $token,
     'Content-Type: application/json'
 ];
 
@@ -1004,7 +961,7 @@ echo "Invitation link: " . $response['data']['invitation_link'] . "\n";
 ### Team Structure
 
 1. **Keep one owner per organization** - Designate a primary account owner
-2. **Use admin role sparingly** - Admins can manage all members and sites
+2. **Use admin role sparingly** - Admins see all sites and manage `member`s (invite, change, remove) and their site access
 3. **Assign specific sites to members** - Use `site_ids` when inviting members
 
 ### Invitation Workflow

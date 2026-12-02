@@ -18,7 +18,7 @@ Map incoming referrer domains to UTM values. The idea: when a visit lacks UTM pa
 
 **Base path:** `/referrer-mappings`
 
-Default scope: `read`. Mutations require `write` (editor or higher).
+Default scope: `read`. Mutations require `write` (editor or higher). `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 :::warning Not yet applied at ingest
 The CRUD endpoints on this router work — you can create, list, update and delete mappings and they are stored per-account. **However, the pixel-service does not yet read this table at ingest time.** Mappings you save today have no effect on the classification of incoming traffic. This is a documented gap (silent no-op) tracked for a future PRD.

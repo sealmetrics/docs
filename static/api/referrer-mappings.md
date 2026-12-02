@@ -3,8 +3,8 @@ title: "Referrer Mappings API"
 description: "Map referrer domains to UTM values so untagged partner and vendor traffic is attributed correctly, with priority-ordered matching rules"
 canonical_url: "https://docs.sealmetrics.com/api/referrer-mappings"
 lang: "en"
-date_generated: "2026-09-04T00:07:24.876Z"
-source_hash: "5e912161e25b0f1432b60a48c6b9521c41a335b46712f9400575d5e92c1953db"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "6444ac74b0963726b19bda83c5cc7b09b02a1f9c5a26eab85988d9cb0334477e"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Map incoming referrer domains to UTM values. The idea: when a visit lacks UTM pa
 
 **Base path:** `/referrer-mappings`
 
-Default scope: `read`. Mutations require `write` (editor or higher).
+Default scope: `read`. Mutations require `write` (editor or higher). `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 **Warning:**
 The CRUD endpoints on this router work — you can create, list, update and delete mappings and they are stored per-account. **However, the pixel-service does not yet read this table at ingest time.** Mappings you save today have no effect on the classification of incoming traffic. This is a documented gap (silent no-op) tracked for a future PRD.

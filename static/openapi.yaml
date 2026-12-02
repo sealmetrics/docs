@@ -14833,53 +14833,6 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
-    post:
-      tags:
-        - Organizations
-      summary: Add member
-      description: Add a user as a member of the organization
-      operationId: add_member_api_v1_organizations__slug__members_post
-      security:
-        - HTTPBearer: []
-        - APIKeyHeader: []
-      parameters:
-        - name: slug
-          in: path
-          required: true
-          schema:
-            type: string
-            title: Slug
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AddMemberRequest'
-      responses:
-        '201':
-          description: Successful Response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/APIResponse_dict_'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          description: Validation Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalError'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/organizations/{slug}/members/{user_id}:
     patch:
       tags:
@@ -20859,19 +20812,6 @@ components:
         - category
       title: ActionItemResponse
       description: Action item.
-    AddMemberRequest:
-      properties:
-        user_id:
-          type: integer
-          title: User Id
-        role:
-          $ref: '#/components/schemas/OrgRole'
-          default: member
-      type: object
-      required:
-        - user_id
-      title: AddMemberRequest
-      description: Request to add a member to the organization.
     AggregatedComparisonTotals:
       properties:
         date_range:

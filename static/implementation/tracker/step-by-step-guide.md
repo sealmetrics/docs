@@ -3,8 +3,8 @@ title: "Step-by-Step Implementation Guide"
 description: "Complete visual guide to implement Sealmetrics tracking on your website, from basic pageviews to conversions and funnels."
 canonical_url: "https://docs.sealmetrics.com/implementation/tracker/step-by-step-guide"
 lang: "en"
-date_generated: "2026-08-12T08:27:36.924Z"
-source_hash: "a87b8ae3381aea5934f275930f7c5d4d22901d82dcdaf0741a76e063bd99801a"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "65983968e8325b58c58f097c89ddc414bb9056b5da390851cb85567083b44e16"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -246,17 +246,7 @@ The most common pattern is tracking on your order confirmation page.
 
 **Shopify:**
 
-In **Settings → Checkout → Additional scripts**:
-
-```html
-<script>
-  window.addEventListener('load', function() {
-    sealmetrics.conv('purchase', {{ checkout.total_price | money_without_currency | remove: ',' }}, {
-      currency: '{{ checkout.currency }}'
-    });
-  });
-</script>
-```
+Don't fire `conv('purchase')` on Shopify. The [Shopify integration](/integrations/ecommerce/shopify) records purchases server-side from the `orders/create` webhook; a browser `purchase` would count each order twice.
 
 ### 4.4 Common Conversion Types
 
@@ -501,13 +491,14 @@ document.querySelector('#newsletter').addEventListener('submit', function() {
 | `typeof sealmetrics` returns `undefined` | Check script URL, Site ID, no typos |
 | 404 error in Network | Verify script URL is exactly correct |
 | Script blocked | Check adblocker, CSP headers |
+| `t.js` returns 400 | The `id` parameter is missing, or the `group` value is invalid (letters, digits, `_`, `-`, up to 64 characters) |
+| `t.js` returns 403 | The page's domain is not authorized for this Site ID |
 
 ### Events not appearing in dashboard
 
 | Symptom | Solution |
 |---------|----------|
-| 204 response but no data | Check the **Last hit** timestamp on the Overview report — if it doesn't move within seconds of a test visit, nothing is arriving ([Data Delay](/troubleshooting/data-delay)). If it does move, check you're looking at the correct account, date range and timezone |
-| Non-204 response | Check Site ID, domain authorization |
+| 204 response but no data | Check the **Last hit** timestamp on the Overview report — if it doesn't move within seconds of a test visit, nothing is arriving ([Data Delay](/troubleshooting/data-delay)). If it does move, check you're looking at the correct account, date range and timezone. If it doesn't, check the Site ID and domain authorization: `/event` returns 204 even when it rejects a hit |
 | Data in wrong account | Verify Site ID in script matches dashboard |
 
 ### Conversions not tracking

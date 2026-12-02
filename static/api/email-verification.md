@@ -3,8 +3,8 @@ title: "Email Verification"
 description: "Endpoints for the post-registration email confirmation flow — check status, resend the verification email, and verify with auto-login"
 canonical_url: "https://docs.sealmetrics.com/api/email-verification"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "b5b143340869968e9307f6730d36441bbccbd0ce7d1e2a24e85234a3be0f7ff7"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "61ea1b585f0e8c02b7ec5130125f305bdfbf9c90eb233c8934b79ddabb86c6cf"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -98,7 +98,7 @@ Confirms the verification token from the email link and immediately creates an a
     "message": "Email verified successfully.",
     "verified": true,
     "access_token": "eyJhbGciOi...",
-    "expires_in": 3600
+    "expires_in": 900
   }
 }
 ```

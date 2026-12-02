@@ -3,8 +3,8 @@ title: "Billing API"
 description: "Manage plans, subscriptions, invoices, usage, coupons, and the Seal AI Private add-on through the cookie-authenticated billing proxy"
 canonical_url: "https://docs.sealmetrics.com/api/billing"
 lang: "en"
-date_generated: "2026-10-05T10:32:44.968Z"
-source_hash: "2020e676c172a91ed503d9b791480ce44537a90fad816efe7ff5fb132951206b"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "c06276e10fbf237de08e04ccc3a67ad3b0831696d5944df114499f0a0ce096d2"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -54,10 +54,11 @@ Public — no authentication. Lists the available pricing plans.
     "description": "For growing businesses",
     "price_monthly": 59900,
     "price_yearly": 598800,
-    "seats": 5,
-    "accounts": 10,
+    "seats": -1,
+    "accounts": -1,
     "data_retention_days": 730,
     "api_requests_per_minute": 240,
+    "events_per_month": 5000000,
     "features": ["Consentless analytics", "Unlimited reports"],
     "is_popular": false
   },
@@ -67,15 +68,18 @@ Public — no authentication. Lists the available pricing plans.
     "description": "For scaling teams",
     "price_monthly": 107900,
     "price_yearly": 1078800,
-    "seats": 15,
-    "accounts": 30,
+    "seats": -1,
+    "accounts": -1,
     "data_retention_days": 730,
     "api_requests_per_minute": 480,
+    "events_per_month": 15000000,
     "features": ["Consentless analytics", "Unlimited reports"],
     "is_popular": true
   }
 ]
 ```
+
+The list also includes `enterprise`. `seats` and `accounts` (sites) are `-1`, meaning unlimited, on every plan. `events_per_month` is `null` for Enterprise (custom).
 
 ---
 
@@ -449,10 +453,9 @@ Create a Stripe Checkout session for a plan subscription. Accepts `billing:check
 | `billing_interval` | string | Yes | `monthly` or `yearly` |
 | `success_url` | string | No | Redirect after successful payment (max 500 chars) |
 | `cancel_url` | string | No | Redirect if the user abandons checkout |
-| `company_name` | string | No | Company name for the invoice |
-| `country` | string | No | Country code (VAT) |
-| `tax_id` | string | No | VAT/tax ID |
 | `coupon_code` | string | No | Discount code |
+
+Only these fields are forwarded. Anything else in the body, such as `company_name`, `country` or `tax_id`, is silently dropped by the proxy.
 
 **Response:**
 

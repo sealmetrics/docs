@@ -3,8 +3,8 @@ title: "BigQuery Integration"
 description: "Export your Sealmetrics data to Google BigQuery for advanced analysis."
 canonical_url: "https://docs.sealmetrics.com/platform/settings/integrations/bigquery"
 lang: "en"
-date_generated: "2026-09-15T09:38:39.651Z"
-source_hash: "1a402233d4d12bb94a63de5f18e50eec968173046c476a4d4af74900d77469e8"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "6d4aa687d100a5a0776de207d159b20f78a551b19626c53c39b7b5c2b41a6da3"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -201,6 +201,8 @@ Partitioned by `date`; clustered by `account_id`, `utm_source`, `country`.
 | `synced_at` | TIMESTAMP | When the row was synced |
 | `account_id` | STRING | Sealmetrics account (site) ID |
 | `date` | DATE | Day of the conversion |
+| `timestamp_utc` | TIMESTAMP | Exact event time in UTC (NULL for older events) |
+| `hour` | INT64 | Hour of the event in the account timezone (0–23) |
 | `conversion_type` | STRING | Conversion type/label |
 | `utm_source` | STRING | Attributed source |
 | `utm_medium` | STRING | Attributed medium |
@@ -213,7 +215,6 @@ Partitioned by `date`; clustered by `account_id`, `utm_source`, `country`.
 | `browser` | STRING | Browser name |
 | `os` | STRING | Operating system |
 | `landing_page` | STRING | Landing page path |
-| `click_id` | STRING | Ad platform click ID (gclid, fbclid, etc.) |
 | `count` | INT64 | Number of conversions |
 | `amount` | NUMERIC | Per-conversion value |
 | `revenue` | NUMERIC | Total revenue |

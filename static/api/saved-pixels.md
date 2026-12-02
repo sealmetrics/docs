@@ -3,8 +3,8 @@ title: "Saved Pixels"
 description: "Save reusable pixel configurations for pageviews, conversions, and microconversions, then generate install code for JavaScript, GTM, or Tealium"
 canonical_url: "https://docs.sealmetrics.com/api/saved-pixels"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "ab21a7c02048c18119a9b79d46abb3b4b6b994bf38410cb77fa2326e37eef8d7"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "dbe87db6c2ad73f8dc9a77313022738e31e4e11c422d32f8d690a0cfd1dbdd74"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -20,7 +20,7 @@ Save reusable pixel/event configurations (page views, conversions, microconversi
 
 **Base path:** `/saved-pixels`
 
-Default scope: `read`. Mutations require `write` (editor or higher).
+Default scope: `read`. Mutations require `write` (editor or higher). `read` and `write` come only with a dashboard session token (JWT, `Authorization: Bearer`); API keys carry `stats:read`, not `read`, so they get `403 Forbidden` here.
 
 ---
 
@@ -62,7 +62,7 @@ GET /saved-pixels?account_id={account_id}
 GET /saved-pixels/options
 ```
 
-Static options used by the pixel builder UI (no `account_id` required).
+Static options used by the pixel builder UI (no `account_id` required, but authentication is).
 
 **Response:**
 
@@ -72,23 +72,23 @@ Static options used by the pixel builder UI (no `account_id` required).
   "data": {
     "conversion_types": [
       { "value": "purchase", "label": "Purchase" },
-      { "value": "signup", "label": "Sign up" },
+      { "value": "signup", "label": "Sign Up" },
       { "value": "lead", "label": "Lead" },
-      { "value": "add_to_cart", "label": "Add to cart" },
-      { "value": "begin_checkout", "label": "Begin checkout" },
-      { "value": "contact", "label": "Contact" },
+      { "value": "add_to_cart", "label": "Add to Cart" },
+      { "value": "begin_checkout", "label": "Begin Checkout" },
+      { "value": "contact", "label": "Contact Form" },
       { "value": "download", "label": "Download" },
       { "value": "subscribe", "label": "Subscribe" }
     ],
     "properties": [
-      { "value": "currency", "label": "Currency" },
-      { "value": "brand", "label": "Brand" },
-      { "value": "model", "label": "Model" },
-      { "value": "category", "label": "Category" },
-      { "value": "size", "label": "Size" },
-      { "value": "color", "label": "Color" },
-      { "value": "variant", "label": "Variant" },
-      { "value": "sku", "label": "SKU" }
+      { "key": "currency", "label": "Currency", "example": "EUR" },
+      { "key": "brand", "label": "Brand", "example": "Nike" },
+      { "key": "model", "label": "Model", "example": "Air Max 90" },
+      { "key": "category", "label": "Category", "example": "Shoes" },
+      { "key": "size", "label": "Size", "example": "42" },
+      { "key": "color", "label": "Color", "example": "White" },
+      { "key": "variant", "label": "Variant", "example": "Large" },
+      { "key": "sku", "label": "SKU", "example": "SKU-123" }
     ]
   }
 }
@@ -115,10 +115,10 @@ GET /saved-pixels/{pixel_id}?account_id={account_id}
     "config": {
       "type": "conversion",
       "conversion_type": "purchase",
-      "revenue": { "source": "variable", "value": "order_total" },
-      "currency": { "source": "fixed", "value": "EUR" },
+      "revenue": { "type": "gtm", "value": "{{order_total}}" },
+      "currency": { "type": "literal", "value": "EUR" },
       "properties": [
-        { "key": "sku", "source": "variable", "value": "product_sku" }
+        { "key": "sku", "value": { "type": "js", "value": "window.productSku" } }
       ]
     },
     "target_platform": "javascript",
@@ -156,13 +156,20 @@ POST /saved-pixels?account_id={account_id}
 |-------|------|----------|-------------|
 | `type` | enum | Yes | `pageview`, `conversion`, `microconversion` |
 | `conversion_type` | string | Cond. | Required when `type` is `conversion` or `microconversion` (max 50) |
-| `revenue` | PixelValue | No | Revenue value (only for conversions) |
+| `revenue` | PixelValue | No | Revenue value for conversions |
 | `currency` | PixelValue | No | Currency code (e.g. `EUR`, `USD`) |
 | `properties` | PixelProperty[] | No | Up to 20 custom properties |
 
-**PixelValue / PixelProperty** carry `source` (`fixed` or `variable`) and `value` (the literal or the variable name) — `PixelProperty` also includes a `key`.
+**PixelValue** is `{ "type": ..., "value": ... }`:
 
-**Response (201 Created):** full `SavedPixel` object. Returns `409` if the name already exists for the account.
+| Field | Type | Description |
+|-------|------|-------------|
+| `type` | enum | `literal` (default, a static value such as `EUR`), `gtm` (a GTM variable such as `{{order_total}}`) or `js` (a JavaScript expression such as `window.productBrand`) |
+| `value` | string | The literal value or the variable name |
+
+**PixelProperty** is `{ "key": ..., "value": PixelValue }`, where `key` is 1-50 chars.
+
+**Response (201 Created):** full `SavedPixel` object (as in [Get Saved Pixel](#get-saved-pixel)). Returns `409` if the name already exists for the account, `422` if `config` is invalid (for example a `conversion` pixel without `conversion_type`).
 
 ---
 

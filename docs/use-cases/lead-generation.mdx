@@ -310,8 +310,7 @@ window.Intercom('onConversationStarted', function() {
 window.addEventListener('message', function(e) {
   if (e.data.event === 'calendly.event_scheduled') {
     sealmetrics.conv('meeting_booked', 0, {
-      meeting_type: e.data.payload.event_type.name,
-      invitee_email: e.data.payload.invitee.email
+      meeting_type: e.data.payload.event_type.name
     });
   }
 });
@@ -486,29 +485,20 @@ window.tf.createWidget('<typeform-id>', {
 
 ---
 
-## Lead Scoring with Properties
+## Lead Qualification with Properties
 
-Use properties to enable lead scoring in your CRM:
+Attach the form's qualification answers to the lead, so you can compare lead quality by channel in the Properties report. Source, medium and campaign are attributed automatically; you don't need to send them.
 
 ```javascript
 sealmetrics.conv('lead', 0, {
-  // Lead source
-  source: getUtmSource(),
-  medium: getUtmMedium(),
-  campaign: getUtmCampaign(),
-
-  // Qualification signals
   company_size: formData.employees,      // 'small', 'medium', 'enterprise'
   budget_range: formData.budget,         // 'under_5k', '5k_10k', etc.
   timeline: formData.timeline,           // 'immediate', '1_month', '3_months'
-  decision_maker: formData.role,         // 'ceo', 'director', 'manager'
-
-  // Engagement signals
-  pages_viewed: sessionStorage.getItem('pages_viewed'),
-  time_on_site: Math.round((Date.now() - sessionStart) / 1000).toString(),
-  content_downloaded: sessionStorage.getItem('downloads') || '0'
+  decision_maker: formData.role          // 'ceo', 'director', 'manager'
 });
 ```
+
+Send categories, not personal data: no names, emails or phone numbers in properties.
 
 ---
 
@@ -516,10 +506,10 @@ sealmetrics.conv('lead', 0, {
 
 | Metric | Formula | Events |
 |--------|---------|--------|
-| **Visitor → Lead** | leads / visitors | pageview, lead |
-| **Form Start Rate** | form_start / page visitors | pageview, form_start |
+| **Entrance → Lead** | leads / entrances | pageview, lead |
+| **Form Start Rate** | form_start / entrances to the form page | pageview, form_start |
 | **Form Completion** | lead / form_start | form_start, lead |
-| **Content Download Rate** | downloads / visitors | pageview, content_download |
+| **Content Download Rate** | downloads / entrances | pageview, content_download |
 | **Lead by Source** | leads by utm_source | lead (with properties) |
 | **Lead Quality** | weighted by budget/company size | lead (with properties) |
 
@@ -537,7 +527,6 @@ After implementing:
 ### Funnel Optimization
 - Form abandonment points
 - CTA click-through rates
-- Time from first visit to lead
 
 ### Lead Quality
 - Leads by company size
@@ -545,20 +534,19 @@ After implementing:
 - Timeline urgency
 
 ### Content Performance
-- Case studies that influence leads
-- Blog posts in conversion paths
+- Landing pages and content groups with the most leads
 - Download-to-lead correlation
 
 :::note In short
 - Lead conversions (`lead`, `quote_request`, `demo_request`, `content_download`, `meeting_booked`, `phone_call`) are fired with `sealmetrics.conv()`; intent signals such as form_start, scroll milestones and CTA clicks are microconversions.
 - Attach qualification properties (company_size, budget_range, timeline, role) to the lead event so leads can be analyzed by source and quality.
-- Key ratios: Visitor → Lead, Form Start Rate, Form Completion (lead / form_start) and Content Download Rate.
+- Key ratios: Entrance → Lead, Form Start Rate, Form Completion (lead / form_start) and Content Download Rate.
 :::
 
 ## Related documentation
 
-- [Understanding Event Properties in Sealmetrics](/implementation/custom-properties/event-properties) — attach lead-scoring signals like budget and company size to your conversions
+- [Understanding Event Properties in Sealmetrics](/implementation/custom-properties/event-properties) — attach qualification answers like budget and company size to your conversions
 - [Installation](/implementation/tracker/installation) — add the tracking script to your service site
 - [Conversions Report](/reports/conversions) — see leads and demo bookings attributed by source
-- [Funnel Report](/reports/funnel) — pinpoint where multi-step forms lose prospects
+- [Stats API funnel endpoint](/api/stats#funnel-report) — build a funnel from your form steps (the dashboard [Funnel Report](/reports/funnel) is a fixed e-commerce funnel)
 - [SaaS Application](/use-cases/saas) — a sibling guide for trial-signup and subscription funnels

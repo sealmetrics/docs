@@ -21,6 +21,9 @@ The BigQuery integration allows you to:
 
 **Note:**
 
+**Note:**
+These endpoints require the `read` scope (reads) or the `write` scope (configuration and syncs). Both come only with a dashboard session token (JWT), sent as `Authorization: Bearer <token>`. API keys carry `stats:read`, not `read`, so an API key gets `403 Forbidden` here.
+
 ---
 
 ## Setup Flow
@@ -68,7 +71,7 @@ This endpoint uses **query parameters** for configuration and a **multipart/form
 
 ```bash
 curl -X POST "https://my.sealmetrics.com/api/v1/integrations/bigquery?account_id=my-account&gcp_project_id=my-analytics-project&dataset_id=sealmetrics&location=EU&sync_frequency=daily&data_types=traffic&data_types=conversions&backfill_days=30" \
-  -H "X-API-Key: sm_your_api_key" \
+  -H "Authorization: Bearer <dashboard_jwt>" \
   -F "service_account_file=@service-account.json"
 ```
 
@@ -377,7 +380,7 @@ Returns detailed information for a single sync operation, including per-table re
 
 ## Schema Information
 
-Sealmetrics is a **cookieless, aggregated** analytics platform. The BigQuery export is a **star schema** of pre-aggregated daily (and optionally hourly) facts — there is **no session-, visitor-, or event-level data**. Every fact table is aggregated by `date` and a set of dimensions (UTM, geo, device, channel).
+Sealmetrics is a **cookieless** analytics platform. The BigQuery export is a **star schema**. Traffic, page and landing-page tables are pre-aggregated daily (and optionally hourly) facts, with **no session- or visitor-level data**. The two event tables, `fact_conversions` and `fact_microconversions`, hold **one row per conversion or microconversion event**, with its time (`timestamp_utc`, `hour`) and attribution dimensions.
 
 The tables created depend on the integration's `data_types`:
 
@@ -387,8 +390,8 @@ The tables created depend on the integration's `data_types`:
 | `fact_traffic_hourly` | `traffic_hourly` | Hourly traffic for intraday analysis (opt-in, 90-day TTL) |
 | `fact_pages` | `pages` | Page performance metrics |
 | `fact_landing_pages` | `landing_pages` | Landing page performance with attribution |
-| `fact_conversions` | `conversions` | Conversion events with full attribution (aggregated by day + dimensions) |
-| `fact_microconversions` | `microconversions` | Microconversion events (form fills, clicks, etc.) |
+| `fact_conversions` | `conversions` | Conversion events with full attribution (one row per event) |
+| `fact_microconversions` | `microconversions` | Microconversion events (form fills, clicks, etc.; one row per event) |
 | `dim_accounts` | `accounts` | Account metadata for context and JOINs (synced from PostgreSQL) |
 | `dim_countries` | — | ISO 3166-1 country code lookup table (always created, static data) |
 | `sync_metadata` | — | Sync operation metadata for transparency and auditing (always created) |
@@ -506,24 +509,27 @@ Aggregated traffic. `fact_traffic_hourly` adds an `hour` (0-23) column and omits
 
 #### `fact_conversions`
 
-Conversion events aggregated by day and attribution dimensions.
+One row per conversion event.
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `sync_id` | STRING | Sync operation identifier |
 | `synced_at` | TIMESTAMP | When the row was synced |
 | `account_id` | STRING | Account identifier |
-| `date` | DATE | Aggregation day (partition field) |
+| `date` | DATE | Event day in the account timezone (partition field) |
+| `timestamp_utc` | TIMESTAMP | Exact event time in UTC. `NULL` for events ingested before May 2026 |
+| `hour` | INT64 | Event hour 0-23 in the account timezone |
 | `conversion_type` | STRING | Conversion type |
 | `utm_source` / `utm_medium` / `utm_campaign` / `utm_term` / `utm_content` | STRING | UTM dimensions |
 | `channel_group` | STRING | Channel grouping |
 | `country` | STRING | Country code (ISO) |
 | `device_type` / `browser` / `os` | STRING | Device/tech dimensions |
 | `landing_page` | STRING | Landing page path |
-| `click_id` | STRING | Click identifier (clid) |
-| `count` | INT64 | Number of conversions |
-| `amount` | NUMERIC | Per-conversion value |
-| `revenue` | NUMERIC | Total revenue |
+| `count` | INT64 | Always `1` (kept so `SUM(count)` queries keep working) |
+| `amount` | NUMERIC | Conversion value |
+| `revenue` | NUMERIC | Same as `amount` for the event |
+
+There is no click ID column: click ID values are not stored. Tables created before this change keep a `click_id` column that stays `NULL` on new rows.
 | `properties` | JSON | Conversion properties |
 
 **Note:**
@@ -544,13 +550,15 @@ Full query examples: [Custom Conversion Properties](/platform/settings/integrati
 | `sync_id` | STRING | Sync operation identifier |
 | `synced_at` | TIMESTAMP | When the row was synced |
 | `account_id` | STRING | Account identifier |
-| `date` | DATE | Aggregation day (partition field) |
+| `date` | DATE | Event day in the account timezone (partition field) |
+| `timestamp_utc` | TIMESTAMP | Exact event time in UTC. `NULL` for events ingested before May 2026 |
+| `hour` | INT64 | Event hour 0-23 in the account timezone |
 | `conversion_type` | STRING | Microconversion type |
 | `utm_source` / `utm_medium` / `utm_campaign` | STRING | UTM dimensions |
 | `channel_group` | STRING | Channel grouping |
 | `country` | STRING | Country code (ISO) |
 | `device_type` | STRING | Device type |
-| `count` | INT64 | Number of microconversions |
+| `count` | INT64 | Always `1` (one row per event) |
 | `properties` | JSON | Event properties |
 
 #### `dim_accounts`
@@ -623,7 +631,7 @@ The service account needs these BigQuery permissions:
 ```python
 import requests
 
-API_KEY = "sm_your_api_key"
+TOKEN = "<dashboard_jwt>"  # BigQuery endpoints need a JWT; API keys get 403
 BASE_URL = "https://my.sealmetrics.com/api/v1"
 ACCOUNT_ID = "my-account"
 
@@ -635,7 +643,7 @@ def setup_bigquery(gcp_project_id, dataset_id, credentials_path):
     with open(credentials_path, "rb") as f:
         response = requests.post(
             f"{BASE_URL}/integrations/bigquery",
-            headers={"X-API-Key": API_KEY},
+            headers={"Authorization": f"Bearer {TOKEN}"},
             params={
                 "account_id": ACCOUNT_ID,
                 "gcp_project_id": gcp_project_id,
@@ -655,7 +663,7 @@ def trigger_backfill(date_from, date_to):
     """Backfill historical data (max 365 days)."""
     response = requests.post(
         f"{BASE_URL}/integrations/bigquery/backfill",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={"account_id": ACCOUNT_ID},
         json={
             "date_from": date_from,
@@ -670,7 +678,7 @@ def check_sync_status(sync_id):
     """Check status of a sync operation."""
     response = requests.get(
         f"{BASE_URL}/integrations/bigquery/logs",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={"account_id": ACCOUNT_ID}
     )
 
@@ -689,7 +697,7 @@ async function monitorSync(syncId) {
     const response = await fetch(
       `${BASE_URL}/integrations/bigquery/logs?account_id=${ACCOUNT_ID}`,
       {
-        headers: { 'X-API-Key': API_KEY }
+        headers: { Authorization: `Bearer ${TOKEN}` }
       }
     );
 
@@ -715,14 +723,16 @@ async function monitorSync(syncId) {
 
 ## Error Codes
 
-| HTTP Code | Error | Description |
+Errors use the standard [error envelope](/api/errors). `error.code` follows the HTTP status; the reason is in `error.message`.
+
+| HTTP Code | `error.code` | When |
 |-----------|-------|-------------|
-| 400 | `invalid_credentials` | Service account JSON is malformed |
-| 401 | `authentication_failed` | Credentials rejected by Google |
-| 403 | `insufficient_permissions` | Missing required BigQuery permissions |
-| 404 | `integration_not_found` | No BigQuery integration configured |
-| 409 | `sync_in_progress` | Another sync is already running |
-| 429 | `quota_exceeded` | BigQuery API quota exceeded |
+| 400 | `bad_request` | The service account file is not a `.json` file, is not valid JSON or UTF-8, or fails validation; or a retry was requested for a sync that is not `failed` or `partial` |
+| 403 | `forbidden` | Missing `read`/`write` scope (for example an API key) or no access to the account |
+| 404 | `not_found` | No BigQuery integration configured, or unknown sync log |
+| 409 | `conflict` | The account already has a BigQuery integration (delete it first), or creating the dataset or tables failed; the message has the reason |
+| 422 | `validation_error` | Invalid parameters, `date_from` after `date_to`, or a sync window that is too long |
+| 500 | `internal_error` | A setup, sync, backfill or retry call failed; the message has the reason |
 
 ---
 

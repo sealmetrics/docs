@@ -29,9 +29,10 @@ The Alerts API allows you to:
 :::note Scopes and API keys
 Read endpoints (`GET /alerts/rules`, `/alerts/history`, `/alerts/stats`)
 require the `read` scope. Endpoints that create, update, delete, test, or
-acknowledge alerts require the `write` scope. API keys are **read-only**, so
-those write operations must be performed with a user session that holds the
-`write` scope — an API key alone cannot create or modify alert rules.
+acknowledge alerts require the `write` scope. Both scopes come only with a
+dashboard session token (JWT), sent as `Authorization: Bearer <token>`.
+API keys carry `stats:read`, not `read`, so an API key gets `403 Forbidden` on
+every endpoint of this page, including the read ones.
 :::
 
 ---
@@ -281,17 +282,19 @@ Returns `204 No Content` on success.
 POST /alerts/rules/{rule_id}/test?account_id={account_id}
 ```
 
-Test a rule without triggering actual notifications.
+Test a rule without recording a triggered alert.
 
 **Request Body (optional):**
 
 ```json
 {
-  "send_notification": true
+  "send_notification": false
 }
 ```
 
-Set `send_notification: true` to send a real test notification.
+With no body, no notification is sent. If you send a body, `send_notification`
+defaults to `true`: if the rule would trigger, a real notification goes out
+to the rule's channels unless you set it to `false`.
 
 **Response:**
 
@@ -448,7 +451,7 @@ GET /alerts/stats?account_id={account_id}
 ```python
 import requests
 
-API_KEY = "sm_your_api_key"
+TOKEN = "<dashboard_jwt>"  # alerts need a JWT; API keys get 403
 BASE_URL = "https://my.sealmetrics.com/api/v1"
 ACCOUNT_ID = "my-account"
 
@@ -456,7 +459,7 @@ def create_alert_rule(name: str, metric: str, threshold: int) -> dict:
     """Create a new alert rule."""
     response = requests.post(
         f"{BASE_URL}/alerts/rules",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={"account_id": ACCOUNT_ID},
         json={
             "name": name,
@@ -477,7 +480,7 @@ def get_active_alerts() -> list:
     """Get all active (unacknowledged) alerts."""
     response = requests.get(
         f"{BASE_URL}/alerts/history",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={
             "account_id": ACCOUNT_ID,
             "status": "active"
@@ -490,7 +493,7 @@ def acknowledge_alert(alert_id: int, notes: str):
     """Acknowledge an alert."""
     response = requests.patch(
         f"{BASE_URL}/alerts/history/{alert_id}",
-        headers={"X-API-Key": API_KEY},
+        headers={"Authorization": f"Bearer {TOKEN}"},
         params={"account_id": ACCOUNT_ID},
         json={
             "status": "acknowledged",
@@ -521,7 +524,7 @@ function useAlerts(accountId) {
     async function fetchAlerts() {
       const response = await fetch(
         `${BASE_URL}/alerts/history?account_id=${accountId}&status=active`,
-        { headers: { 'X-API-Key': API_KEY } }
+        { headers: { Authorization: `Bearer ${TOKEN}` } }
       );
       const data = await response.json();
       setAlerts(data.alerts);
@@ -540,7 +543,7 @@ function useAlerts(accountId) {
       {
         method: 'PATCH',
         headers: {
-          'X-API-Key': API_KEY,
+          Authorization: `Bearer ${TOKEN}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({ status: 'acknowledged', notes })

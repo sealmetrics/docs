@@ -3,8 +3,8 @@ title: "SPA Support"
 description: "How the Sealmetrics tracker auto-detects SPA navigation via the History API in React, Vue, Angular, Next.js and more, plus manual first-pageview control."
 canonical_url: "https://docs.sealmetrics.com/implementation/tracker/spa-support"
 lang: "en"
-date_generated: "2026-08-12T08:27:36.924Z"
-source_hash: "fad334a8ca7cc7dd0eeaf8befe0fd8527d05e46956878330971330b61aec28d1"
+date_generated: "2026-12-02T14:38:32.300Z"
+source_hash: "5c9b05cb72c3ae15d8807eca51ce0f19ffd488f66b3555d44f0b783f07f27b8c"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -523,7 +523,7 @@ Most common causes, in order:
 1. **Script included twice.** Search the rendered HTML for `t.sealmetrics.com/t.js` — there should be exactly one match.
 2. **Manual `sealmetrics()` call after auto-tracking.** The tracker already fires on `pushState`/`replaceState`/`popstate`. Don't call it again in your router's `afterEach` unless you've confirmed auto-tracking isn't firing.
 3. **Per-route grouping pattern.** Calling `sealmetrics({ group: '...' })` after an automatic pageview produces a second event. Use `?auto=0&spa=0` together — `?auto=0` alone only suppresses the *initial* pageview, not SPA route-change pageviews.
-4. **Animations using `replaceState`.** Some libraries call `history.replaceState()` for non-navigation purposes (e.g. saving scroll position into the URL). This triggers a pageview if the full URL changes. Use a query-param-only update where possible, or strip the param before tracking.
+4. **`replaceState` used for UI state.** Some libraries call `history.replaceState()` for non-navigation purposes (e.g. saving filters, tabs or scroll position into the URL). Any change to the URL, including only the query string or the `#hash`, fires a pageview. If you can't avoid it, load the tracker with `?spa=0` and fire route-change pageviews yourself (see [Option A](#option-a--full-manual-mode-auto0spa0-fire-pageviews-yourself)).
 5. **Another analytics wrapper re-triggering events.**
 
 ### Missing Pageviews on Route Change

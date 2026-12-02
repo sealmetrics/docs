@@ -109,6 +109,11 @@ const DOCUMENTED_PUBLIC_PATHS = [
   '/api/v1/utils/my-ip',
 ];
 
+/** Single operations removed from the API while the path itself still exists. */
+const REMOVED_OPS = [
+  ['post', '/api/v1/organizations/{slug}/members'], // members are added by invitation only
+];
+
 /** Operations that are genuinely unauthenticated. */
 const PUBLIC_OPS = new Set([
   'post /api/v1/oauth/register',
@@ -389,6 +394,15 @@ for (const p of Object.keys(spec.paths)) {
   }
 }
 log.push(`removed ${adminRemoved} admin/internal path(s) from the public document`);
+
+let opsRemoved = 0;
+for (const [m, p] of REMOVED_OPS) {
+  if (spec.paths[p]?.[m]) {
+    delete spec.paths[p][m];
+    opsRemoved += 1;
+  }
+}
+log.push(`removed ${opsRemoved} operation(s) that no longer exist in the API`);
 
 // 3c. Public paths that are documented but were missing from the published
 // spec. They are copied from a full export of the API (same command as the
