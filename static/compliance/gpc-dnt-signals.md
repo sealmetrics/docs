@@ -3,8 +3,8 @@ title: "Global Privacy Control (GPC) and Do Not Track (DNT)"
 description: "Why Sealmetrics does not respond to GPC or DNT browser signals — you cannot opt out of a measurement that never tracked you in the first place."
 canonical_url: "https://docs.sealmetrics.com/compliance/gpc-dnt-signals"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "5bf06b7dc509240a0113218b022a5303666253effdb3701626082c215136bf69"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "3d1c66da28df73402074a07f99e733941890a007d4494615204231317fb1ef95"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -46,14 +46,15 @@ measured. Sealmetrics measures **audiences, not people**:
   per website and cannot link a visitor across sites.
 - **No IP addresses in the analytics database**, and country is derived from
   the browser's timezone — not from the IP.
-- **Raw technical events live for 1 day**; everything retained long-term is
-  aggregate statistics.
+- **The per-hit log lives for 1 day**; what is kept long-term is aggregate
+  statistics and conversion events with no session identifier.
 
-You cannot opt out of an anonymous count for the same reason you cannot opt
+You cannot opt out of an aggregated count for the same reason you cannot opt
 out of a turnstile at a stadium entrance: the count contains no *you* to
-remove. Responding to GPC would imply that Sealmetrics processes personal
-data that could be "sold or shared" — which is precisely what the
-architecture is designed to make impossible.
+remove. GPC asks a site not to sell or share personal data. Sealmetrics does
+neither: the only personal data it processes is the daily session pseudonym,
+which it handles for the site under the DPA, never sells or shares, and which
+cannot be traced back to anyone once it rotates.
 
 ## Protection by default beats opt-out on request
 

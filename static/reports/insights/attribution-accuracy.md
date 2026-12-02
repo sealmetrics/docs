@@ -3,8 +3,8 @@ title: "How Attribution Accuracy Works"
 description: "Understand the two levels of attribution accuracy in Sealmetrics — why total conversions are always exact, how channel-level attribution works, and what trade-offs make consentless measurement possible."
 canonical_url: "https://docs.sealmetrics.com/reports/insights/attribution-accuracy"
 lang: "en"
-date_generated: "2026-12-01T09:29:42.036Z"
-source_hash: "5dcaf3577843973cba3f7ef18943c35e0137067ad5a4a70b81dfc21acb4ab2c4"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "dac30e6629e2a1de6cfb837f6ce75cf74f87114dc3ecbd49dfd45f62406a5354"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -20,7 +20,7 @@ Sealmetrics operates with two distinct levels of accuracy, and understanding bot
 
 | Level | What it measures | Accuracy |
 |-------|-----------------|----------|
-| **Total account** | All conversions and revenue | **Exact** — no sampling, no loss |
+| **Total account** | All conversions and revenue | **Exact for what is received** — no sampling, no modelling, no consent gate |
 | **By channel / source** | Split across SEO, Paid, Email, Social, etc. | **High** — with a small, bounded bias |
 | **Per individual conversion** | Row-by-row traceability | **Not guaranteed** — direct consequence of consentless measurement |
 
@@ -28,9 +28,9 @@ This is not a limitation to work around. It is the result of a deliberate design
 
 ---
 
-## Level 1: Total Conversions Are Always Exact
+## Level 1: Total Conversions Are Exact
 
-Every conversion that fires on your site is recorded. Always.
+Every conversion that reaches Sealmetrics is recorded: nothing is sampled and no consent gate filters visitors out. Conversions are missed only when the hit never arrives (for example, a browser extension blocks the tracker and first-party tracking is not set up) or when it is filtered out as bot traffic.
 
 Sealmetrics does not sample, model, or estimate conversions. There is no consent gate that filters out a portion of your visitors before measurement begins. The conversion count you see in your dashboard reflects the full reality of what happened on your site — and it should match your payment processor or CRM to within the margin of duplicate pixel fires.
 
@@ -160,7 +160,7 @@ When a visitor completes a purchase and the browser is redirected through a paym
 Understanding these three levels helps you use Sealmetrics data with the right expectations:
 
 ### Total conversions and revenue
-**Exact.** Every conversion fires and is recorded. No sampling. No modeled estimates. The total in your Sealmetrics dashboard is the ground truth for what happened on your site.
+**Exact for what is received.** No sampling. No modeled estimates. No consent gate. The total in your Sealmetrics dashboard is the reference figure for what happened on your site, apart from hits blocked before they arrive and filtered bots.
 
 Use this for: reporting to stakeholders, reconciling with your payment processor, evaluating overall business performance.
 

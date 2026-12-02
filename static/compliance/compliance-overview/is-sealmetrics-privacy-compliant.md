@@ -3,8 +3,8 @@ title: "Is Sealmetrics GDPR, ePrivacy, CCPA, and PECR Compliant?"
 description: "Self-assessment of how Sealmetrics' privacy-first, isolated-hit architecture is designed to meet GDPR, ePrivacy, CCPA and PECR requirements. Not a certification."
 canonical_url: "https://docs.sealmetrics.com/compliance/compliance-overview/is-sealmetrics-privacy-compliant"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "286ea2f6eb0e54ae3456a27d0860199913492ee1f932ebec708f19385f95b30d"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "65e1dd02e95e8403251fc2629cbfc6fdf4e4e1a0f620ebf396f5eafaf1743ea7"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -82,8 +82,6 @@ Sealmetrics follows a strict privacy interpretation:
 
 Sealmetrics never tracks individuals and never correlates hits across sessions or days. Nothing is stored on the device; the tracker does read standard browser properties to compute the session identifier, so the consent exemption rests on the audience-measurement criteria described in [Analytics Cookies: Consent Exemption Requirements](/compliance/analytics-cookies-exemption).
 
-This makes Sealmetrics one of the only analytics platforms capable of providing **cookieless and consentless analytics** that still offer valuable insights.
-
 ---
 
 ## 5. How the Architecture Maps to Each Regulation
@@ -117,7 +115,7 @@ Sealmetrics is **designed for GDPR, ePrivacy, CCPA and PECR** from the architect
 
 - 0 data that identifies anyone
 - 0 cookies
-- 0 user identifiers
+- 0 persistent or cross-day identifiers (the session identifier is ephemeral and rotates daily)
 - Hits that are never joined to a person, or to each other across sessions or days
 
 Those zeros describe **measurement**: what the tracking script does on your site. Signing in to the Sealmetrics dashboard uses a session cookie on `my.sealmetrics.com`, like any web application — it is not part of measurement and never reaches your visitors.

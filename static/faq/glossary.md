@@ -3,8 +3,8 @@ title: "Glossary"
 description: "Complete glossary of analytics, privacy, and platform terms used in Sealmetrics."
 canonical_url: "https://docs.sealmetrics.com/faq/glossary"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "3cdb35c2bf1d4e7507f743ffd8a1383f29eb63b276969374470882cd2b96edf5"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "a3b6c0fbe52a59bc6fa6b9b7eaaab0a2946e790ddc5d55fa5f0521794c624ac8"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -192,7 +192,7 @@ A single interaction recorded by Sealmetrics: a pageview, event, or conversion. 
 
 ### Isolated Hits Tracking
 
-A tracking method where each hit is recorded independently with no link between visits. This is the core of Sealmetrics' privacy-first design. See [Consentless Analytics FAQ](/faq/consentless-analytics).
+An event recorded on its own, with no session identifier and no link to any other hit. In Sealmetrics this applies to server-side events such as Shopify order webhooks; hits from the JavaScript tracker carry an ephemeral session identifier that rotates daily. Nothing links hits across sessions or days. See [How Consentless Tracking Works](/security-privacy/how-consentless-works).
 
 ---
 
@@ -294,9 +294,9 @@ A temporary identifier used to group the pageviews of a single session. In Sealm
 
 A website being tracked by Sealmetrics. Each Site has a unique Site ID used in the tracking code. Sites belong to an Organization. See [Sites API](/api/sites).
 
-### Source-ID Technology
+### Session-Scoped Attribution
 
-Sealmetrics technology that allows assigning conversions to traffic sources without identifying individual users.
+How Sealmetrics assigns conversions to traffic sources without identifying individual users: a conversion is credited to the source of the session (visit) in which it fires. Nothing links one session to another. See [How Attribution Works Without a User-ID](/security-privacy/attribution-without-userid).
 
 ### Step Completion Rate
 

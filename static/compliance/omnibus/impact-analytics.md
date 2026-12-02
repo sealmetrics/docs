@@ -3,8 +3,8 @@ title: "Impact on Web Analytics and Tracking"
 description: "How the Digital Omnibus affects web analytics, consent requirements, and consentless tracking solutions"
 canonical_url: "https://docs.sealmetrics.com/compliance/omnibus/impact-analytics"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "65464370b0dd80f691c7e801c31a6f697a32dca83d2fb8f65d722ee1bfb38ea2"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "305ddbb909c95dff2cf56fc829eb8e347b8287736006f876c46e0fdc7d7fabb3"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -177,7 +177,7 @@ Platforms that already operate under privacy-first principles are **validated an
 - Simple Analytics
 - Self-hosted Matomo (privacy mode)
 
-**Advantage**: These tools are already compliant with Article 88a(3)(c) and can market "no consent needed under EU Digital Omnibus."
+**Advantage**: Tools built this way expect to fall within Article 88a(3)(c) if it is adopted as proposed. That is a reading of a text still under negotiation, not a settled position, and each vendor makes its own assessment.
 
 #### 2. First-Party Data Solutions
 
@@ -285,7 +285,7 @@ These technologies align perfectly with the "aggregated measurement" exemption.
 **Impact on consent-required analytics:**
 - Lower consent rates than current cookie banners
 - One-time browser decision vs. per-site decision
-- Could reduce tracking consent to 10-30% of users
+- Could reduce the share of users who consent to tracking (by an amount nobody can know yet)
 
 **Impact on exempted analytics:**
 - No impact—exempt is exempt
@@ -463,9 +463,9 @@ If you need individual user tracking, cross-device tracking, or behavioral profi
 | **First-party, aggregated** | ❌ No | 88a(3)(c) exemption | None (exempt) | No consent loss |
 | **First-party, individual tracking** | ⚠️ Depends | 88a(1) or Art 6 | High (if consent basis) | Varies |
 | **Third-party analytics (no sharing)** | ❌ No | 88a(3)(c) if structured properly | None (exempt) | No consent loss |
-| **Third-party with data sharing** | ✅ Yes | 88a(1) consent | High | 10-70% |
-| **Ad networks, retargeting** | ✅ Yes | 88a(1) consent | Very high | 10-30% |
-| **Cross-site tracking** | ✅ Yes | 88a(1) consent | Very high | 10-30% |
+| **Third-party with data sharing** | ✅ Yes | 88a(1) consent | High | Consent loss, specific to each site |
+| **Ad networks, retargeting** | ✅ Yes | 88a(1) consent | Very high | Consent loss, specific to each site |
+| **Cross-site tracking** | ✅ Yes | 88a(1) consent | Very high | Consent loss, specific to each site |
 
 ## Timeline and Action Items
 

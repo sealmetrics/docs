@@ -1,10 +1,10 @@
 ---
 title: "How to Delete a Site"
-description: "How to permanently delete a site and its tracking data from the Sealmetrics dashboard. Only the organization Owner can delete a site."
+description: "How to delete a site from the Sealmetrics dashboard: the site is deactivated and its data ages out under the retention periods. Only the organization Owner can delete a site."
 canonical_url: "https://docs.sealmetrics.com/platform/account-setup/how-to-delete-account"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "266dfa250ce074b33fbd6468c9316a9309b93e83338bc2a008539873e7f44c56"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "46acff93d77410be5d399dd091ec4091388b7c47b828fc78f9d198a80e1560fb"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"

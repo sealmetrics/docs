@@ -3,8 +3,8 @@ title: "Tracker Performance Report: Sealmetrics vs GA4, Matomo and Piwik PRO"
 description: "Sealmetrics t.js measures 1.1 KB on the wire — 12× lighter than the legacy v1 tracker and ~132× lighter than GA4 gtag.js; Matomo and Piwik PRO sit between."
 canonical_url: "https://docs.sealmetrics.com/guides/tracker-performance-report"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "b263e25d54bcd2f41c30f8cf6b785db155d19ae7301a53fd52a3b96f4926a34f"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "619ac94f57c63220b145434b64d63301972b5144b7322164e4a649b756b57547"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -53,7 +53,7 @@ Script URLs and tag configurations were extracted from the **real Google Tag Man
 
 - **Measured**: script weights (exact bytes, compressed and uncompressed), HTTP protocol and headers, the latency table below (median of 3 samples from a single location), IP addresses, and GTM configuration. Absolute latency values depend on the origin network; the relative differences between systems hold.
 - **Modeled**: the four network scenarios (round-trip, bandwidth, and CPU arithmetic built on top of the measurements) and the per-device parse costs. These are always labeled as estimates.
-- **Business data**: the +25–30% traffic difference vs v1 comes from Sealmetrics accounts running both trackers in parallel on the same site (dual-tagging). The +25–45% vs GA4 is a reasoned estimate, not a measurement of any single site.
+- **Business data**: the +25–30% traffic difference vs v1 comes from Sealmetrics accounts running both trackers in parallel on the same site (dual-tagging). No figure is given for GA4: the gap depends on each site's consent banner and is measured site by site.
 
 ### Reproducing the weight measurements
 
@@ -66,7 +66,7 @@ The weight figures are the part of this report easiest to verify independently, 
 
 ### How consent is treated
 
-Every GA4 measurement and model in this report represents its technical chain *once the tag fires* — that is, GA4's **best case** (a visitor who has already granted consent). The cost of the consent banner is quantified separately, as volume loss, in the traffic impact section. Sealmetrics trackers have no such wait: they are consentless measurement by design (no cookies, no personal identifiers).
+Every GA4 measurement and model in this report represents its technical chain *once the tag fires* — that is, GA4's **best case** (a visitor who has already granted consent). The cost of the consent banner is quantified separately, as volume loss, in the traffic impact section. Sealmetrics trackers have no such wait: they are consentless measurement by design (nothing stored on the device; an ephemeral identifier that rotates daily).
 
 ## Script weight
 
@@ -258,7 +258,7 @@ This effect is **more granular measurement, not newly captured traffic**: it add
 
 - Latencies were measured from a single location (fiber, Spain) in July 2026; the four network scenarios are **models**, not field measurements, and should be cited as such.
 - The GA4 timings above are its **best case**: they exclude the consent wait, which for new EU visitors adds seconds or prevents measurement entirely.
-- The +25–30% vs v1 is an average across dual-tagged accounts; each site will have its own figure depending on its device, network, and geography mix. The GA4 range depends critically on each site's CMP acceptance rate.
+- The +25–30% vs v1 is an average across dual-tagged accounts; each site will have its own figure depending on its device, network, and geography mix. The gap vs GA4 depends critically on each site's CMP acceptance rate.
 - Part of the entrance increase vs v1 is definitional, not capture: the Rejoined session window changed from 6 h (v1) to 2 h (current tracker).
 - [EasyPrivacy](https://easylist.to/) includes the rule `||sealmetrics.com^$third-party`: visitors with uBlock/AdGuard block both Sealmetrics tracker versions equally. The advantage over GA4 lies in consent and timing, not in ad blockers.
 - Matomo and Piwik PRO were measured on **each vendor's own public demo instance**, the most neutral source available for products that are otherwise self-hosted or account-provisioned. The file a given install serves can differ — Matomo in particular bundles installed plugins' tracker code into `matomo.js`.

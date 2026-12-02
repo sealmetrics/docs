@@ -167,25 +167,19 @@ When using external analytics providers (e.g., Google Analytics, Matomo hosted s
 
 The French DPA (CNIL) developed similar framework:
 
-**CNIL-recognized compliant tools**:
-- AT Internet
-- Matomo (self-hosted in exempt mode)
-- Piano Analytics
-- Others meeting criteria
-
-**Key difference from AEPD**: CNIL publishes list of approved tools; AEPD does not (organizations must self-assess).
+**No approved tools.** The CNIL does not approve or certify analytics tools. It used to publish a list of audience-measurement solutions whose vendors stated they could be configured for the exemption; that list was never an approval. In July 2025 it replaced the list with a [self-assessment tool](https://www.cnil.fr/sites/default/files/2025-07/outil_d_auto-evaluation_mesure_d_audience.pdf), so with both the CNIL and the AEPD, the site and its vendor assess the criteria themselves. See the [CNIL self-assessment](/compliance/cnil-self-assessment).
 
 ### CNIL vs. AEPD Requirements
 
 | Aspect | CNIL | AEPD |
 |--------|------|------|
 | **Cookie lifespan** | 13 months | 13 months |
-| **Data retention** | 24 months | 24 months |
+| **Data retention** | 25 months | 24 months |
 | **IP anonymization** | Required (at collection) | Implied by data minimization |
 | **Cross-site tracking** | Prohibited | Prohibited |
 | **Own purposes only** | Required | Required |
 | **Third-party guarantees** | Required | Required |
-| **Approved vendor list** | Yes (published) | No |
+| **Approved vendor list** | No (self-assessment tool since July 2025) | No |
 
 **Convergence**: Both authorities follow similar principles; organizations compliant with CNIL likely compliant with AEPD.
 
@@ -364,9 +358,8 @@ We use [analytics tool name] to understand how visitors use our website. This he
 - Pages visited
 - Referrer information
 - Device type and browser
-- Geographic location (country/region)
-- Time spent on pages
-- [other specific metrics]
+- Country (with Sealmetrics: from the browser's time zone, not the IP address)
+- [other specific metrics your tool collects; Sealmetrics does not measure time on page]
 
 **Purpose**: Website performance analysis and improvement
 

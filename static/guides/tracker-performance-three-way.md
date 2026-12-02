@@ -3,8 +3,8 @@ title: "Tracker Performance: Sealmetrics vs GA4 vs Adobe Analytics"
 description: "The three-way comparison: tracking pixel weight, delivery chain, time to first hit, transport, consent, and measured traffic differences between Sealmetrics, GA4's gtag.js, and the Adobe Launch + AppMeasurement stack."
 canonical_url: "https://docs.sealmetrics.com/guides/tracker-performance-three-way"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "1bf64cc65798d8735e1c57651b65c58e2b9b67a35def9b840dc4673dd0458bcb"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "aaedbae8bf70df356a4ef5768b72e6619c6afe503c7a11921b10e08c72954aac"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -27,7 +27,7 @@ This guide puts the three trackers side by side: the **Sealmetrics tracker**, **
 | Hit secured (`<head>` install, fiber) | **~0.1–0.3 s** | ~0.5–0.7 s (best case) | ~3.0 s (field-measured) |
 | Hit transport | `sendBeacon` — survives page close | beacon-style | image GET — cancelable |
 | Consent required in the EU | **No — consentless by design** | Yes (Consent Mode models the gap) | Yes in most installs |
-| Traffic measured in parallel runs | baseline | ~25–45% less (estimate, EU) | ~20% less (30-day dual-tag, field) |
+| Traffic measured in parallel runs | baseline | Less; specific to each site (depends on the banner's acceptance rate) | ~20% less (30-day dual-tag, field) |
 
 **Note:**
 Script weights re-measured **9 August 2026** from each vendor's production CDN: one GET with `Accept-Encoding: gzip`, bytes counted on disk. Vendor scripts change — `gtag.js` alone went from ~171 KB to ~146 KB between passes — so treat these as a dated snapshot.
@@ -38,7 +38,7 @@ All figures come from measurements taken in July 2026:
 
 - **Direct downloads** of the three production scripts with `curl` (`Accept-Encoding: gzip`, 3 samples, fiber from Spain) for exact byte sizes and latencies. GA4 was measured with the ID of a real production property; the Adobe chain with the real container of a production site.
 - **Field measurements** via the browser's Resource Timing API on an **anonymized European media platform** that runs Sealmetrics and Adobe Analytics in parallel — capturing when each script started, how long it took, and when each vendor's pageview left the device in the same page load.
-- **Parallel-run traffic data**: 30 days of daily pageviews from that dual-vendor site (June 2026) for the Adobe comparison; the GA4 range is an estimate built from published consent, blocker, and timing studies.
+- **Parallel-run traffic data**: 30 days of daily pageviews from that dual-vendor site (June 2026) for the Adobe comparison. No GA4 traffic figure is given: the gap depends on each site's consent banner and has to be measured on that site.
 
 To preserve the anonymity of the reference sites, third-party figures are rounded and lightly adjusted; ratios and orders of magnitude are preserved. Sealmetrics tracker weights are exact — they are product scripts, identical for every customer. GA4 and Adobe timings represent their chains *once their tags fire*: the best case for both, since any consent wait comes on top.
 

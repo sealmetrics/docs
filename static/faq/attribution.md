@@ -3,8 +3,8 @@ title: "Attribution Model"
 description: "Sealmetrics uses last-click attribution — the only model that needs no user identification across sessions; UTMs are captured on every hit, no consent needed."
 canonical_url: "https://docs.sealmetrics.com/faq/attribution"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "710962f3c02897fcdccc12b363393146a4d7c0ece3cf86081f7cce9cc1e1425b"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "41dcd7b9beeb2443766886717a631bb910df0b5a9d236156492ff26ff8898006"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -16,7 +16,7 @@ publisher: "Sealmetrics"
 
 Canonical page: https://docs.sealmetrics.com/faq/attribution
 
-Sealmetrics uses last-click attribution: conversions are credited to the final traffic source based on hit-level UTM data rather than user tracking, so campaign attribution needs no consent. Multi-touch attribution is not offered because it requires identifying users across sessions, which Sealmetrics avoids by design.
+Sealmetrics uses last-click attribution: conversions are credited to the traffic source of the session in which they fire, rather than to a tracked user, so campaign attribution needs no consent. Multi-touch attribution is not offered because it requires identifying users across sessions, which Sealmetrics avoids by design.
 
 ## What attribution model does Sealmetrics use?
 
@@ -42,8 +42,8 @@ UTMs are captured on every hit and stored with no data that identifies anyone.
 
 ## Does campaign tracking require consent?
 
-No.
-Attribution is based on hit-level data, not user tracking.
+Not for Sealmetrics' own analytics, on our self-assessment (in Germany it is an open question: see [Germany](/compliance/germany-ttdsg-self-assessment)).
+Attribution uses the source of each session, not a tracked user.
 
 ---
 

@@ -3,8 +3,8 @@ title: "Analytics Cookies: Consent Exemption Requirements"
 description: "When analytics cookies are exempt from consent under AEPD and CNIL criteria: user notification, 13-month cookies, 24-month retention, own purposes only."
 canonical_url: "https://docs.sealmetrics.com/compliance/analytics-cookies-exemption"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "e1472b211e05a20b5bbf1a8b1ddde28f3186bccc0f0e70cc55ffdcfdd81e5f93"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "89a1ea9e1da9b0b3115e35bf94e48d8724fb92a560ad602f7826a68e01e7a599"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -179,25 +179,19 @@ When using external analytics providers (e.g., Google Analytics, Matomo hosted s
 
 The French DPA (CNIL) developed similar framework:
 
-**CNIL-recognized compliant tools**:
-- AT Internet
-- Matomo (self-hosted in exempt mode)
-- Piano Analytics
-- Others meeting criteria
-
-**Key difference from AEPD**: CNIL publishes list of approved tools; AEPD does not (organizations must self-assess).
+**No approved tools.** The CNIL does not approve or certify analytics tools. It used to publish a list of audience-measurement solutions whose vendors stated they could be configured for the exemption; that list was never an approval. In July 2025 it replaced the list with a [self-assessment tool](https://www.cnil.fr/sites/default/files/2025-07/outil_d_auto-evaluation_mesure_d_audience.pdf), so with both the CNIL and the AEPD, the site and its vendor assess the criteria themselves. See the [CNIL self-assessment](/compliance/cnil-self-assessment).
 
 ### CNIL vs. AEPD Requirements
 
 | Aspect | CNIL | AEPD |
 |--------|------|------|
 | **Cookie lifespan** | 13 months | 13 months |
-| **Data retention** | 24 months | 24 months |
+| **Data retention** | 25 months | 24 months |
 | **IP anonymization** | Required (at collection) | Implied by data minimization |
 | **Cross-site tracking** | Prohibited | Prohibited |
 | **Own purposes only** | Required | Required |
 | **Third-party guarantees** | Required | Required |
-| **Approved vendor list** | Yes (published) | No |
+| **Approved vendor list** | No (self-assessment tool since July 2025) | No |
 
 **Convergence**: Both authorities follow similar principles; organizations compliant with CNIL likely compliant with AEPD.
 
@@ -376,9 +370,8 @@ We use [analytics tool name] to understand how visitors use our website. This he
 - Pages visited
 - Referrer information
 - Device type and browser
-- Geographic location (country/region)
-- Time spent on pages
-- [other specific metrics]
+- Country (with Sealmetrics: from the browser's time zone, not the IP address)
+- [other specific metrics your tool collects; Sealmetrics does not measure time on page]
 
 **Purpose**: Website performance analysis and improvement
 

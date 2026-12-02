@@ -3,8 +3,8 @@ title: "Google Tag Manager Template"
 description: "Install Sealmetrics tracking on your website using the official Google Tag Manager template. Track pageviews, conversions, and microconversions without writing code."
 canonical_url: "https://docs.sealmetrics.com/integrations/google-tag-manager"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "04f0859ba7445124a9cb0ddf49a75a20a7df9eb30a0f32bfff4732f357665f24"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "f38dd676e0528874553a5956ab36c0226df5aa67f5834efda3fac8c878f63209"
 content_type: "implementation"
 owner: "engineering"
 llm_priority: "critical"
@@ -16,7 +16,7 @@ publisher: "Sealmetrics"
 
 Canonical page: https://docs.sealmetrics.com/integrations/google-tag-manager
 
-The **Sealmetrics GTM Template** allows you to install and configure Sealmetrics tracking on your website directly from Google Tag Manager, without writing any code. Track pageviews, conversions, and microconversions with full attribution — all while maintaining GDPR compliance.
+The **Sealmetrics GTM Template** allows you to install and configure Sealmetrics tracking on your website directly from Google Tag Manager, without writing any code. Track pageviews, conversions, and microconversions with full attribution.
 
 ## Features
 
@@ -138,7 +138,7 @@ Once the template is installed, you can create tags using it.
 6. Add a **Trigger**:
    - For the pageview tag, use **Initialization — All Pages** (event `gtm.init`). See [Recommended Trigger: Initialization](#recommended-trigger-initialization) above for the rationale.
    - For conversions and microconversions, use the relevant Custom Event or Form/Click trigger.
-7. (Optional but recommended for the pageview tag) Open **Advanced Settings → Consent Settings** and select **No additional consent required**. Sealmetrics is cookieless and consentless by design, so a CMP should not block it.
+7. (Optional but recommended for the pageview tag) Open **Advanced Settings → Consent Settings** and select **No additional consent required**. Sealmetrics sets no cookies and, on our self-assessment, needs no consent for its own analytics (Germany: open question — see [Germany](/compliance/germany-ttdsg-self-assessment)), so a CMP usually should not block it.
 8. **Save** the tag
 
 ### Tag Settings
@@ -340,7 +340,7 @@ See [Recommended Trigger: Initialization](#recommended-trigger-initialization) f
 
 ### A consent banner (Cookiebot, OneTrust, etc.) blocks the tag
 
-Sealmetrics is cookieless and consentless by design, so a CMP should not block it. If yours does:
+Sealmetrics sets no cookies and, on our self-assessment, needs no consent for its own analytics (Germany: open question), so a CMP usually should not block it. If yours does:
 
 1. Open the tag → **Advanced Settings → Consent Settings**
 2. Select **No additional consent required**
