@@ -3,8 +3,8 @@ title: "Data Subject Rights (DSAR)"
 description: "How data subject access requests work with Sealmetrics — why visitor requests cannot be linked to any record, and how account-holder rights are handled."
 canonical_url: "https://docs.sealmetrics.com/compliance/data-subject-rights"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "5cbd89194bb0f586d33ccdfcaf1a14618ab19e0a82df8a2617d45bc5bfaf08f3"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "b855aa0d3c366385aa694eb4165a707f64482c6e0b4ab0aba20a869d751d0e87"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -102,7 +102,7 @@ For visitor analytics data, you (the website operator) are the controller and Se
 | Visitor asks for erasure of their analytics data | Same — no record can be located; per-hit data is purged after 1 day anyway |
 | Visitor objects to processing | The right applies (legitimate interest), but past records cannot be matched; honour it going forward by not loading the tracker for them — visitors can also block the script via browser settings or ad blockers |
 | Dashboard user asks for their account data | Standard DSAR — self-service export or privacy@sealmetrics.com |
-| Regulator asks where analytics data is stored | Dublin, Ireland (EU), 24-month retention — see [Data Location & Retention](/security-privacy/data-location) |
+| Regulator asks where analytics data is stored | Dublin, Ireland (EU); retention per-hit log 1 day, hourly aggregates 90 days, daily aggregates and conversion events 24 months — see [Data Location & Retention](/security-privacy/data-location) |
 
 ---
 

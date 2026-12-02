@@ -3,8 +3,8 @@ title: "IP Blocklist"
 description: "Block individual IPs or CIDR ranges from tracking to exclude internal traffic, known bots, competitors, or test infrastructure"
 canonical_url: "https://docs.sealmetrics.com/api/blocklist-ips"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "2b0b5d8ba146be2d57202dd5b28490957e2344ded8fab72a73defc7e6c6b9974"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "3b8bfb7d0c0a9c1d736cfae33a8f18d15413a5a2b126fa1742ae7c35cadeec53"
 content_type: "api-reference"
 owner: "engineering"
 llm_priority: "critical"
@@ -129,6 +129,6 @@ DELETE /blocklist-ips/{entry_id}?account_id={account_id}
 - **Propagation delay: ~5 minutes.** The pixel refreshes its per-site cache every ~5 min, so a new entry or an `is_active` toggle takes effect on future traffic within that window.
 - **Discarded, not tagged.** Traffic from a blocked IP is dropped at the pixel with `204 No Content` — nothing is stored, and blocked hits are not visible anywhere in reports. There is no "internal traffic" segment; the traffic simply doesn't exist as far as your analytics are concerned.
 - **Not retroactive.** Removing an entry does not restore historical data from that IP. The block only applies to future traffic.
-- **Sealmetrics never stores visitor IPs.** The blocklist is the only place the pixel reads the incoming IP, and only in memory to decide whether to accept the hit.
+- **Sealmetrics doesn't store visitor IPs.** The pixel checks the incoming IP in memory against a public list of automated-traffic IPs and against this blocklist, to decide whether to accept the hit, and doesn't keep it.
 
 For the user-facing walkthrough (with worked examples, the "Add my current IP" shortcut, and the difference vs the IP Allowlist), see [IP Exclusions](/platform/settings/tracking/ip-exclusions).

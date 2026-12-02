@@ -3,8 +3,8 @@ title: "How Seal AI Works: Private AI on European Infrastructure"
 description: "The architecture behind Seal AI: EU-only inference on Scaleway Paris, zero retention, no training on your data, and why no data is ever transferred to the United States."
 canonical_url: "https://docs.sealmetrics.com/lens/seal-ai/private-ai-architecture"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "6e6f53a13eb7fe5255bc972cd468405a122c75b775a3cf38df57397855c990f0"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "0c8365e9c56a922667cd186a6f795164a344d88325319e580feec26ab011b25f"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -54,7 +54,7 @@ Key architectural facts:
 
 ## What is sent to the model — and what never is
 
-Sealmetrics is consentless analytics: the platform never stores IPs, sets no cookies, never stores the device-characteristics hash as sent, and keeps no persistent visitor identifier in the first place. That shapes what a Seal AI prompt can possibly contain:
+Sealmetrics is designed to measure without consent (self-assessed; Germany: open question): the platform never stores IPs, sets no cookies, never stores the device-characteristics hash as sent, and keeps no persistent visitor identifier in the first place. That shapes what a Seal AI prompt can possibly contain:
 
 | Sent to the inference endpoint | Never sent (never stored in the platform) |
 |---|---|

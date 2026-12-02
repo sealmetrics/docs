@@ -3,8 +3,8 @@ title: "Legal & Compliance"
 description: "Nothing stored on the device, no data that identifies anyone, a session identifier that rotates daily. Self-assessments against CNIL, UK PECR, TDDDG, Garante and FADP criteria, plus the DPA."
 canonical_url: "https://docs.sealmetrics.com/compliance"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "6baa60df6c17e64a2afa1c417ca2627723e089700a3c945a094b0e00f157ec60"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "1ca4a0f40d783d508d3a0551c69869840f5569f2016591c769ce2465056deaa1"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -24,9 +24,9 @@ Understanding the legal framework behind consentless analytics is essential for 
 
 ### Core Compliance Guides
 
-- [Compliance Overview](/compliance/compliance-overview) - How Sealmetrics meets privacy regulations and ensures legal compliance
-- [**CNIL Self-Assessment**](/compliance/cnil-self-assessment) - Official auto-evaluation against CNIL's 14 criteria for consent exemption
-- [**UK PECR Self-Assessment**](/compliance/uk-pecr-self-assessment) - Official auto-evaluation against UK PECR analytics exemption under DUAA 2025
+- [Compliance Overview](/compliance/compliance-overview) - How Sealmetrics is designed to comply with privacy regulations (self-assessed, not certified)
+- [**CNIL Self-Assessment**](/compliance/cnil-self-assessment) - Self-assessment against CNIL's 14 criteria for consent exemption
+- [**UK PECR Self-Assessment**](/compliance/uk-pecr-self-assessment) - Self-assessment against the UK PECR statistical-purposes exemption added by the DUAA 2025
 - [**Germany TDDDG Self-Assessment**](/compliance/germany-ttdsg-self-assessment) - Auto-evaluation against §25 TDDDG (formerly TTDSG): no cookies, nothing stored on the device; whether a banner is needed in Germany is our reading, an open question
 - [**Italy Garante Self-Assessment**](/compliance/italy-garante-self-assessment) - Auto-evaluation against the Garante's cookie guidelines and analytics decisions
 - [**Switzerland FADP Self-Assessment**](/compliance/switzerland-fadp-self-assessment) - Auto-evaluation against the revised Swiss FADP (nFADP): no data that identifies anyone, no non-adequate transfers

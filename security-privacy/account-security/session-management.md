@@ -3,8 +3,8 @@ title: "Session Management"
 description: "View your active Sealmetrics sessions across devices, check the browser, OS, and IP of each one, and sign out of any session you don't recognize."
 canonical_url: "https://docs.sealmetrics.com/security-privacy/account-security/session-management"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "e4550da047e9e3a3e88e4ca1c9620df149ccda5cf69c0bb7f0b8c2747337ed8c"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "b39e5a45ee28b3deb9abb1b7497f9213a376779be3a21071ae92d0c091c6e1bc"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -147,7 +147,7 @@ If you don't recognize this session:
 ### "Session expired unexpectedly"
 
 - Verify you didn't sign out from another device or use **Logout All Other Sessions**
-- Note that changing your password signs out all sessions
+- Note that resetting your password (the "forgot password" flow) signs out all sessions; changing it from your account settings does not, so use **Logout All Other Sessions** after a change
 - Clear browser cookies and sign in again
 
 ### "Can't see my sessions"

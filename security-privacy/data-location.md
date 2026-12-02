@@ -3,8 +3,8 @@ title: "Data Location & Retention"
 description: "Where Sealmetrics stores your data and how long it's retained. EU-based infrastructure with clear retention policies."
 canonical_url: "https://docs.sealmetrics.com/security-privacy/data-location"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "d27277ef5fe4aa5952cbd2dd359400da2d574374c2ec0a3314006c69eee6733f"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "6fbdbd7aaf7103d8ed0d74fd18508c71912ce4dcd7c55c02fd373578082abaca"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -182,8 +182,8 @@ When you close your account:
 
 | Framework | Status |
 |-----------|--------|
-| GDPR | Compliant |
-| ePrivacy | Compliant |
+| GDPR | Designed to comply (self-assessed, not certified) |
+| ePrivacy | No consent needed for its own analytics, on our self-assessment (Germany: open question) |
 
 Sealmetrics does not hold third-party security certifications (such as SOC 2 or ISO 27001). Compliance with GDPR and ePrivacy is based on the architecture described above — nothing stored on the device, no data that identifies anyone, a session identifier that rotates daily and cannot be reconstructed, EU-only processing — and is documented in the [compliance self-assessments](/compliance).
 

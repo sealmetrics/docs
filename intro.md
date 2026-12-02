@@ -3,8 +3,8 @@ title: "Sealmetrics Docs: Consentless Analytics Platform"
 description: "Documentation for Sealmetrics — consentless analytics that measures traffic without cookies and, by its own assessment, without consent banners, storing nothing that identifies anyone, designed for GDPR."
 canonical_url: "https://docs.sealmetrics.com/intro"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "bf7c92b9a14567dd02a03aa5614ae77238db5ec1a8c1bbf57b5df7b704c8e1ef"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "f2f0e85ccadaf6ce99c5ad0cdf7c5c4e85ae98c72765136c412e3a8770112999"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "critical"
@@ -34,7 +34,7 @@ Sealmetrics is a **consentless web analytics platform** that measures your traff
 - **Funnel analysis** — visualize user progression through conversion steps
 - **Real-time dashboards** — daily aggregates that update continuously
 - **1.1 KB tracker script** — [measured](/guides/tracker-performance-report), gzipped
-- **EU data residency** — all data processed and stored in European infrastructure
+- **EU data residency** — analytics data is hosted and processed only in the EU (Dublin)
 
 Sealmetrics is used by ecommerce brands, SaaS companies, and hospitality businesses across Europe that need accurate traffic data with less legal exposure than consent-based tools. See the [full comparison with GA4](/faq/ga4-vs-sealmetrics) or [Plausible](/blog/sealmetrics-vs-plausible).
 
@@ -45,4 +45,4 @@ Sealmetrics is used by ecommerce brands, SaaS companies, and hospitality busines
 **Note:**
 - Sealmetrics measures traffic without cookies, persistent identifiers or (by our self-assessment; Germany: open question) consent banners, so banner rejection does not remove visits; consent-based tools miss the visitors who reject the banner, by an amount specific to each site — measure it side by side.
 - Nothing is stored on the device and no data that identifies anyone is kept: the session identifier rotates daily and cannot be reconstructed afterwards, and reports are aggregated; the compliance pages are self-assessments — no supervisory authority certifies analytics tools.
-- The tracker script is 1.1 KB and all analytics data is processed and stored in European infrastructure.
+- The tracker script is 1.1 KB and analytics data is hosted and processed only in the EU (Dublin).

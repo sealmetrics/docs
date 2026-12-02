@@ -3,8 +3,8 @@ title: "Tracker Performance Report: Sealmetrics vs Adobe Analytics"
 description: "A technical comparison of tracking pixel weight, delivery chain, and time-to-first-hit: the Sealmetrics tracker vs the Adobe Analytics stack (Launch + AppMeasurement) — with field measurements from a real site running both, methodology included."
 canonical_url: "https://docs.sealmetrics.com/guides/tracker-performance-adobe-analytics"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "35697e48b174d06ccb1a1c62b984db300de3f25975f0d39a2f96abe0d96fc67e"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "f930abacbf40ec90a7d34634fd0cc91a5322bccfa24aae9863d7361036e6313b"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -40,7 +40,7 @@ The Adobe stack analyzed is the most common one: **Adobe Launch (Tags) + AppMeas
 
 ### How consent is treated
 
-On the reference site, the Adobe stack fired **without any prior consent interaction** — so the timings below are Adobe's realistic best case there. In many EU installs, Adobe Analytics is gated behind the CMP: everything in this report would then apply only *after* banner acceptance, and the consent-rejection loss (typically 20–35% of visitors) comes on top. Sealmetrics is consentless by design (no cookies, no personal identifiers) and has no such gate.
+On the reference site, the Adobe stack fired **without any prior consent interaction** — so the timings below are Adobe's realistic best case there. In many EU installs, Adobe Analytics is gated behind the CMP: everything in this report would then apply only *after* banner acceptance, and the visitors lost to the banner, a share that differs by site, come on top. Sealmetrics doesn't depend on consent for its own analytics (nothing stored on the device; an ephemeral identifier that rotates daily) and has no such gate.
 
 ## The Adobe delivery chain
 

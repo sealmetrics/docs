@@ -3,8 +3,8 @@ title: "How Sealmetrics Attributes Conversions: The Attribution Model"
 description: "Sealmetrics uses session-scoped last-click attribution: how a traffic source is chosen, how conversions inherit it, and why there is no cross-session lookback window."
 canonical_url: "https://docs.sealmetrics.com/reports/insights/attribution-model"
 lang: "en"
-date_generated: "2026-12-01T09:29:42.036Z"
-source_hash: "8c27139028468360e10beeee7361c29e7389166eba2a9f3247c24a0bc6413681"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "361a0b1bd97e2ec88ae87b175e45c99ce091938c982fe7d69135e00b330fafb6"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -49,7 +49,7 @@ A session groups hits through a session identifier with a **~2-hour inactivity w
 
 ## Why last-click only
 
-Multi-touch models (linear, time-decay, data-driven) need the full journey of an identified user across sessions — a persistent identifier, consent banners, and all the data loss that comes with them. Based on our legal analysis, session-scoped last-click is the attribution model that works **without consent**, including on visitors who reject the banner. Attribution computed without consent gaps beats a fancier model computed on the 40–60% who accept cookies.
+Multi-touch models (linear, time-decay, data-driven) need the full journey of an identified user across sessions — a persistent identifier, consent banners, and all the data loss that comes with them. Based on our legal analysis, session-scoped last-click is the attribution model that works **without consent**, including on visitors who reject the banner. Attribution computed without consent gaps beats a fancier model computed only on the visitors who accept cookies.
 
 ## Related documentation
 

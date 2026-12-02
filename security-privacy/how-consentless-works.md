@@ -3,8 +3,8 @@ title: "How Consentless Tracking Works"
 description: "The mechanics of consentless tracking — a small set of non-identifying fields, isolated hits, a daily re-keyed session identifier, and EU-only aggregate storage."
 canonical_url: "https://docs.sealmetrics.com/security-privacy/how-consentless-works"
 lang: "en"
-date_generated: "2026-12-01T09:45:30.402Z"
-source_hash: "7f2f21bcd2675a7a423d71f6065d784b13214b6c8b715f073e247277afc49191"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "ee2eafe1658dfa87ed7b3ca06d3baa9a1268660f7bccf1d8b89842afff215ad0"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -32,7 +32,7 @@ All customer analytics data is stored and processed in **Dublin, Ireland (EU)**.
 
 ## Two measurement modes
 
-**Isolated hits** — a page view that arrives without a session identifier is counted as an independent event, with no link to any other event: pure aggregate counting.
+**Isolated hits** — an event that arrives without a session identifier is counted as an independent event, with no link to any other event. This applies to server-side events such as Shopify order webhooks; the JavaScript tracker always sends a session identifier.
 
 **Session-marked hits** — a session identifier groups the hits of one visit (a two-hour inactivity window). The tracker computes it in the browser as a hash of standard device characteristics (a device fingerprint) combined with the publisher's account ID; it is never written to the device. On the server it is re-keyed with a daily salt that is destroyed on rotation, so the stored identifier changes every day, the raw hash is never stored, and a returning visitor cannot be recognised on another day. Because the account ID is part of the hash, the same browser produces different identifiers on different sites and no cross-site correlation is possible. This is what makes within-session metrics such as bounce rate and pages per session possible without a persistent identifier.
 

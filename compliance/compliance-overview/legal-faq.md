@@ -3,8 +3,8 @@ title: "Legal FAQ — Sealmetrics Compliance Questions"
 description: "Answers to the legal questions asked in vendor reviews of Sealmetrics: DPA, DPIA, subprocessors, Dublin hosting, IP handling, cookies, 24-month retention."
 canonical_url: "https://docs.sealmetrics.com/compliance/compliance-overview/legal-faq"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "c423b6fa1b3ec3ec8ef7093f277cd444ac7f5824c74e3528f25c83fc9d817ef0"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "3e02053fb5de06b2837a333b5da58704701b9d6b0c0bc7e1a0548d430e88d11b"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -94,7 +94,6 @@ No stored field identifies a visitor, and each account's data is isolated.
 ### **What data does Sealmetrics calculate?**
 We compute:
 
-- **Source ID** (`_adin`): Used for attribution
 - **Session identifier**: the tracker computes, in the browser, a hash of standard device characteristics (user agent, timezone, languages, screen resolution, colour depth, dark-mode and reduced-motion preferences, CPU core count, device memory) plus the site's account ID — a device fingerprint. It is never written to the device. On the server it is re-keyed with a server secret and a daily salt that is destroyed on rotation, so the stored identifier changes every day and cannot be linked across days — not even by Sealmetrics. The raw hash is never stored. The live session expires after 2 hours of inactivity; the daily pseudonym is purged after 1 day. It cannot recognize a returning visitor.
 
 ---
@@ -156,6 +155,6 @@ This stays inside the 25-month ceiling that [CNIL guidance](https://www.cnil.fr/
 
 - [Is Sealmetrics GDPR, ePrivacy, CCPA, and PECR Compliant?](/compliance/compliance-overview/is-sealmetrics-privacy-compliant) — the architecture behind these answers.
 - [How Sealmetrics Blocks Bot Traffic](/compliance/compliance-overview/how-sealmetrics-blocks-bot-traffic) — the full anti-bot pipeline and why it stays consentless.
-- [Do Temporary Session Identifiers (Session IDs) Require Consent Under GDPR?](/legal/gdpr-and-eprivacy/do-session-ids-require-consent) — why the Session ID and Source ID stay consent-exempt.
+- [Do Temporary Session Identifiers (Session IDs) Require Consent Under GDPR?](/legal/gdpr-and-eprivacy/do-session-ids-require-consent) — why the session identifier stays consent-exempt.
 - [CNIL Self-Assessment: Sealmetrics Compliance](/compliance/cnil-self-assessment) — the retention and cookie-lifetime criteria referenced above.
 - [Why Sealmetrics Can Measure Without Consent](/security-privacy/why-no-consent) — the consentless measurement model explained.

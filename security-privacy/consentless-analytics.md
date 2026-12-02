@@ -3,8 +3,8 @@ title: "What is Consentless Analytics?"
 description: "What consentless analytics is, the small set of non-identifying fields Sealmetrics records, and why storing nothing on the device and nothing that identifies anyone means, on our self-assessment, no consent banner is required (in Germany an open question)."
 canonical_url: "https://docs.sealmetrics.com/security-privacy/consentless-analytics"
 lang: "en"
-date_generated: "2026-10-09T12:37:21.365Z"
-source_hash: "030efcffed99061f4edfaba0804f051e2231afb1cffcc72cddd9a9b7ada1820f"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "7b917189aaa8b69b48c4c0cba0e661ffdb06ffffa3a514cf51695660d47d570e"
 content_type: "trust-and-legal"
 owner: "legal"
 llm_priority: "critical"
@@ -69,7 +69,7 @@ Privacy authorities have explicitly recognized that certain analytics tools can 
 
 - **CNIL (France)** — Published [criteria for analytics tools exempt from consent](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies-solutions-pour-les-outils-de-mesure-daudience). Tools that do not track individuals, do not enable cross-site tracking, and aggregate data can operate without consent banners.
 - **AEPD (Spain)** — Allows audience measurement without consent when data is aggregated daily and no personal identification is possible ([AEPD cookies guide](https://www.aepd.es/guias/guia-cookies.pdf)).
-- **ICO (United Kingdom)** — Under the DUAA 2025 update to PECR, strictly necessary analytics cookies are exempt from consent ([ICO guidance on cookies and similar technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/)).
+- **ICO (United Kingdom)** — Since 5 February 2026, the Data (Use and Access) Act 2025 adds a statistical-purposes exemption to PECR: storage or access whose sole purpose is statistics to improve the service, with clear information and a simple way to object, needs no consent (see [UK PECR self-assessment](/compliance/uk-pecr-self-assessment); [ICO guidance on cookies and similar technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/)).
 
 Sealmetrics has completed self-assessments against [CNIL criteria](/compliance/cnil-self-assessment) and [UK PECR criteria](/compliance/uk-pecr-self-assessment), both available publicly in the compliance section. No supervisory authority certifies or approves analytics tools, and Sealmetrics holds no third-party security certification such as ISO 27001 or SOC 2 — those pages are our own assessments against published criteria, not external validations.
 
@@ -135,7 +135,7 @@ Sealmetrics provides **entrances** instead of unique visitors as the audience-si
 
 ## How Sealmetrics Implements Consentless Analytics
 
-Sealmetrics uses two complementary tracking methods:
+Every hit from the JavaScript tracker carries a session identifier:
 
 ### Session-Based Tracking
 
@@ -147,18 +147,16 @@ Key properties:
 - Cannot be used across days or to recognise a returning visitor — not even by Sealmetrics
 - Never written to the device (no cookies, no localStorage, no sessionStorage), and the raw hash is never stored
 
-### Isolated Hit Tracking
+### Events Without an Identifier
 
-Each page view is recorded as an independent event with no identifier. No attempt is made to link hits to a user or to other hits. This provides the most privacy-preserving form of measurement: pure aggregate counting.
-
-Both methods can run simultaneously or independently, depending on the account configuration. See [tracker documentation](/implementation/tracker) for technical details.
+Server-side events, such as Shopify order webhooks, arrive without a session identifier. Each is recorded as an independent event, linked to no other hit. There is no setting that turns the session identifier off for tracker hits. See [tracker documentation](/implementation/tracker) for technical details.
 
 ### How data flows
 
 1. **Event detection** — the JavaScript tracker detects a page view or event. Nothing is written to the device: no cookies, no localStorage, no sessionStorage. The tracker reads standard browser properties to compute the session identifier, which is re-keyed daily on the server and never stored as sent.
 2. **Transmission** — the hit is sent as a lightweight beacon request to Sealmetrics' EU infrastructure. IP addresses appear at the network layer as they do for any HTTP request, but are never persisted in the analytics database; they are used in memory only for anti-abuse checks and site-configured exclusions.
 3. **Processing** — each hit is processed on its own. Hits are not joined to a person, and are not linked across sessions.
-4. **Aggregation and reporting** — dashboards report statistical patterns. Event-level detail is short-lived: it is purged after 1 day, hourly aggregates are kept 90 days, and daily aggregates and conversions 24 months. Retention is fixed for every plan and enforced by database TTLs — see [Data Location & Retention](/security-privacy/data-location).
+4. **Aggregation and reporting** — dashboards report statistical patterns. The per-hit log, which holds the daily pseudonym, is purged after 1 day; hourly aggregates are kept 90 days; daily aggregates and conversion and microconversion events (one row per event, with no session identifier) 24 months. Retention is fixed for every plan and enforced by database TTLs — see [Data Location & Retention](/security-privacy/data-location).
 
 All processing and storage of customer analytics data happens in **Dublin, Ireland**.
 

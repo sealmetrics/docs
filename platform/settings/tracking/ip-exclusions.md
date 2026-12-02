@@ -3,8 +3,8 @@ title: "IP Exclusions"
 description: "Discard tracking hits from specific IPs or CIDR ranges — offices, QA environments, internal tools — so internal traffic never appears in your reports."
 canonical_url: "https://docs.sealmetrics.com/platform/settings/tracking/ip-exclusions"
 lang: "en"
-date_generated: "2026-08-09T18:18:16.203Z"
-source_hash: "68faf63e4dee3d7ddb5054168a192d58decd49e6dbf6bb38801741bb5ed07595"
+date_generated: "2026-12-01T11:00:49.843Z"
+source_hash: "8b21a204dccfea1f5f12c6f4fdee49eafddd099a20077a12d80bf2d2d93df62e"
 content_type: "documentation"
 owner: "docs"
 llm_priority: "useful"
@@ -132,7 +132,7 @@ If the vendor uses many IPs, prefer CIDR ranges over individual IPs — you'll b
 
 ## Privacy note
 
-Sealmetrics doesn't store visitor IPs in the database. IP Exclusions is the only place the pixel checks the incoming IP in memory — to decide whether to accept the hit or discard it. Either way, the IP is not persisted anywhere in your reports or in the underlying event stream. See [Security & Privacy](/security-privacy) for the full picture.
+We don't store IPs. To filter bots we check the IP in flight against a public list of automated-traffic IPs, and don't keep it; IP Exclusions adds your own list to that same in-memory check, to decide whether to accept the hit or discard it. Either way, the IP is not persisted anywhere in your reports or in the underlying event stream. See [Security & Privacy](/security-privacy) for the full picture.
 
 ## Related
 
